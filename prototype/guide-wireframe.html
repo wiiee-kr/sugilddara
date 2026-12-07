@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>라오스 여행 준비 가이드 · 수길따라 와이어프레임</title>
+<link rel="stylesheet" href="styles/fonts.css">
+<style>
+:root{--ink:#20272e;--muted:#515d68;--line:#d4dade;--blue:#075eac;--tint:#eef6ff;--pale:#f3f5f6;font-family:'Wanted Sans',-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;color:var(--ink);font-size:100%}
+*{box-sizing:border-box}body{margin:0;background:#f0f2f3;background-image:radial-gradient(#d1d6da .72px,transparent .72px);background-size:16px 16px;font-size:1.125rem;line-height:1.5;word-break:keep-all;overflow-wrap:anywhere}button,select,input,a{font:inherit}button,a{color:inherit;-webkit-tap-highlight-color:transparent}button{cursor:pointer}a{text-decoration:none}button:focus-visible,a:focus-visible,summary:focus-visible,input:focus-visible{outline:3px solid #0080ff;outline-offset:3px}button{background:white;border:1px solid var(--line);border-radius:9px}h1,h2,h3,h4,p,figure,dl,dd,ul{margin:0}h1,h2,h3,h4,b,strong{font-weight:600}svg{display:block}.icon{width:24px;height:24px;fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:1.65;flex:none}
+#board{max-width:900px;margin:auto;padding:26px 24px 24px}.mast{display:flex;align-items:center;gap:14px;margin:0 0 23px;padding-bottom:15px;border-bottom:1px solid #bdc6cc;color:var(--muted);font-size:1rem}.mast strong{color:var(--ink);font-size:1.25rem}.mast span{border-left:1px solid #adb6bd;padding-left:14px}.spread{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:40px}.board-label{font-size:1rem;color:#4b5966;font-weight:600;margin:0 0 8px 4px}.device{position:relative;min-height:530px;height:min(820px,calc(100dvh - 124px));display:flex;flex-direction:column;isolation:isolate;background:white;border:1px solid #c4cbd0;border-radius:22px;box-shadow:0 6px 24px #1b314512;overflow:hidden}.bar{display:flex;gap:8px;align-items:center;flex:none;min-height:53px;padding:4px 14px;border-bottom:1px solid #e1e5e8;font-size:1.125rem;font-weight:600}.back{width:44px;height:44px;display:grid;place-items:center;border:0;background:transparent}.body{overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#c5cdd3 transparent;flex:1;padding:16px 20px 32px}.title{font-size:1.55rem;letter-spacing:-.04em;line-height:1.3}.country-name{display:flex;gap:10px;align-items:center}.country-name h1{font-size:1.9rem;letter-spacing:-.05em;line-height:1.2}.flag{width:39px;height:26px;flex:none;border-radius:5px;background:linear-gradient(to bottom,#aa5661 0 25%,#365779 25% 75%,#aa5661 75%);display:grid;place-items:center}.flag:after{content:'';width:11px;height:11px;border-radius:50%;background:white}.country-top{margin:4px 0 20px}.country-top p,.intro{color:var(--muted);margin-top:6px}.two-tabs{display:flex;border-bottom:1px solid var(--line);margin:0 0 22px}.two-tabs>*{flex:1;min-width:0;min-height:48px;display:grid;place-items:center;text-align:center;padding:8px 2px}.two-tabs .current{color:var(--blue);font-weight:600;border-bottom:3px solid var(--blue);margin-bottom:-1px}.home-heading{font-size:1.25rem;margin:0 0 12px}.menu{display:grid;gap:8px}.menu-link{display:grid;grid-template-columns:40px 1fr 16px;gap:10px;align-items:center;border:1px solid var(--line);border-radius:12px;padding:12px 11px;color:var(--ink);min-height:78px}.menu-link:hover{border-color:#8599aa}.menu-link b,.menu-link small{display:block}.menu-link b{font-size:1.2rem;letter-spacing:-.035em}.menu-link small{color:var(--muted);font-size:1.125rem;line-height:1.35;margin-top:2px}.menu-link>.icon{width:17px;height:17px;color:#65737d}.menu-icon{height:40px;width:40px;display:grid;place-items:center;background:#eff2f4;border-radius:10px;color:#435867}.menu-icon .icon{width:25px;height:25px}.facts{margin-top:32px}.facts h2,.group h3{font-size:1.25rem;letter-spacing:-.035em;margin-bottom:12px}.facts div{display:flex;justify-content:space-between;align-items:baseline;gap:16px;padding:9px 0;border-top:1px solid var(--line)}.facts dt{color:var(--muted)}.facts dd{text-align:right}.group{margin-top:26px}.picker{display:grid;grid-template-columns:1fr 1fr;gap:8px}.pick{padding:9px 5px;min-height:50px;line-height:1.35;font-weight:500}.pick small{display:block;color:var(--muted);font-size:1rem;margin-top:3px}.pick[aria-pressed=true]{color:var(--blue);background:var(--tint);box-shadow:inset 0 0 0 1px var(--blue);border-color:var(--blue);font-weight:600}.pick[aria-pressed=true] small{color:var(--blue)}.topics{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}.pill{border-radius:22px;padding:8px 14px;min-height:44px;line-height:1.3;font-weight:500}.pill[aria-pressed=true]{color:white;background:#293b49;border-color:#293b49}.story{border:1px solid var(--line);border-radius:12px;padding:15px}.story h3,.story h4{font-size:1.25rem;line-height:1.45;letter-spacing:-.03em}.story p{margin:7px 0 0}.scene{border-radius:8px;background:#edf0f1;border:1px dashed #a7b0b7;margin:12px 0;overflow:hidden}.scene svg{width:100%;height:100px}.scene figcaption{font-size:.875rem;color:#4e5e69;padding:5px 8px;background:#f5f6f7;border-top:1px dashed #b6c0c7}.action{display:flex;justify-content:center;gap:8px;align-items:center;text-align:center;background:var(--tint);border:1px solid #b0cde7;color:#114f86;font-weight:600;min-height:48px;padding:9px 10px;border-radius:8px;margin-top:12px}.action .icon{width:19px;height:19px}.stack{display:grid;gap:12px}.entry{padding:12px 0;border-top:1px solid var(--line)}.entry:first-child{border-top:0;padding-top:0}.row-note{font-size:1rem;color:var(--muted);display:block;margin-bottom:4px}.fold{border-top:1px solid var(--line)}.fold:last-child{border-bottom:1px solid var(--line)}summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:56px;padding:12px 2px;font-weight:600}summary::-webkit-details-marker{display:none}summary .icon{height:18px;width:18px}details[open]>summary .icon{transform:rotate(90deg)}.foldbody{padding:0 2px 16px}.foldbody ul{padding-left:22px}.foldbody .action{margin-top:10px}.packing-item{display:flex;gap:10px;align-items:center;padding:7px 0;cursor:pointer}.packing-item input{width:22px;height:22px;accent-color:var(--blue);flex:none}.inline-gap{margin-top:12px}.detail-head{margin:4px 0 14px}.head-icon{display:grid;place-items:center;width:42px;height:42px;border-radius:10px;color:#425867;background:#eff2f4;margin-bottom:10px}.home-anchor{display:flex;align-items:center;min-height:44px;padding:8px 6px}.screen-home .bar{padding-left:20px}.mobile-only{display:none}
+@media(min-width:800px){.menu-link[aria-current=page]{background:var(--tint);border-color:#7ba8d0}.menu-link[aria-current=page] .menu-icon{color:var(--blue);background:#dfecfb}.menu-link[aria-current=page]>.icon{color:var(--blue)}}
+@media(max-width:799px){body{background:white}#board{padding:0;max-width:480px}.mast,.board-label{display:none}.spread{display:block}.device{border:0;border-radius:0;box-shadow:none;height:auto;min-height:100dvh;overflow:visible}.body{overflow:visible}.bar{position:sticky;top:0;z-index:2;background:#fffffff5}.screen-detail{display:none}body.in-detail .screen-home{display:none}body.in-detail .screen-detail{display:block}.mobile-only{display:block}.screen-home .bar{padding-left:20px}.detail-head .head-icon{display:none}}
+@media(max-width:359px){.body{padding-inline:14px}.menu-link{grid-template-columns:32px 1fr 14px;gap:7px}.menu-icon{width:32px;height:36px}.pill{padding-inline:10px}}
+</style>
+</head>
+<body>
+<main id="board">
+<header class="mast"><strong>수길따라</strong><span>모바일 와이어프레임</span></header>
+<div class="spread">
+<section class="screen-home" aria-label="가이드 홈">
+<p class="board-label">가이드 홈</p>
+<div class="device"><div class="bar">국가별 여행 정보</div><div class="body" id="home-body">
+<div class="country-top"><div class="country-name"><span class="flag" aria-hidden="true"></span><h1>라오스</h1></div><p>비엔티안 · 방비엥 · 루앙프라방</p></div>
+<nav class="two-tabs" aria-label="라오스 여행 정보"><span class="current">여행 준비 가이드</span><a href="https://wiiee-kr.github.io/sugilddara/prototype/index.html#country/la">수길따라 여행 코스</a></nav>
+<h2 class="home-heading">어떤 정보가 필요하세요?</h2><nav id="menu" class="menu" aria-label="가이드 메뉴"></nav>
+<section class="facts"><h2>라오스 한눈에 보기</h2><dl><div><dt>현지 돈</dt><dd>라오스 낍 (LAK)</dd></div><div><dt>주요 도착 공항</dt><dd>비엔티안 · 루앙프라방</dd></div></dl></section>
+</div></div></section>
+<section class="screen-detail" aria-label="선택한 메뉴">
+<p class="board-label">메뉴 상세</p>
+<div class="device"><div class="bar"><a href="#home" id="back" class="back" aria-label="가이드 홈으로 돌아가기"></a><span>라오스 여행 준비 가이드</span></div><div class="body" id="detail-body"></div></div>
+</section></div></main>
+<script>
+const paths={
+ bag:'<rect x="3" y="7" width="18" height="14" rx="3"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M8 11v6m8-6v6"/>',
+ plane:'<path d="m2 12 18 5 2-2-7-4-2-8-2-1v7L5 7 3 5H2l1 5-1 2Zm1 8h18"/>',
+ place:'<path d="m3 9 2-6h14l2 6M3 9c0 3 4 3 4.5 0 0 3 4.5 3 4.5 0 0 3 4.5 3 4.5 0 .5 3 4.5 3 4.5 0M4 12v9h16v-9m-12 9v-6h5v6"/>',
+ train:'<rect x="5" y="2.5" width="14" height="16" rx="4"/><path d="M5 11h14M12 6v5m-4 4h1m6 0h1M8 19l-3 3m11-3 3 3"/>',
+ next:'<path d="m9 5 7 7-7 7"/>',back:'<path d="m14.5 5-7 7 7 7"/>',pin:'<path d="M19.5 10c0 5-7.5 11-7.5 11S4.5 15 4.5 10a7.5 7.5 0 1 1 15 0Z"/><circle cx="12" cy="10" r="2.5"/>',link:'<path d="M14 4h6v6m0-6L10 14m6-2v7a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1h6"/>'
+};
+function icon(name){return '<svg class="icon" aria-hidden="true" viewBox="0 0 24 24">'+paths[name]+'</svg>'}
+const menus=[
+ {id:'prep',title:'출국 전에 준비하기',summary:'입국 서류 · 통신 · 준비물',icon:'bag'},
+ {id:'arrival',title:'공항에 도착하면',summary:'환전 · 유심 · 숙소까지 이동',icon:'plane'},
+ {id:'places',title:'숙소와 맛집 찾기',summary:'묵기 좋은 동네 · 식당 위치',icon:'place'},
+ {id:'transport',title:'도시 사이 이동하기',summary:'교통수단 · 예매 · 타는 곳',icon:'train'}
+];
+const home=document.getElementById('home-body'), detail=document.getElementById('detail-body'), menu=document.getElementById('menu');
+const mobile=matchMedia('(max-width:799px)');
+const map=q=>'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(q);
+const action=(label,url,i='link')=>'<a class="action" target="_blank" rel="noopener noreferrer" href="'+url+'">'+icon(i)+label+'</a>';
+const mapButton=(label,q)=>action(label,map(q),'pin');
+function fold(label,content,open=false){return '<details class="fold"'+(open?' open':'')+'><summary>'+label+icon('next')+'</summary><div class="foldbody">'+content+'</div></details>'}
+function group(title,body){return '<section class="group"><h3>'+title+'</h3>'+body+'</section>'}
+function picker(key,items,active){return '<div class="picker">'+items.map(x=>'<button class="pick" data-key="'+key+'" data-val="'+x[0]+'" aria-pressed="'+(active===x[0])+'">'+x[1]+(x[2]?'<small>'+x[2]+'</small>':'')+'</button>').join('')+'</div>'}
+function topicBar(key,items,active){return '<div class="topics">'+items.map(x=>'<button class="pill" data-key="'+key+'" data-val="'+x[0]+'" aria-pressed="'+(active===x[0])+'">'+x[1]+'</button>').join('')+'</div>'}
+function card(title,body){return '<article class="story"><h4>'+title+'</h4>'+body+'</article>'}
+const airports={
+ vte:{name:'비엔티안',label:'왓따이 공항',map:'Wattay International Airport Vientiane Laos',sim:'도착 홀에서 Unitel 또는 Lao Telecom 간판을 찾아보세요.',exchange:'BCEL Head Office Vientiane Laos',exchangeLabel:'비엔티안 은행 위치 보기',ride:'시내로 가는 택시는 공항 택시 카운터에서 안내받을 수 있어요.'},
+ lpq:{name:'루앙프라방',label:'국제공항',map:'Luang Prabang International Airport Laos',sim:'도착 홀 안내 데스크에서 유심 판매점을 물어보세요.',exchange:'Sisavangvong Road Luang Prabang money exchange',exchangeLabel:'루앙프라방 시내 환전소 찾기',ride:'구시가지로 갈 때는 공항의 밴·택시 카운터에서 목적지를 보여주세요.'}
+};
+const ui={airport:'vte',arrivalTask:'sim',city:'vientiane',placeType:'sleep',route:'vang'};
+const taskTabs=[['cash','환전'],['sim','유심 구입'],['ride','숙소 이동']];
+function scene(sign,caption){
+ return '<figure class="scene"><svg viewBox="0 0 290 105" aria-hidden="true"><g fill="none" stroke="#a9b5bc" stroke-width="1.6"><path d="M16 89h258M32 20h226M35 20v65m220-65v65M44 31h34v24H44zm165 0h35v24h-35z"/><rect x="85" y="25" width="118" height="59" rx="2" fill="#f9fafb"/><path d="M91 49h105v17H91z" fill="#e2e7ea"/><rect x="81" y="66" width="125" height="20" rx="2" fill="#cbd4d9"/><path d="M86 73h114m-58 1v11"/></g><text x="144" y="41" text-anchor="middle" font-family="sans-serif" font-size="12" font-weight="600" fill="#535f69" letter-spacing="1.3">'+sign+'</text></svg><figcaption>현장 사진 자리 · '+caption+'</figcaption></figure>'
+}
+function arrival(){
+ const a=airports[ui.airport]; let content;
+ if(ui.arrivalTask==='sim')content=card('유심 판매점 찾기',scene('SIM',a.name+' 공항 유심 판매점')+'<p>'+a.sim+'</p><p>여권을 준비하고, 필요한 사용 일수와 데이터 용량을 보여주세요.</p>'+mapButton('공항을 구글지도로 보기',a.map));
+ if(ui.arrivalTask==='cash')content=card('교통비로 쓸 현금 바꾸기',scene('EXCHANGE',a.name+' 공항 환전 창구')+'<p>환전 전에 받을 금액과 수수료를 확인하세요. 시내에서 더 바꿀 계획이라면 우선 이동에 필요한 만큼 준비하세요.</p>'+mapButton(a.exchangeLabel,a.exchange));
+ if(ui.arrivalTask==='ride')content=card(a.name+' 공항에서 숙소 가기',scene('TAXI',a.name+' 공항 교통 카운터')+'<p>'+a.ride+'</p><p>숙소 이름과 주소를 미리 열어두면 편해요.</p>'+(ui.airport==='vte'?action('LOCA 택시 앱 다운로드 안내','https://loca.la/'):mapButton('공항을 구글지도로 보기',a.map)));
+ return group('어느 공항에 도착하세요?',picker('airport',[['vte','비엔티안','왓따이 (VTE)'],['lpq','루앙프라방','국제공항 (LPQ)']],ui.airport))+group('공항에서 할 일',topicBar('arrivalTask',taskTabs,ui.arrivalTask)+content)
+}
+const checked=new Set;
+function prep(){
+ const items=['여권','멀티 어댑터','모기 기피제','사원에서 입을 긴 옷'];
+ return group('떠나기 전에 확인하세요',
+ fold('항공권과 입국 서류','<p>여권 유효기간과 항공권의 영문 이름을 확인하세요. 체류 기간에 따라 필요한 입국 서류도 확인해 두세요.</p>'+action('라오스 전자비자 공식 안내 보기','https://laoevisa.gov.la/'),true)+
+ fold('휴대폰 인터넷 준비','<p>출발 전에는 로밍·이심을 준비할 수 있어요. 현지에서 유심을 구입하려면 도착 공항의 안내를 확인하세요.</p><a class="action" href="#arrival/sim">공항 유심 구입 안내 보기</a>')+
+ fold('택시 앱 준비','<p>라오스 택시 호출 앱 LOCA를 미리 살펴보세요.</p>'+action('LOCA 택시 앱 다운로드 안내','https://loca.la/'))+
+ fold('챙길 물건',items.map((x,i)=>'<label class="packing-item"><input type="checkbox" data-pack="'+i+'"'+(checked.has(String(i))?' checked':'')+'>'+x+'</label>').join(''))+
+ fold('미리 예약할 교통·관광','<p>도시 사이의 기차와 방비엥 열기구 등 원하는 일정의 예약 가능 여부를 확인하세요.</p><a class="action" href="#transport">도시 사이 교통편 보기</a>'))
+}
+const places={
+ vientiane:{name:'비엔티안',sleep:[['남푸 광장 · 메콩 강변','야시장과 식당을 걸어서 둘러보기 좋은 지역이에요.','Nam Phu Fountain Vientiane hotels']],eat:[['꾸아라오','라오스 전통 요리를 맛볼 수 있는 식당이에요.','Kualao Restaurant Vientiane'],['메콩 강변 야시장','강변을 걸으며 여러 먹거리를 둘러볼 수 있어요.','Vientiane Night Market']]},
+ luang:{name:'루앙프라방',sleep:[['루앙프라방 구시가지','사원과 야시장을 걸어서 둘러보고 싶을 때 살펴보세요.','Luang Prabang Old Town hotels']],eat:[['타마린드','라오스 요리를 맛볼 수 있는 식당이에요.','Tamarind Restaurant Luang Prabang'],['야시장 먹거리 골목','야시장 주변에서 식사할 곳을 찾아보세요.','Luang Prabang Night Market food street']]}
+};
+function placeGuide(){
+ const city=places[ui.city],sleep=ui.placeType==='sleep';
+ return group('어느 도시를 보시나요?',picker('city',Object.entries(places).map(([id,c])=>[id,c.name]),ui.city))+
+ group('찾고 싶은 장소',topicBar('placeType',[['sleep','숙소 지역'],['eat','맛집']],ui.placeType)+'<div class="stack">'+city[ui.placeType].map(p=>card(p[0],'<p>'+p[1]+'</p>'+mapButton(sleep?'이 지역 숙소를 지도에서 찾기':'구글지도로 보기',p[2]))).join('')+'</div>')
+}
+const routes={vang:{city:'방비엥',station:'Vang Vieng Railway Station Laos'},luang:{city:'루앙프라방',station:'Luang Prabang Railway Station Laos'}};
+function transport(){const r=routes[ui.route];return group('비엔티안에서 어디로 가세요?',picker('route',[['vang','방비엥'],['luang','루앙프라방']],ui.route))+
+ group('비엔티안에서 '+r.city+'까지',fold('기차 타기','<p>기차표를 예매할 때 출발역, 도착역, 여권 영문 이름을 확인하세요.</p>'+mapButton('비엔티안 출발역 위치 보기','Vientiane Railway Station Laos China')+mapButton(r.city+' 도착역 위치 보기',r.station),true)+fold('버스·미니밴 타기','<p>예약할 때 타는 곳과 숙소 픽업 여부를 확인하세요.</p>'+action('12Go에서 교통편 검색하기','https://12go.asia/ko'))+fold('기차표 예매 방법','<p>라오스-중국 철도의 LCR Ticket 앱 또는 역 매표소에서 예매 방법을 확인하세요.</p>'+mapButton('기차역 매표소 위치 보기','Vientiane Railway Station Laos China')))}
+const panels={prep,arrival,places:placeGuide,transport};
+let active='arrival',last='arrival',homeScroll=0;
+function readRoute(){return location.hash.slice(1).split('/')}
+function renderDetail(){
+ const m=menus.find(x=>x.id===active);
+ detail.innerHTML='<header class="detail-head"><span class="head-icon">'+icon(m.icon)+'</span><h2 tabindex="-1" class="title">'+m.title+'</h2></header>'+panels[active]();
+}
+function setMenuState(){
+ menu.querySelectorAll('a').forEach(a=>{if(a.hash==='#'+active&&!mobile.matches)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
+}
+function renderRoute(){
+ const [id,sub]=readRoute(), selected=menus.find(x=>x.id===id);
+ const wasDetail=document.body.classList.contains('in-detail');
+ if(selected){
+   if(!wasDetail&&mobile.matches)homeScroll=window.scrollY;
+   active=last=selected.id;if(active==='arrival'&&taskTabs.some(t=>t[0]===sub))ui.arrivalTask=sub;
+ }else active=last;
+ document.body.classList.toggle('in-detail',Boolean(selected));
+ renderDetail();setMenuState();detail.scrollTop=0;
+ if(mobile.matches){
+   if(selected){window.scrollTo(0,0);detail.querySelector('h2').focus({preventScroll:true})}
+   else if(wasDetail){menu.querySelector('a[href="#'+last+'"]').focus({preventScroll:true});window.scrollTo(0,homeScroll)}
+ }else if(!selected&&wasDetail){menu.querySelector('a[href="#'+last+'"]').focus({preventScroll:true})}
+}
+menu.innerHTML=menus.map(m=>'<a class="menu-link" href="#'+m.id+'"><span class="menu-icon">'+icon(m.icon)+'</span><span><b>'+m.title+'</b><small>'+m.summary+'</small></span>'+icon('next')+'</a>').join('');
+document.getElementById('back').innerHTML=icon('back');
+document.getElementById('back').addEventListener('click',()=>{if(!mobile.matches)menu.querySelector('a[href="#'+last+'"]').focus({preventScroll:true})});
+detail.addEventListener('click',event=>{const button=event.target.closest('button[data-key]');if(!button)return;const {key,val}=button.dataset;const offset=detail.scrollTop;ui[key]=val;renderDetail();detail.scrollTop=offset;detail.querySelector('button[data-key="'+key+'"][data-val="'+val+'"]').focus({preventScroll:true})});
+detail.addEventListener('change',event=>{const el=event.target;if(el.matches('[data-pack]')){if(el.checked)checked.add(el.dataset.pack);else checked.delete(el.dataset.pack)}});
+window.addEventListener('hashchange',renderRoute);mobile.addEventListener('change',setMenuState);renderRoute();
+</script></body></html>
