@@ -1,6 +1,6 @@
 <!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="format-detection" content="telephone=no"><meta name="color-scheme" content="light only"><title>라오스 기본 가이드 · 수길따라</title><link rel="stylesheet" href="styles/fonts.css">
 <link rel="stylesheet" href="styles/design-system.css">
-<link rel="stylesheet" href="styles/country-guide.css?v=gray-cards-2"></head><body><div class="guide-frame">
+<link rel="stylesheet" href="styles/country-guide.css?v=transport-tabs-full-width"></head><body><div class="guide-frame">
 <header class="guide-bar"><a class="guide-back" aria-label="여행지 목록으로 돌아가기" id="back" href="https://wiiee-kr.github.io/sugilddara/prototype/index.html#home"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m14.5 5-7 7 7 7"/></svg><span>기본 가이드</span></a></header>
 <main class="guide-scroll" id="scroll"><article class="intro-area" id="home-body">
 <div class="rail-wrap"><div class="rail" id="rail" tabindex="0" role="region" aria-label="라오스 대표 사진 8장"><button class="slide" type="button" aria-label="비엔티안 · 탓루앙 사진 크게 보기" data-photo="0"><img src="assets/laos-guide/that-luang.jpg" alt="비엔티안 · 탓루앙"></button><button class="slide" type="button" aria-label="루앙프라방 · 꽝시 폭포 사진 크게 보기" data-photo="1"><img src="assets/laos-guide/kuang-si.jpg" alt="루앙프라방 · 꽝시 폭포"></button><button class="slide" type="button" aria-label="참파삭 · 왓푸 사진 크게 보기" data-photo="2"><img src="assets/laos-guide/vat-phou.jpg" alt="참파삭 · 왓푸"></button><button class="slide" type="button" aria-label="비엔티안 · 빠뚜사이 전망 사진 크게 보기" data-photo="3"><img src="assets/laos-guide/patuxai.jpg" alt="비엔티안 · 빠뚜사이 전망"></button><button class="slide" type="button" aria-label="방비엥 · 석회암 산 사진 크게 보기" data-photo="4"><img src="assets/laos-guide/vang-vieng.jpg" alt="방비엥 · 석회암 산"></button><button class="slide" type="button" aria-label="루앙프라방 · 왓 시앙통 사진 크게 보기" data-photo="5"><img src="assets/laos-guide/xieng-thong.jpg" alt="루앙프라방 · 왓 시앙통"></button><button class="slide" type="button" aria-label="농키아우 · 남우강 사진 크게 보기" data-photo="6"><img src="assets/laos-guide/nam-ou.jpg" alt="농키아우 · 남우강"></button><button class="slide" type="button" aria-label="돈뎃 · 메콩강 사진 크게 보기" data-photo="7"><img src="assets/laos-guide/mekong.jpg" alt="돈뎃 · 메콩강"></button></div><button class="rail-control prev" aria-label="이전 사진" disabled><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m14.5 5-7 7 7 7"/></svg></button><button class="rail-control next" aria-label="다음 사진"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button></div>
@@ -268,15 +268,19 @@ function transport() {
    return action(link.label, link.url);
   }).join('');
   const localSale = mode.localSale ? `<aside class="transit-local"><strong>현지에서 표 사기</strong><p>${guideCardText(mode.localSale)}</p></aside>` : '';
-  return `<article class="story transit-mode"><h3><span class="transit-icon">${icon(mode.icon)}</span>${guideCardText(mode.name)}</h3>
+  return `<article class="story transit-mode"><h2><span class="transit-icon">${icon(mode.icon)}</span>${guideCardText(mode.name)}</h2>
    <p>${guideCardText(mode.note)}</p>${times ? '<dl class="transit-times">'+times+'</dl>' : ''}${buttons}${localSale}</article>`;
  }).join('');
  const stations = laosTransport.stations.map(station =>
   `<li class="station-row"><div><strong>${guideCardText(station.name)}</strong><p class="transit-note">${guideCardText(station.note)}</p></div>
    <a class="station-map" href="${guideCardText(map(station.query))}" target="_blank" rel="noopener noreferrer" aria-label="${guideCardText(station.name)} 구글지도">${icon('pin')}지도</a></li>`
  ).join('');
- return group('이용 가능한 교통수단','<div class="stack">'+modes+'</div>') +
-  group('주요 기차역·버스터미널 위치','<ul class="transit-list">'+stations+'</ul>');
+ return `<div class="transport-tabs" role="tablist" aria-label="도시 사이 이동 안내">
+   <button type="button" role="tab" id="modes-tab" aria-controls="modes-panel" aria-selected="true">교통수단</button>
+   <button type="button" role="tab" id="stations-tab" aria-controls="stations-panel" aria-selected="false" tabindex="-1">역·터미널 위치</button>
+  </div>
+  <section role="tabpanel" id="modes-panel" aria-labelledby="modes-tab"><div class="stack">${modes}</div></section>
+  <section role="tabpanel" id="stations-panel" aria-labelledby="stations-tab" hidden><ul class="transit-list">${stations}</ul></section>`;
 }
 const laosReservations = [
  {title:'교통', items:[{
@@ -348,6 +352,35 @@ function route(){
   scrollArea.scrollTop=homeScroll;
  }
 }
+function selectTransportTab(tab) {
+ for (const item of tab.parentElement.querySelectorAll('[role="tab"]')) {
+  const selected = item === tab;
+  item.setAttribute('aria-selected', String(selected));
+  item.tabIndex = selected ? 0 : -1;
+  get(item.getAttribute('aria-controls')).hidden = !selected;
+ }
+ scrollArea.scrollTop = 0;
+ tab.focus({preventScroll:true});
+}
+detail.addEventListener('click', e => {
+ const tab = e.target.closest('.transport-tabs [role="tab"]');
+ if (tab) selectTransportTab(tab);
+});
+detail.addEventListener('keydown', e => {
+ const tab = e.target.closest('.transport-tabs [role="tab"]');
+ if (!tab) return;
+ const list = tab.parentElement;
+ let next;
+ switch (e.key) {
+  case 'ArrowLeft': next = tab.previousElementSibling || list.lastElementChild; break;
+  case 'ArrowRight': next = tab.nextElementSibling || list.firstElementChild; break;
+  case 'Home': next = list.firstElementChild; break;
+  case 'End': next = list.lastElementChild; break;
+  default: return;
+ }
+ e.preventDefault();
+ selectTransportTab(next);
+});
 detail.addEventListener('click',e=>{const b=e.target.closest('button[data-key]');if(!b)return;ui[b.dataset.key]=b.dataset.val;const offset=scrollArea.scrollTop;renderDetail();scrollArea.scrollTop=offset;detail.querySelector('[data-key="'+b.dataset.key+'"][data-val="'+b.dataset.val+'"]').focus({preventScroll:true})});
 detail.addEventListener('change',e=>{const t=e.target;if(t.matches('[data-pack]')){if(t.checked)checked.add(t.dataset.pack);else checked.delete(t.dataset.pack)}});
 function railState(){document.querySelector('.prev').disabled=rail.scrollLeft<2;document.querySelector('.next').disabled=rail.scrollLeft+rail.clientWidth>=rail.scrollWidth-2}

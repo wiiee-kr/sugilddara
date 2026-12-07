@@ -10,6 +10,7 @@
   --wash: #eff6fe;
   --link: var(--ds-primary-pressed);
   --gutter: 16px;
+  --detail-top: calc(28px + var(--guide-bar-height,48px) + env(safe-area-inset-top));
   --frame-top: 34px;
   --frame-height: min(860px, calc(100dvh - 58px));
   font-family: var(--font-app), sans-serif;
@@ -36,7 +37,7 @@ a { text-decoration: none; }
 .guide-back { pointer-events: auto; display: inline-flex; align-items: center; gap: 6px; min-height: 48px; padding: 8px 17px 8px 12px; border-radius: 32px; background: var(--surface); box-shadow: 0 0 8px #00000015; font-size: var(--type-heading); font-weight: 500; }
 .guide-back .icon { width: 20px; height: 20px; }
 .intro-area, .guide-detail { padding: calc(76px + env(safe-area-inset-top)) var(--gutter) max(32px,env(safe-area-inset-bottom)); }
-.guide-detail { display: none; padding-top: calc(28px + var(--guide-bar-height,48px) + env(safe-area-inset-top)); }
+.guide-detail { display: none; padding-top: var(--detail-top); }
 .screen-heading { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .screen-heading + .group { margin-top: 0; }
 .in-detail .guide-detail { display: block; }
@@ -106,7 +107,20 @@ a { text-decoration: none; }
 .arrival-card .place-copy p { margin-top: 10px; }
 .action { margin-top: 16px; color: white; background: var(--link); }
 .action:active { background: #0050a0; }
-.transit-mode h3 { display: flex; align-items: center; gap: 9px; }
+.transport-tabs {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: repeat(2,minmax(0,1fr));
+  margin: calc(-1 * var(--detail-top)) calc(-1 * var(--gutter)) 16px;
+  padding-top: var(--detail-top);
+  background: var(--surface);
+}
+.transport-tabs button { min-height: 48px; padding: 8px; border-bottom: 2px solid var(--line); color: var(--secondary); }
+.transport-tabs button[aria-selected=true] { border-bottom-color: var(--link); color: var(--link); font-weight: 600; }
+.transport-tabs button:focus-visible { outline-offset: -3px; }
+.transit-mode h2 { display: flex; align-items: center; gap: 9px; font-size: var(--type-heading); }
 .transit-mode p, .transit-note { color: var(--secondary); }
 .transit-icon { display: grid; place-items: center; flex: none; width: 32px; height: 32px; background: var(--surface); color: var(--secondary); border-radius: 9px; }
 .transit-icon .icon { width: 20px; height: 20px; }
