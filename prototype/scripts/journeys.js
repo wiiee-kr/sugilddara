@@ -536,24 +536,19 @@ function appendTripPlan(container, trip, showDuration = false) {
 
 function tripCover(country) {
   const cover = document.createElement('div');
-  cover.className = 'guide-trip-cover ds-example-image';
+  cover.className = 'guide-trip-cover';
   cover.setAttribute('aria-hidden', 'true');
   const photo = document.createElement('img');
   photo.alt = '';
   photo.decoding = 'async';
-  const credit = document.createElement('span');
-  credit.className = 'ds-example-image__credit';
-  credit.textContent = 'AI생성 예시이미지';
-  cover.append(photo, credit);
+  cover.append(photo);
 
   const localCovers = { jp: 'assets/series/japan-osaka.jpg', la: 'assets/series/laos.jpg' };
   const fallback = 'assets/departure/terminal.jpg';
   const coverPath = localCovers[country.id];
   const film = country.films[0];
   if (!coverPath && film) {
-    credit.hidden = true;
     photo.addEventListener('error', () => {
-      credit.hidden = false;
       photo.src = fallback;
     }, { once: true });
     photo.src = 'https://i.ytimg.com/vi/' + film.id + '/mqdefault.jpg';
