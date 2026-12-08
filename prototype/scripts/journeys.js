@@ -69,8 +69,13 @@ const main = document.querySelector('#journey');
 const bar = document.querySelector('#bar');
 const videoSheet = document.querySelector('#trip-videos');
 const bookmarkBar = document.querySelector('.country-bookmark-bar');
-const bookmarkButton = bookmarkBar.querySelector('button');
+const bookmarkButton = bookmarkBar.querySelector('.country-bookmark');
 const bookmarkToast = bookmarkBar.querySelector('[role="status"]');
+const startTripButton = bookmarkBar.querySelector('.start-trip-button');
+const readyDialog = document.getElementById('trip-ready');
+const appNav = document.querySelector('.app-nav');
+const tripKeyPrefix = 'sugilddara.manager.trip.';
+const guideCountries = [...allTravelCountries].sort((a, b) => a.name.localeCompare(b.name, 'ko'));
 let bookmarkToastTimer;
 let fromBookmarks = false;
 // A search-origin link carries its query through day changes, deep links and reloads.
@@ -121,11 +126,11 @@ let itineraryPosition;
 let returnPlace = '';
 let previousView = '';
 
-function header(title, backLink, backLabel, showVideos = false) {
+function header(title, backLink, backLabel, { showVideos = false, pageHeading = false } = {}) {
   bar.className = 'app-bar';
   bar.innerHTML = backLink
     ? '<div class="app-bar__leading"><a class="bar-back app-bar__icon" href="' + backLink + '" aria-label="' + backLabel + '">' +
-      icon('back') + '</a>' + (title === '검색' ? '<h1>검색</h1>' : '<span class="bar-label">' + title + '</span>') + '</div>'
+      icon('back') + '</a>' + (pageHeading ? '<h1>' + title + '</h1>' : '<span class="bar-label">' + title + '</span>') + '</div>'
     : '<h1 class="brand"><img src="assets/sugilddara-logo.png" alt="수길따라"></h1>' +
       '<div class="app-bar__actions"><a id="open-course-search" class="app-bar__icon" href="' + searchHash(null) + '" aria-label="여행 검색">' +
       icon('search') + '</a></div>';
@@ -216,11 +221,21 @@ function countryVideos(country, films) {
 }
 
 function countryDetail(country, courses, filter) {
+  const isJapan = country.id === 'jp';
+  const title = isJapan ? '수길코스' : '여행지';
   if (fromBookmarks) {
-    header('여행지', 'my-settings.html#bookmarks', '북마크한 여행지로 돌아가기');
+    header(title, 'my-settings.html#bookmarks', '북마크한 여행지로 돌아가기');
   } else {
     const parent = searchOrigin === null ? homeHash(selectedContinent) : searchHash(searchOrigin);
-    header('여행지', parent, searchOrigin === null ? '여행지 목록으로 돌아가기' : '검색 결과로 돌아가기');
+    header(title, parent, searchOrigin === null ? '여행지 목록으로 돌아가기' : '검색 결과로 돌아가기');
+  }
+  const heading = '<p class="country-region">' + continentNames[country.continent] +
+    ' · ' + country.region + '</p><h1>' + countryFlag(country) + ' ' + country.name + '</h1>';
+  if (isJapan) {
+    document.title = '일본 수길코스 · 수길따라';
+    main.innerHTML = '<article class="country-detail japan-course">' + heading +
+      '<p class="trip-intro">수길따라님이 영상에 담은 ' + country.places + ' 여행 코스예요.</p></article>';
+    return;
   }
   const itineraryFilms = course?.videos || [];
   const films = itineraryFilms.concat(country.films.filter(film => !itineraryFilms.some(video => video.id === film.id)));
@@ -230,8 +245,7 @@ function countryDetail(country, courses, filter) {
   const places = country.places ? '<section class="country-places"><h2>방문 지역</h2><p>' + country.places + '</p></section>' : '';
   const previousScroll = main.querySelector('.day-chips')?.scrollLeft || 0;
   const previousVideoScroll = main.querySelector('.country-videos ul')?.scrollLeft || 0;
-  main.innerHTML = '<article class="country-detail"><p class="country-region">' + continentNames[country.continent] +
-    ' · ' + country.region + '</p><h1>' + countryFlag(country) + ' ' + country.name + '</h1>' + itineraries +
+  main.innerHTML = '<article class="country-detail">' + heading + itineraries +
     courseFacts(films.length) + (course?.intro ? '<p class="trip-intro">' + course.intro + '</p>' : '') +
     (course ? dayChips(filter) : '') + countryVideos(country, films) +
     (course ? itineraryDays(filter) + travelNotes(course.notes) : places) + '</article>';
@@ -291,7 +305,7 @@ function searchResults(value) {
 }
 
 function searchPage(value) {
-  header('검색', homeHash(selectedContinent), '홈으로 돌아가기');
+  header('검색', homeHash(selectedContinent), '홈으로 돌아가기', { pageHeading: true });
   main.innerHTML = '<div class="journey-search"><form role="search"><div class="ds-search-field">' +
     '<input type="search" aria-label="여행지와 방문 장소 검색" placeholder="어떤 여행지나 장소를 찾고 있나요?" autocomplete="off" enterkeyhint="search">' +
     '<button class="ds-search-clear" aria-label="검색어 지우기" type="button"></button></div></form>' +
@@ -397,7 +411,7 @@ function courseDetail(filter) {
     parent = seriesHash(seriesOrigin, searchOrigin);
     backLabel = seriesOrigin.name + ' 시리즈로 돌아가기';
   }
-  header('여행 코스', parent, backLabel, true);
+  header('여행 코스', parent, backLabel, { showVideos: true });
   const previousScroll = main.querySelector('.day-chips')?.scrollLeft || 0;
   main.innerHTML = '<div class="detail-content"><div class="course-intro"><p class="overline">' + course.country +
     '</p><h1>' + course.city + ' 여행</h1>' + courseFacts() + (course.intro ? '<p class="trip-intro">' + course.intro + '</p>' : '') +
@@ -434,20 +448,255 @@ function placeDetail(s, filter) {
     '<div class="place-actions">' + external(mapUrl, mapQuery ? '구글지도로 보기' : '주변 지도 보기', 'action secondary', 'pin') +
     external(videoUrl, hasScene ? '영상 속 장면 보기' : '관련 영상 보기', 'action primary', 'play') + '</div></article>';
 }
-bookmarkButton.addEventListener('click', () => {
-  try {
-    localStorage.setItem(countryBookmarkKey(currentCountry), '1');
-    bookmarkButton.classList.add('is-saved');
-    bookmarkToast.textContent = '마이페이지에 저장해둘게요!';
-  } catch {
-    bookmarkToast.textContent = '북마크를 저장하지 못했어요. 다시 시도해 주세요.';
-  }
+function showActionMessage(message) {
+  bookmarkToast.textContent = message;
   clearTimeout(bookmarkToastTimer);
   bookmarkToastTimer = setTimeout(() => { bookmarkToast.textContent = ''; }, 3000);
+}
+
+bookmarkButton.addEventListener('click', () => {
+  const isJapan = currentCountry.id === 'jp';
+  try {
+    const key = countryBookmarkKey(currentCountry);
+    const save = !isJapan || !isCountryBookmarked(currentCountry);
+    if (save) localStorage.setItem(key, '1');
+    else localStorage.removeItem(key);
+    bookmarkButton.classList.toggle('is-saved', save);
+    if (isJapan) bookmarkButton.setAttribute('aria-pressed', String(save));
+    showActionMessage(save ? '마이페이지에 저장했어요.' : '북마크를 해제했어요.');
+  } catch {
+    showActionMessage('북마크를 변경하지 못했어요. 다시 시도해 주세요.');
+  }
 });
+
+// Use the real tab order and icons for the non-interactive illustration.
+for (const link of appNav.querySelectorAll('a')) {
+  const tab = document.createElement('span');
+  tab.append(link.querySelector('svg').cloneNode(true));
+  if (link.hash === '#guide') {
+    tab.className = 'guide-nav-selected';
+    tab.append(link.textContent.trim());
+  }
+  readyDialog.querySelector('.guide-nav-preview').append(tab);
+}
+
+function savedTrips() {
+  const trips = [];
+  for (const key of Object.keys(localStorage)) {
+    if (!key.startsWith(tripKeyPrefix)) continue;
+    const id = key.slice(tripKeyPrefix.length);
+    if (!/^[a-z0-9-]+$/.test(id)) continue;
+    let record;
+    try {
+      record = JSON.parse(localStorage.getItem(key));
+    } catch {
+      continue;
+    }
+    const country = allTravelCountries.find(item => item.id === record?.countryId);
+    if (!country) continue;
+    const cities = Array.isArray(record.cities) ? record.cities :
+      [record.arrival, ...(Array.isArray(record.stops) ? record.stops : [])].filter(Boolean);
+    trips.push({ ...record, id, country, cities, title: country.name + ' 여행', createdAt: Number(record.createdAt) || 0 });
+  }
+  return trips.sort((a, b) => b.createdAt - a.createdAt || a.id.localeCompare(b.id));
+}
+
+const tripHash = id => '#guide/trip/' + id;
+
+startTripButton.addEventListener('click', () => {
+  try {
+    const country = currentCountry;
+    const existing = savedTrips().find(trip => trip.country.id === country.id);
+    readyDialog.querySelector('h2').textContent = existing ? existing.title + ' 준비를 이어가세요' : country.name + ' 여행을 준비할까요?';
+    readyDialog.querySelector('.trip-ready-primary').href = existing ? tripHash(existing.id) : '#guide/new/' + country.id + '?from=course';
+    readyDialog.showModal();
+  } catch {
+    showActionMessage('내 여행을 불러오지 못했어요. 다시 눌러 주세요.');
+  }
+});
+
+function appendTripPlan(container, trip, showDuration = false) {
+  if (trip.cities.length) {
+    const places = document.createElement('p');
+    places.textContent = trip.cities.join(showDuration ? ' ' : ' · ');
+    container.append(places);
+  }
+  const range = formatDateRange(trip.departure, trip.returnDate);
+  const schedule = document.createElement('p');
+  schedule.textContent = range || '일정 미정';
+  if (showDuration && range) {
+    const nights = (Date.parse(trip.returnDate) - Date.parse(trip.departure)) / 86400000;
+    const duration = document.createElement('span');
+    duration.textContent = nights === 0 ? '당일 여행' : nights + '박 ' + (nights + 1) + '일';
+    duration.className = 'guide-trip-duration';
+    schedule.append(' ', duration);
+  }
+  container.append(schedule);
+}
+
+function tripCover(country) {
+  const cover = document.createElement('div');
+  cover.className = 'guide-trip-cover ds-example-image';
+  cover.setAttribute('aria-hidden', 'true');
+  const photo = document.createElement('img');
+  photo.alt = '';
+  photo.decoding = 'async';
+  const credit = document.createElement('span');
+  credit.className = 'ds-example-image__credit';
+  credit.textContent = 'AI생성 예시이미지';
+  cover.append(photo, credit);
+
+  const localCovers = { jp: 'assets/series/japan-osaka.jpg', la: 'assets/series/laos.jpg' };
+  const fallback = 'assets/departure/terminal.jpg';
+  const coverPath = localCovers[country.id];
+  const film = country.films[0];
+  if (!coverPath && film) {
+    credit.hidden = true;
+    photo.addEventListener('error', () => {
+      credit.hidden = false;
+      photo.src = fallback;
+    }, { once: true });
+    photo.src = 'https://i.ytimg.com/vi/' + film.id + '/mqdefault.jpg';
+  } else {
+    photo.src = coverPath || fallback;
+  }
+  return cover;
+}
+
+function tripCard(trip) {
+  const li = document.createElement('li');
+  const link = document.createElement('a');
+  link.className = 'guide-trip-card';
+  link.href = tripHash(trip.id);
+  const copy = document.createElement('div');
+  copy.className = 'guide-trip-copy';
+  const heading = document.createElement('h2');
+  heading.textContent = trip.title;
+  copy.append(heading);
+  appendTripPlan(copy, trip, true);
+  link.append(tripCover(trip.country), copy);
+  li.append(link);
+  return li;
+}
+
+function guideCountryRow(country, bookmarked = false) {
+  const mark = bookmarked ? bookmarkButton.querySelector('svg').outerHTML : '';
+  const suffix = location.hash === '#guide/new' ? '?from=picker' : '';
+  return '<li><a href="#guide/new/' + country.id + suffix + '">' +
+    mark + '<span>' + country.name + '</span>' + icon('next') + '</a></li>';
+}
+
+function updateGuideBookmarks() {
+  const section = main.querySelector('.guide-favorites');
+  if (!section) return;
+  const saved = guideCountries.filter(isCountryBookmarked);
+  section.querySelector('ul').innerHTML = saved.map(country => guideCountryRow(country, true)).join('');
+  section.querySelector('.guide-empty').hidden = saved.length > 0;
+}
+
+function countryPicker(isAdditional = false) {
+  if (isAdditional) header('나라 선택', '#guide', '내 여행 목록으로 돌아가기');
+  main.replaceChildren(document.getElementById('guide-country-picker').content.cloneNode(true));
+  const picker = main.querySelector('.guide-picker');
+  const input = picker.querySelector('input');
+  const tabs = picker.querySelector('.guide-continents');
+  const list = picker.querySelector('.guide-countries');
+  const more = picker.querySelector('.guide-more');
+  const continents = Object.keys(countryCatalog).filter(id => countryCatalog[id].length);
+  let continent = continents[0];
+  let expanded = false;
+
+  tabs.innerHTML = continents.map(id => '<button type="button" data-continent="' + id +
+    '" aria-controls="guide-countries">' + continentNames[id] + '</button>').join('');
+
+  function showCountries() {
+    const query = input.value.trim().toLocaleLowerCase().replace(/\s+/g, '');
+    let matches;
+    if (query) {
+      matches = guideCountries.filter(country => [country.name, ...country.aliases].some(name =>
+        name.toLocaleLowerCase().replace(/\s+/g, '').includes(query)));
+    } else {
+      matches = guideCountries.filter(country => country.continent === continent);
+      if (continent === 'asia') {
+        const first = ['jp', 'la', 'kz', 'uz'];
+        matches = [...first.map(id => matches.find(country => country.id === id)).filter(Boolean),
+          ...matches.filter(country => !first.includes(country.id))];
+      }
+    }
+    tabs.hidden = Boolean(query);
+    for (const tab of tabs.children) tab.setAttribute('aria-pressed', String(tab.dataset.continent === continent));
+    const visible = query || expanded ? matches : matches.slice(0, 4);
+    list.innerHTML = visible.map(country => guideCountryRow(country)).join('');
+    picker.querySelector('.guide-no-results').textContent = matches.length ? '' : '검색 결과가 없어요. 다른 나라 이름을 입력해 주세요.';
+    more.hidden = Boolean(query) || matches.length <= 4;
+    more.setAttribute('aria-expanded', String(expanded));
+    more.textContent = expanded ? '나라 목록 접기' : continentNames[continent] + ' 나라 더 보기';
+    picker.querySelector('.guide-favorites').hidden = Boolean(query);
+  }
+
+  input.addEventListener('input', showCountries);
+  tabs.addEventListener('click', event => {
+    const tab = event.target.closest('[data-continent]');
+    if (!tab) return;
+    continent = tab.dataset.continent;
+    expanded = false;
+    showCountries();
+  });
+  more.addEventListener('click', () => {
+    expanded = !expanded;
+    showCountries();
+    if (expanded) list.children[4].querySelector('a').focus({ preventScroll: true });
+  });
+  showCountries();
+  updateGuideBookmarks();
+}
+
+function guidePage() {
+  document.title = '가이드 · 수길따라';
+  bar.className = '';
+  bar.replaceChildren();
+  main.innerHTML = '<div class="guide-home"><section class="guide-intro" aria-labelledby="guide-intro-title">' +
+    '<h1 id="guide-intro-title">어디를 여행할까요?</h1>' +
+    '<a class="guide-create" href="#guide/new">' +
+    '<span aria-hidden="true">＋</span>여행 준비 만들기</a></section>' +
+    '<ul class="guide-trip-list" aria-label="내 여행"></ul><p class="guide-empty" role="status"></p></div>';
+  try {
+    const trips = savedTrips();
+    if (!trips.length) {
+      countryPicker();
+      return;
+    }
+    main.querySelector('.guide-trip-list').replaceChildren(...trips.map(tripCard));
+  } catch {
+    main.querySelector('.guide-empty').textContent = '저장한 여행을 불러오지 못했어요. 브라우저의 저장 설정을 확인해 주세요.';
+  }
+}
+
+function tripDetail(id) {
+  header('여행 준비', '#guide', '내 여행 목록으로 돌아가기');
+  let trip;
+  try {
+    trip = savedTrips().find(item => item.id === id);
+  } catch {
+    // Keep the route back to the collection available if storage is blocked.
+  }
+  if (!trip) {
+    main.innerHTML = '<article class="guide-home"><p>이 기기에서 여행을 찾을 수 없어요.</p><a class="trip-ready-primary" href="#guide">내 여행 목록 보기</a></article>';
+    return;
+  }
+  document.title = trip.title + ' · 수길따라';
+  main.innerHTML = '<article class="guide-home guide-trip-detail"><h1></h1>' +
+    '<div class="guide-tools"><a href="packing.html?trip=' + id + '">준비물 체크리스트 보기' + icon('next') + '</a>' +
+    '<a href="flights.html?trip=' + id + '">항공편 조회하기' + icon('next') + '</a></div></article>';
+  main.querySelector('h1').textContent = trip.title;
+  const details = document.createElement('div');
+  appendTripPlan(details, trip);
+  if (details.childElementCount) main.querySelector('h1').after(details);
+}
 
 function render() {
   if (videoSheet.open) videoSheet.close();
+  if (readyDialog.open) readyDialog.close();
   const hash = location.hash;
   const aliases = { '#flights': 'flights.html', '#my': 'mypage.html', '#packing': 'packing.html', '#community': 'community.html#/' };
   if (aliases[hash]) { location.replace(aliases[hash]); return; }
@@ -459,6 +708,9 @@ function render() {
   const oldContinent = selectedContinent;
   selectedContinent = Object.hasOwn(countriesByContinent, continent) && countriesByContinent[continent].length ? continent : 'all';
   const countryRoute = /^#country\/([a-z]{2})(\/.*)?$/.exec(path);
+  const setupRoute = /^#guide\/new\/([a-z]{2})$/.exec(path);
+  const setupCountry = setupRoute && guideCountries.find(item => item.id === setupRoute[1]);
+  const tripRoute = /^#guide\/trip\/([a-z0-9-]+)$/.exec(path);
   const country = countryRoute && travelCountries.find(item => item.id === countryRoute[1]);
   currentCountry = country;
   fromBookmarks = Boolean(country && params.get('from') === 'bookmarks');
@@ -474,13 +726,20 @@ function render() {
     visit[1] ? item.id === visit[1] : item.visits.some(stop => stop.id === visit[2])));
   const stopId = visit?.[2] || (matchedCourse && match[3]);
   const stop = stopId && course?.visits.find(p => p.id === stopId && (filter === 'all' || String(p.day) === filter));
-  const view = stop ? 'place' : country ? 'country' : matchedCourse ? 'course' : series ? 'series' : path === '#search' ? 'search' : 'home';
+  const view = stop ? 'place' : country ? 'country' : matchedCourse ? 'course' : series ? 'series' :
+    setupCountry ? 'setup' : path === '#guide/new' ? 'picker' : tripRoute ? 'trip' : path === '#guide' ? 'guide' : path === '#search' ? 'search' : 'home';
   directPlace = Boolean(visit && stop);
   searchOrigin = country || series || course ? query : null;
   countryOrigin = course && travelCountries.find(item => item.id === params.get('country') && item.id === course.countryId);
   if (previousView === 'home' && view !== 'home') lastHomeScroll = { continent: oldContinent, top: main.scrollTop };
   seriesOrigin = course && travelSeries.find(item => item.id === params.get('series') && item.id === course.series);
-  document.querySelector('.app-nav').hidden = view !== 'home';
+  appNav.hidden = view !== 'home' && view !== 'guide';
+  if (!appNav.hidden) {
+    appNav.querySelector('[aria-current]')?.removeAttribute('aria-current');
+    appNav.querySelector('[href="#' + view + '"]').setAttribute('aria-current', 'page');
+  }
+  const showStartTrip = view === 'country' && country.id === 'jp';
+  bookmarkBar.classList.toggle('start-trip-bar', showStartTrip);
   bookmarkBar.hidden = view !== 'country';
   clearTimeout(bookmarkToastTimer);
   bookmarkToast.textContent = '';
@@ -489,6 +748,13 @@ function render() {
       bookmarkButton.classList.toggle('is-saved', isCountryBookmarked(country));
     } catch {
       bookmarkButton.classList.remove('is-saved');
+    }
+    if (showStartTrip) {
+      bookmarkButton.setAttribute('aria-label', '일본 여행 북마크');
+      bookmarkButton.setAttribute('aria-pressed', String(bookmarkButton.classList.contains('is-saved')));
+    } else {
+      bookmarkButton.removeAttribute('aria-label');
+      bookmarkButton.removeAttribute('aria-pressed');
     }
   }
   const returning = previousView === 'place' && course && (view === 'country' || view === 'course') && returnPlace;
@@ -507,6 +773,16 @@ function render() {
     seriesDetail(series);
   } else if (view === 'search') {
     searchPage(query || '');
+  } else if (view === 'picker') {
+    countryPicker(true);
+  } else if (view === 'setup') {
+    const parent = params.get('from') === 'course' ? '#country/' + setupCountry.id :
+      params.get('from') === 'picker' ? '#guide/new' : '#guide';
+    tripSetupPage(setupCountry, parent);
+  } else if (view === 'guide') {
+    guidePage();
+  } else if (view === 'trip') {
+    tripDetail(tripRoute[1]);
   } else {
     returnPlace = '';
     home();
@@ -554,4 +830,9 @@ main.addEventListener('click', e => {
   }
 });
 window.addEventListener('hashchange', render);
+window.addEventListener('storage', event => {
+  if (location.hash !== '#guide' && location.hash !== '#guide/new') return;
+  if (location.hash === '#guide' && (!event.key || event.key.startsWith(tripKeyPrefix))) guidePage();
+  else if (!event.key || event.key.startsWith('sugilddara.bookmarks.country.')) updateGuideBookmarks();
+});
 render();

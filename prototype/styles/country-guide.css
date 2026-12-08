@@ -36,26 +36,24 @@ a { text-decoration: none; }
 .guide-bar { position: absolute; z-index: 2; inset: calc(12px + env(safe-area-inset-top)) var(--gutter) auto; display: flex; pointer-events: none; }
 .guide-back { pointer-events: auto; display: inline-flex; align-items: center; gap: 6px; min-height: 48px; padding: 8px 17px 8px 12px; border-radius: 32px; background: var(--surface); box-shadow: 0 0 8px #00000015; font-size: var(--type-heading); font-weight: 500; }
 .guide-back .icon { width: 20px; height: 20px; }
-.intro-area, .guide-detail { padding: calc(76px + env(safe-area-inset-top)) var(--gutter) max(32px,env(safe-area-inset-bottom)); }
+.intro-area, .guide-detail { padding: 0 var(--gutter) max(32px,env(safe-area-inset-bottom)); }
 .guide-detail { display: none; padding-top: var(--detail-top); }
 .screen-heading { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .screen-heading + .group { margin-top: 0; }
 .in-detail .guide-detail { display: block; }
 .in-detail .intro-area { display: none; }
 
-.rail-wrap { position: relative; margin-right: calc(-1 * var(--gutter)); border-radius: 12px 0 0 12px; overflow: hidden; }
-.rail { display: flex; gap: 2px; overflow-x: auto; overscroll-behavior-inline: contain; scroll-snap-type: x mandatory; scrollbar-width: none; }
-.slide { flex: 0 0 45%; padding: 0; aspect-ratio: 1.49; overflow: hidden; scroll-snap-align: start; background: #edf0f2; }
+.rail-wrap { position: relative; margin-inline: calc(-1 * var(--gutter)); }
+.rail { display: flex; aspect-ratio: 16 / 9; overflow-x: auto; overscroll-behavior-inline: contain; scroll-snap-type: x mandatory; scrollbar-width: none; }
+.slide { flex: 0 0 100%; min-width: 0; padding: 0; overflow: hidden; scroll-snap-align: start; background: #edf0f2; }
 .slide img { display: block; width: 100%; height: 100%; object-fit: cover; }
 .rail-control, .close, .light-prev, .light-next { display: grid; place-items: center; min-width: 44px; min-height: 44px; border-radius: 50%; background: #f2f4f6; }
 .rail-control { position: absolute; top: 50%; transform: translateY(-50%); background: #fffffff2; box-shadow: 0 2px 8px #0002; }
 .rail-control:disabled { visibility: hidden; }
-.prev { left: 4px; } .next { right: 8px; }
-@media (hover: none) { .rail-control { display: none; } }
+.prev { left: 8px; } .next { right: 8px; }
 
-.region { margin-top: 18px; font-size: var(--type-label); color: var(--secondary); }
-.country-title { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 2px; font-size: var(--type-title); }
-.country-title small { font-size: var(--type-body); font-weight: 400; color: var(--secondary); }
+.intro-area .country-region { margin-top: 18px; }
+.country-title { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .la-flag { display: grid; place-items: center; width: 30px; height: 20px; border-radius: 3px; background: linear-gradient(#c1253c 25%,#17336e 25% 75%,#c1253c 75%); }
 .la-flag::after { content: ''; width: 9px; height: 9px; border-radius: 50%; background: #fff; }
 .passport-info { display: grid; grid-template-columns: max-content 1fr; align-items: baseline; gap: 8px 18px; margin-top: 18px; }

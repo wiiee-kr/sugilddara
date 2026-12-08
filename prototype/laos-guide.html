@@ -1,10 +1,10 @@
 <!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="format-detection" content="telephone=no"><meta name="color-scheme" content="light only"><title>라오스 기본 가이드 · 수길따라</title><link rel="stylesheet" href="styles/fonts.css">
-<link rel="stylesheet" href="styles/design-system.css">
-<link rel="stylesheet" href="styles/country-guide.css?v=transport-tabs-full-width"></head><body><div class="guide-frame">
+<link rel="stylesheet" href="styles/design-system.css?v=country-heading">
+<link rel="stylesheet" href="styles/country-guide.css?v=country-heading"></head><body><div class="guide-frame">
 <header class="guide-bar"><a class="guide-back" aria-label="여행지 목록으로 돌아가기" id="back" href="https://wiiee-kr.github.io/sugilddara/prototype/index.html#home"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m14.5 5-7 7 7 7"/></svg><span>기본 가이드</span></a></header>
 <main class="guide-scroll" id="scroll"><article class="intro-area" id="home-body">
 <div class="rail-wrap"><div class="rail" id="rail" tabindex="0" role="region" aria-label="라오스 대표 사진 8장"><button class="slide" type="button" aria-label="비엔티안 · 탓루앙 사진 크게 보기" data-photo="0"><img src="assets/laos-guide/that-luang.jpg" alt="비엔티안 · 탓루앙"></button><button class="slide" type="button" aria-label="루앙프라방 · 꽝시 폭포 사진 크게 보기" data-photo="1"><img src="assets/laos-guide/kuang-si.jpg" alt="루앙프라방 · 꽝시 폭포"></button><button class="slide" type="button" aria-label="참파삭 · 왓푸 사진 크게 보기" data-photo="2"><img src="assets/laos-guide/vat-phou.jpg" alt="참파삭 · 왓푸"></button><button class="slide" type="button" aria-label="비엔티안 · 빠뚜사이 전망 사진 크게 보기" data-photo="3"><img src="assets/laos-guide/patuxai.jpg" alt="비엔티안 · 빠뚜사이 전망"></button><button class="slide" type="button" aria-label="방비엥 · 석회암 산 사진 크게 보기" data-photo="4"><img src="assets/laos-guide/vang-vieng.jpg" alt="방비엥 · 석회암 산"></button><button class="slide" type="button" aria-label="루앙프라방 · 왓 시앙통 사진 크게 보기" data-photo="5"><img src="assets/laos-guide/xieng-thong.jpg" alt="루앙프라방 · 왓 시앙통"></button><button class="slide" type="button" aria-label="농키아우 · 남우강 사진 크게 보기" data-photo="6"><img src="assets/laos-guide/nam-ou.jpg" alt="농키아우 · 남우강"></button><button class="slide" type="button" aria-label="돈뎃 · 메콩강 사진 크게 보기" data-photo="7"><img src="assets/laos-guide/mekong.jpg" alt="돈뎃 · 메콩강"></button></div><button class="rail-control prev" aria-label="이전 사진" disabled><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m14.5 5-7 7 7 7"/></svg></button><button class="rail-control next" aria-label="다음 사진"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button></div>
-<p class="region">동남아시아</p><h1 class="country-title"><span class="la-flag" aria-hidden="true"></span>라오스 <small lang="en">Laos</small></h1>
+<p class="country-region">동남아시아</p><h1 class="country-title"><span class="la-flag" aria-hidden="true"></span>라오스 <span lang="en">Laos</span></h1>
 <dl class="passport-info"><dt>비자</dt><dd>무비자 최대 30일</dd><dt>통화</dt><dd>라오스 낍 (LAK)</dd></dl>
 <a class="travel-link" href="https://wiiee-kr.github.io/sugilddara/prototype/index.html#country/la">수길따라 여행 보기 <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></a>
 <nav id="menu" class="guide-menu" aria-label="여행 가이드 메뉴">
@@ -350,6 +350,7 @@ function route(){
   back.setAttribute('aria-label','여행지 목록으로 돌아가기');
   if(previous)menu.querySelector('a[href="#'+previous+'"]').focus({preventScroll:true});
   scrollArea.scrollTop=homeScroll;
+  railState();
  }
 }
 function selectTransportTab(tab) {
@@ -384,7 +385,7 @@ detail.addEventListener('keydown', e => {
 detail.addEventListener('click',e=>{const b=e.target.closest('button[data-key]');if(!b)return;ui[b.dataset.key]=b.dataset.val;const offset=scrollArea.scrollTop;renderDetail();scrollArea.scrollTop=offset;detail.querySelector('[data-key="'+b.dataset.key+'"][data-val="'+b.dataset.val+'"]').focus({preventScroll:true})});
 detail.addEventListener('change',e=>{const t=e.target;if(t.matches('[data-pack]')){if(t.checked)checked.add(t.dataset.pack);else checked.delete(t.dataset.pack)}});
 function railState(){document.querySelector('.prev').disabled=rail.scrollLeft<2;document.querySelector('.next').disabled=rail.scrollLeft+rail.clientWidth>=rail.scrollWidth-2}
-function stepRail(dir){rail.scrollBy({left:dir*(rail.firstElementChild.getBoundingClientRect().width+2),behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})}
+function stepRail(dir){rail.scrollBy({left:dir*rail.clientWidth,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})}
 rail.addEventListener('scroll',railState,{passive:true});window.addEventListener('resize',railState);
 document.querySelector('.prev').onclick=()=>stepRail(-1);document.querySelector('.next').onclick=()=>stepRail(1);
 const homeGallery = photos.map(([file,title,original,credit,license]) => commonsPhoto('assets/laos-guide/'+file+'.jpg',title,credit,original,license));
@@ -427,5 +428,5 @@ emergency.addEventListener('close', () => {
   get('help').focus({preventScroll: true});
 });
 for(const d of [light,emergency]){d.querySelector('.close').onclick=()=>d.close();d.addEventListener('click',e=>{const r=d.getBoundingClientRect();if(e.target===d&&(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom))d.close()})}
-window.addEventListener('hashchange',route);route();railState();
+window.addEventListener('hashchange',route);route();
 </script></body></html>

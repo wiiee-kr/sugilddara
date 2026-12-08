@@ -1,3 +1,4 @@
+document.querySelector('a[href="index.html#guide"]').href = guideReturnUrl;
 const form = document.querySelector('form');
 const flight = document.querySelector('#flight');
 const statusText = document.querySelector('#status');
@@ -95,6 +96,7 @@ form.addEventListener('submit', event => {
     direction: form.elements.direction.value,
     date: selectedDay === 'custom' ? dateInput.value : localDate
   });
+  if (guideTripId) query.set('trip', guideTripId);
   const guide = query.get('direction') === 'arrive' ? 'flight-guide.html' : 'departure-preview.html';
   location.assign(guide + '?' + query);
 });

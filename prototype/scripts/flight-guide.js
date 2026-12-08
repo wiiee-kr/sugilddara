@@ -69,10 +69,10 @@ function renderGuide() {
     facts.append(term, description);
   }
   const back = document.querySelector('#back');
-  back.href = index ? '#' + index : 'flights.html';
+  back.href = index ? '#' + index : flightSearchUrl;
   const next = document.querySelector('#next');
   next.textContent = step.next;
-  next.href = index === steps.length - 1 ? 'flights.html' : '#' + (index + 2);
+  next.href = index === steps.length - 1 ? flightSearchUrl : '#' + (index + 2);
   facts.parentElement.hidden = step.facts.length === 0;
   const figure = document.querySelector('#arrival-photo');
   figure.hidden = !step.photo;

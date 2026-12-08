@@ -262,12 +262,12 @@ body > main#app > header .packing-create:disabled { color: #999; opacity: 1; }
 
 body > main#app > header .packing-create[data-action="base"] { color: #000; }
 
-/* Anchor the home action to the app frame, alongside the bottom navigation. */
+/* Anchor the checklist action within the app frame. */
 .packing-home-actions {
   position: absolute;
   z-index: 9;
   inset-inline: 16px;
-  bottom: calc(var(--bottom-nav-height) + var(--bottom-nav-offset) + 12px);
+  bottom: calc(16px + env(safe-area-inset-bottom));
   justify-items: end;
   pointer-events: none;
 }
@@ -278,7 +278,7 @@ body > main#app > header .packing-create[data-action="base"] { color: #000; }
   box-shadow: var(--floating-bar-shadow, 0 4px 24px rgb(0 0 0 / 10%));
 }
 body > main#app:has(.packing-home-actions) {
-  padding-bottom: calc(var(--bottom-nav-height) + var(--bottom-nav-offset) + 80px);
+  padding-bottom: calc(88px + env(safe-area-inset-bottom));
 }
 
 /* Only the saved checklist menu uses a plain text cancel action. */

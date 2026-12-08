@@ -47,6 +47,7 @@ legend { font-weight:600; padding:0 }
 </style>
 <link rel="stylesheet" href="styles/flight-steps.css?v=rounded-lines">
 <link rel="stylesheet" href="styles/network-error.css">
+<script src="scripts/trip-context.js"></script>
 <script src="scripts/network-error.js" defer></script>
 <link rel="stylesheet" href="styles/focus.css?v=keyboard-navigation">
 <script src="scripts/focus.js" defer></script>
@@ -160,11 +161,11 @@ function render() {
  } else {
    title='내 비행기의 탑승구를 찾아가세요';
    detail='출국심사를 지나면 전광판에서 내 편명을 찾으세요. 같은 줄에 적힌 탑승구 번호를 확인하세요.';
-   place=['탑승구 예시','253번']; action='안내 마치기'; target='flights.html'; previous=path+'/1';
+   place=['탑승구 예시','253번']; action='안내 마치기'; target=flightSearchUrl; previous=path+'/1';
  }
  const photos = { start:[], counter:[counterPhotoFor(pass,bag)], security:['security','passport'], gate:['wayfinding','gate'] };
  showLandmarks(photos[stage]);
- el('back').onclick=()=>{if(stage==='start') location.assign('flights.html'); else location.hash=previous};
+ el('back').onclick=()=>{if(stage==='start') location.assign(flightSearchUrl); else location.hash=previous};
  el('answers').hidden=stage!=='start';
  form.hidden=stage!=='start';
  el('title').textContent=title;

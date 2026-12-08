@@ -117,6 +117,19 @@
 
 .flight-page { --section-gap: 36px; }
 
+/* Country headings on the course and basic guide pages. */
+.country-region {
+  color: #5d6670;
+  font: 400 var(--type-label)/1.5 var(--font-app);
+}
+.country-region + h1 {
+  margin: 3px 0 0;
+  color: #202428;
+  font: 600 var(--type-title)/1.35 var(--font-app);
+  letter-spacing: -.03em;
+  word-break: keep-all;
+}
+
 .ds-example-image { position: relative; }
 .ds-example-image__credit {
   position: absolute;

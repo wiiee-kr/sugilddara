@@ -5,9 +5,9 @@
   left: 50%;
   transform: translateX(-50%);
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   width: min(calc(100% - 32px), 448px);
-  height: 56px;
+  min-height: 56px;
   border-radius: 28px;
   background: white;
   box-shadow: 0 2px 14px rgb(0 0 0 / 10%);
@@ -18,7 +18,8 @@
   justify-items: center;
   align-content: center;
   gap: 2px;
-  font-size: var(--type-caption);
+  padding: 4px 0;
+  font-size: max(var(--type-caption), 1.1875rem);
   line-height: 1.25;
   color: #757575;
   text-decoration: none;

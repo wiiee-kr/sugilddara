@@ -78,7 +78,7 @@ const countryCatalog = {
   ]
 };
 // Temporarily limit the destinations shown in the app while keeping the full catalog and bookmarks.
-const visibleCountryIds = new Set(['ge', 'am', 'az', 'kz', 'kg', 'la', 'uz', 'tj']);
+const visibleCountryIds = new Set(['ge', 'am', 'az', 'kz', 'kg', 'la', 'uz', 'tj', 'jp']);
 const allTravelCountries = Object.entries(countryCatalog).flatMap(([continent, entries]) =>
   entries.map(entry => ({ ...entry, continent }))
 );
