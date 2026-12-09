@@ -6,7 +6,7 @@ const esc=x=>String(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 const today=()=>new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Seoul',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
 const defaults=[['여권·결제','여권','결제 카드'],['의류','갈아입을 옷','겉옷','속옷','양말'],['건강·위생','평소 먹는 약','세면도구'],['전자기기','휴대전화','충전기','멀티 어댑터'],['여행 서류','항공권','숙소 예약 확인서']].map(([name,...names],order)=>({id:uid(),name,builtin:true,order,items:names.map(name=>({id:uid(),name,selected:true,done:false}))}));
 let db={base:defaults,lists:[]};let storageError=false;
-try{const raw=localStorage.getItem(KEY);if(raw){const value=JSON.parse(raw);if(!Array.isArray(value.base)||!Array.isArray(value.lists))throw Error();db=value;}}catch{storageError=true;}
+try{const raw=appStorage.getItem(KEY);if(raw){const value=JSON.parse(raw);if(!Array.isArray(value.base)||!Array.isArray(value.lists))throw Error();db=value;}}catch{storageError=true;}
 const needsPackingUpdate = !db.travelTemplate || !db.laChecklistAdded;
 // Upgrade the starter template while keeping custom items and saved trips.
 if (!db.travelTemplate) {
@@ -36,11 +36,24 @@ if (!db.laChecklistAdded) {
   db.laChecklistAdded = true;
 }
 if (needsPackingUpdate) {
-  try { localStorage.setItem(KEY, JSON.stringify(db)); } catch { storageError = true; }
+  try { appStorage.setItem(KEY, JSON.stringify(db)); } catch { storageError = true; }
 }
 let mode='home',draft=null,dirty=false,dragged=null,toastTimer;
 const app=document.querySelector('#app'),dialog=document.querySelector('#dialog');
-function persist(){try{localStorage.setItem(KEY,JSON.stringify(db));return true;}catch{toast('저장 공간이 부족하거나 저장이 차단됐어요. 현재 화면에서만 유지돼요.');return false;}}
+window.addEventListener('before-preview-sync', event => {
+  if (dialog.open || mode === 'base' || mode === 'new') event.preventDefault();
+});
+window.addEventListener('storage', event => {
+  if (event.key !== KEY || !event.newValue) return;
+  db = JSON.parse(event.newValue);
+  if (mode === 'detail') {
+    const current = db.lists.find(list => list.id === draft.id);
+    if (current) draft = clone(current);
+    else { mode = 'home'; draft = null; dirty = false; }
+  }
+  if (mode === 'home' || mode === 'detail') render();
+});
+function persist(){try{appStorage.setItem(KEY,JSON.stringify(db));return true;}catch{toast('저장 공간이 부족하거나 저장이 차단됐어요. 현재 화면에서만 유지돼요.');return false;}}
 function toast(msg){const t=document.querySelector('#toast');t.textContent=msg;t.style.display='block';clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.style.display='none',4000);}
 const groups=()=>draft.groups;
 const stats=gs=>{const items=gs.flatMap(g=>g.items);return{total:items.length,done:items.filter(i=>i.done).length};};

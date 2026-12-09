@@ -10,10 +10,10 @@ const icon=n=>n==='back'||n==='share'
 const btn=(label,action,extra='',cls='')=>`<button type="button" class="${cls}" data-action="${action}" ${extra}>${label}</button>`;
 const ib=(name,action,label,extra='')=>btn(icon(name),action,`aria-label="${esc(label)}" ${extra}`,'icon');
 let data,storageOK=true;
-try{data=JSON.parse(localStorage.getItem(key));if(!data||data.version!==2||!Array.isArray(data.posts)||!Array.isArray(data.comments))data=M.migrate(JSON.parse(localStorage.getItem('chabak-community-v1')));}catch{data=M.seed();storageOK=false;}
+try{data=JSON.parse(appStorage.getItem(key));if(!data||data.version!==2||!Array.isArray(data.posts)||!Array.isArray(data.comments))data=M.migrate(JSON.parse(appStorage.getItem('chabak-community-v1')));}catch{data=M.seed();storageOK=false;}
 M.refreshTravelSamples(data);
 let sessionNickname;
-function myNickname(){try{sessionNickname=M.ensureNickname(data,localStorage);}catch{sessionNickname??=M.randomNickname(data);}return sessionNickname;}
+function myNickname(){try{sessionNickname=M.ensureNickname(data,appStorage);}catch{sessionNickname??=M.randomNickname(data);}return sessionNickname;}
 M.refreshNicknames(data,myNickname());
 data.blocked??=[];data.reports??=[];data.hidden??=[];
 const blockedSamples=[
@@ -25,7 +25,7 @@ const blockedSamples=[
 if(!data.blockedSamplesAdded){
  data.blocked.push(...blockedSamples.map(person=>person.user).filter(user=>!data.blocked.includes(user)));
  data.blockedSamplesAdded=true;
- try{localStorage.setItem(key,JSON.stringify(data));}catch{storageOK=false;}
+ try{appStorage.setItem(key,JSON.stringify(data));}catch{storageOK=false;}
 }
 
 // Preserve the profile shown when blocked, independently of later profile changes.
@@ -40,7 +40,7 @@ for(const user of data.blocked){
  data.blockedProfiles[user]=captureBlockedProfile(person);
  migratedBlockedProfiles=true;
 }
-if(migratedBlockedProfiles){try{localStorage.setItem(key,JSON.stringify(data));}catch{storageOK=false;}}
+if(migratedBlockedProfiles){try{appStorage.setItem(key,JSON.stringify(data));}catch{storageOK=false;}}
 
 // Add the requested liked-post sample once; keep subsequent unlike/delete choices.
 const likedSample=data.posts.find(p=>p.id==='demo-liked-hike');
@@ -48,7 +48,7 @@ if(likedSample && !likedSample.updated && !likedSample.modified && likedSample.b
 if(!data.likedPostSampleAdded){
  data.posts.push({id:'demo-liked-hike',title:'천천히 걸으니 보이는 풍경이 달랐어요',body:'항구 근처에서 트램을 내려 바닷가를 걸었어요. 작은 카페에서 본 노을이 이번 여행에서 가장 기억에 남아요.',author:'초록산책',user:'walk',created:Date.now()-3600000,likes:1,liked:true});
  data.likedPostSampleAdded=true;
- try{localStorage.setItem(key,JSON.stringify(data));}catch{storageOK=false;}
+ try{appStorage.setItem(key,JSON.stringify(data));}catch{storageOK=false;}
 }
 
 let route=readRoute(),limit=20,query='',draft=null,reply=null,commentText='',selected=null,origin='/',timer,lastFocus;
@@ -62,9 +62,21 @@ const count=id=>comments(id).filter(c=>!c.deleted).length;
 const total=p=>p.poll.options.reduce((n,o)=>n+o.votes,0);
 const time=t=>{const n=Math.max(0,Math.floor((Date.now()-t)/60000));return n<1?'방금 전':n<60?`${n}분 전`:n<1440?`${Math.floor(n/60)}시간 전`:`${Math.floor(n/1440)}일 전`;};
 function toast(message){clearTimeout(timer);toastNode.textContent=message;toastNode.hidden=false;timer=setTimeout(()=>toastNode.hidden=true,3000);}
-function save(){try{localStorage.setItem(key,JSON.stringify(data));storageOK=true;}catch{storageOK=false;toast('브라우저에 저장하지 못했어요. 변경 내용은 현재 화면에서만 유지돼요.');}}
-function saveDraft(){if(!draft||draft.id)return;try{localStorage.setItem(draftKey,JSON.stringify(draft));}catch{toast('임시 글을 저장하지 못했어요.');}}
-function newDraft(){let d;try{d=JSON.parse(localStorage.getItem(draftKey));}catch{}return d&&typeof d.title==='string'&&typeof d.body==='string'&&Array.isArray(d.options)?{title:d.title,body:d.body,options:d.options}:{title:'',body:'',options:[]};}
+function save() {
+  try {
+    appStorage.setItem(key, JSON.stringify(data));
+    storageOK = true;
+    return true;
+  } catch {
+    storageOK = false;
+    const saved = appStorage.getItem(key);
+    if (saved) data = JSON.parse(saved);
+    toast('변경 내용을 저장하지 못했어요. 다시 시도해 주세요.');
+    return false;
+  }
+}
+function saveDraft(){if(!draft||draft.id)return;try{appStorage.setItem(draftKey,JSON.stringify(draft));}catch{toast('임시 글을 저장하지 못했어요.');}}
+function newDraft(){let d;try{d=JSON.parse(appStorage.getItem(draftKey));}catch{}return d&&typeof d.title==='string'&&typeof d.body==='string'&&Array.isArray(d.options)?{title:d.title,body:d.body,options:d.options}:{title:'',body:'',options:[]};}
 function remember(){const v=root.querySelector('.view');if(v)scrolls.set(route,v.scrollTop);}
 function go(next,{replace=false}={}){remember();saveDraft();if(modal.open)modal.close();const old=route;route=next;history[replace?'replaceState':'pushState'](null,'',`#${encodeURI(next)}`);if(old!==next){reply=null;commentText='';selected=null;draft=null;}render();}
 function back(){if(route==='/'||route==='/community-empty'){location.href=hostLink('index.html#home');return;}if(route.startsWith('/write')||route.startsWith('/edit'))return go(origin);if(route.startsWith('/post/'))return go(origin.startsWith('/post/')?'/':origin);if(route==='/blocked'){location.href=hostLink('my-settings.html#settings');return;}if(route.startsWith('/activity')){location.href=hostLink('mypage.html');return;}go('/');}
@@ -125,7 +137,7 @@ case 'comment-like':{const c=data.comments.find(c=>c.id===id);if(!c||c.deleted||
 case 'open-comments':origin=route;go(`/post/${id}`);root.querySelector('#comment-input')?.focus();break;
 case 'focus-comment':root.querySelector('#comment-input')?.focus();break;
 case 'select-vote':selected=Number(b.dataset.option);refresh();break;
-case 'vote':{const p=post(id);if(M.vote(p,selected)){save();refresh();toast('투표가 완료됐어요.');}break;}
+case 'vote':{const p=post(id);if(M.vote(p,selected)){if(!save())return;refresh();toast('투표가 완료됐어요.');}break;}
 case 'reply':reply=data.comments.find(c=>c.id===id);refresh();root.querySelector('#comment-input')?.focus();break;
 case 'cancel-reply':reply=null;refresh();root.querySelector('#comment-input')?.focus();break;
 case 'replies-more':expanded[id]=(expanded[id]??4)+4;refresh();break;
@@ -140,10 +152,10 @@ case 'close':modal.close();break;
 case 'share':{const p=post(id);if(p)await copy(`${location.href.split('#')[0]}#/post/${p.id}`);break;}
 case 'edit':{const obj=targetFrom(b);if(!obj||obj.user!=='me')break;modal.close();if(kind==='post'){if(obj.poll&&total(obj)>0){toast('투표 참여자가 있어 글을 수정할 수 없어요.');break;}origin=route;go(`/edit/${id}`);}else openSheet('댓글 수정',`<form id="edit-comment" data-id="${esc(id)}"><label class="sr-only" for="edited-comment">댓글 내용</label><textarea id="edited-comment" maxlength="500" required>${esc(obj.body)}</textarea><button type="submit" class="primary">수정</button></form>${btn('취소','close','','cancel')}`);break;}
 case 'delete-confirm':confirmSheet(kind==='post'?'글을 삭제할까요?':'댓글을 삭제할까요?','삭제한 내용은 복구할 수 없어요.','delete',extra,'삭제');break;
-case 'delete':{const obj=targetFrom(b);if(obj?.user==='me'){obj.deleted=true;save();modal.close();if(kind==='post')go('/');else refresh();toast('삭제했어요.');}break;}
-case 'hide':if(post(id)){data.hidden.push(id);save();modal.close();go('/');}break;
+case 'delete':{const obj=targetFrom(b);if(obj?.user==='me'){obj.deleted=true;if(!save())return;modal.close();if(kind==='post')go('/');else refresh();toast('삭제했어요.');}break;}
+case 'hide':if(post(id)){data.hidden.push(id);if(!save())return;modal.close();go('/');}break;
 case 'block-confirm':confirmSheet('이 작성자를 차단할까요?','차단한 작성자의 게시글과 댓글은 보이지 않아요.','block',extra,'작성자 차단하기');break;
-case 'block':{const obj=targetFrom(b);if(obj&&obj.user!=='me'){if(!blocked(obj.user)){data.blocked.push(obj.user);data.blockedProfiles[obj.user]=captureBlockedProfile(obj);}save();modal.close();if(kind==='post')go('/');else refresh();toast('작성자를 차단했어요.');}break;}
+case 'block':{const obj=targetFrom(b);if(obj&&obj.user!=='me'){if(!blocked(obj.user)){data.blocked.push(obj.user);data.blockedProfiles[obj.user]=captureBlockedProfile(obj);}if(!save())return;modal.close();if(kind==='post')go('/');else refresh();toast('작성자를 차단했어요.');}break;}
 case 'unblock-confirm':confirmSheet('차단을 해제할까요?','이 사용자의 글과 댓글을 다시 볼 수 있어요.','unblock',`data-id="${esc(id)}"`,'차단 해제');break;
 case 'unblock':modal.close();data.blocked=data.blocked.filter(u=>u!==id);delete data.blockedProfiles[id];save();refresh();if(storageOK)toast('차단을 해제했어요.');break;
 case 'report':openSheet('신고 사유를 선택해 주세요.',`<form id="report-form" ${extra}><p>신고 내용은 브라우저 시연용으로만 저장됩니다.</p>${['욕설·비방·혐오 표현','성적·선정적인 내용','광고·홍보·도배','개인정보 노출 또는 사칭','폭력·위협·불법적인 내용'].map((s,i)=>`<label class="reason"><input type="radio" name="reason" value="${i}" required>${s}</label>`).join('')}<button class="primary" type="submit" disabled>신고하기</button></form>`);break;
@@ -152,11 +164,28 @@ root.addEventListener('click',onClick);modal.addEventListener('click',e=>{if(e.t
 modal.addEventListener('close',()=>{if(lastFocus?.isConnected)lastFocus.focus({preventScroll:true});});
 root.addEventListener('input',e=>{const t=e.target;if(t.id==='comment-input'){commentText=t.value;root.querySelector('.send').disabled=!commentText.trim();resizeCommentInput();}else if(t.id==='query'){query=t.value;root.querySelector('#search-results').innerHTML=searchResults();}else if(t.closest('#write-form')&&draft){if(t.dataset.optionInput!==undefined)draft.options[Number(t.dataset.optionInput)]=t.value;else if(t.name)draft[t.name]=t.value;root.querySelector('[form=write-form]').disabled=!M.validDraft(draft);draft.options.forEach((s,i)=>{const el=document.getElementById(`option-error-${i}`);if(el)el.textContent=optionError(s);});saveDraft();}});
 modal.addEventListener('change',e=>{if(e.target.closest('#report-form'))modal.querySelector('[type=submit]').disabled=!modal.querySelector('[name=reason]:checked');});
-root.addEventListener('submit',e=>{e.preventDefault();if(e.target.id==='comment-form'){const p=post(route.split('/')[2]);if(!visible(p))return;try{const c=M.addComment(data,p.id,commentText,reply?.id,myNickname());if(c.parent)expanded[c.parent]=comments(p.id).filter(x=>x.parent===c.parent).length;commentText='';reply=null;save();refresh();document.getElementById(`comment-${c.id}`)?.scrollIntoView({block:'center'});toast('댓글을 등록했어요.');}catch(error){toast(error.message);}}else if(e.target.id==='write-form'&&draft&&M.validDraft(draft)){let p=draft.id?post(draft.id):null;if(draft.id&&(!p||p.user!=='me'||p.poll&&total(p)>0))return;if(p){Object.assign(p,{title:draft.title.trim(),body:draft.body.trim(),modified:true});}else{p={id:M.uid(),title:draft.title.trim(),body:draft.body.trim(),user:'me',author:myNickname(),created:Date.now(),likes:0,liked:false};if(draft.options.length)p.poll={options:draft.options.map(s=>({text:s.trim(),votes:0})),myOption:null};data.posts.unshift(p);try{localStorage.removeItem(draftKey);}catch{}}save();draft=null;origin='/';go(`/post/${p.id}`,{replace:true});toast('글을 저장했어요.');}});
-modal.addEventListener('submit',e=>{e.preventDefault();const f=e.target;if(f.id==='edit-comment'){const c=data.comments.find(c=>c.id===f.dataset.id);const body=f.querySelector('textarea').value.trim();if(c?.user!=='me'||!body||M.length(body)>500)return;c.body=body;c.modified=true;save();modal.close();refresh();}else if(f.id==='report-form'){const reason=f.querySelector('[name=reason]:checked')?.value;if(reason==null)return;data.reports.push({kind:f.dataset.kind,target:f.dataset.id,reason,created:Date.now()});save();modal.close();toast('시연용 신고가 저장됐어요. 실제로 전송되지는 않아요.');}});
+root.addEventListener('submit',e=>{e.preventDefault();if(e.target.id==='comment-form'){const p=post(route.split('/')[2]);if(!visible(p))return;try{const c=M.addComment(data,p.id,commentText,reply?.id,myNickname());if(c.parent)expanded[c.parent]=comments(p.id).filter(x=>x.parent===c.parent).length;if(!save())return;commentText='';reply=null;refresh();document.getElementById(`comment-${c.id}`)?.scrollIntoView({block:'center'});toast('댓글을 등록했어요.');}catch(error){toast(error.message);}}else if(e.target.id==='write-form'&&draft&&M.validDraft(draft)){let p=draft.id?post(draft.id):null;if(draft.id&&(!p||p.user!=='me'||p.poll&&total(p)>0))return;if(p){Object.assign(p,{title:draft.title.trim(),body:draft.body.trim(),modified:true});}else{p={id:M.uid(),title:draft.title.trim(),body:draft.body.trim(),user:'me',author:myNickname(),created:Date.now(),likes:0,liked:false};if(draft.options.length)p.poll={options:draft.options.map(s=>({text:s.trim(),votes:0})),myOption:null};data.posts.unshift(p);}if(!save())return;if(!draft.id){try{appStorage.removeItem(draftKey);}catch{}}draft=null;origin='/';go(`/post/${p.id}`,{replace:true});toast('글을 저장했어요.');}});
+modal.addEventListener('submit',e=>{e.preventDefault();const f=e.target;if(f.id==='edit-comment'){const c=data.comments.find(c=>c.id===f.dataset.id);const body=f.querySelector('textarea').value.trim();if(c?.user!=='me'||!body||M.length(body)>500)return;c.body=body;c.modified=true;if(!save())return;modal.close();refresh();}else if(f.id==='report-form'){const reason=f.querySelector('[name=reason]:checked')?.value;if(reason==null)return;data.reports.push({kind:f.dataset.kind,target:f.dataset.id,reason,created:Date.now()});if(!save())return;modal.close();toast('시연용 신고가 저장됐어요. 실제로 전송되지는 않아요.');}});
 root.addEventListener('scroll',e=>{if(e.target.id==='list-view'&&e.target.scrollHeight-e.target.scrollTop-e.target.clientHeight<160&&root.querySelector('[data-more=true]')){limit+=20;refresh();}},true);
 window.addEventListener('popstate',()=>{remember();saveDraft();route=readRoute();draft=null;reply=null;commentText='';selected=null;if(modal.open)modal.close();render();});
 window.addEventListener('resize',resizeCommentInput);
 window.addEventListener('pagehide',saveDraft);
+window.addEventListener('before-preview-sync', event => {
+  if (modal.open || route.startsWith('/edit') || (draft && document.activeElement?.closest('#write-form'))) {
+    event.preventDefault();
+  }
+});
+window.addEventListener('storage', event => {
+  if (event.key === key && event.newValue) {
+    data = JSON.parse(event.newValue);
+    storageOK = true;
+    refresh();
+  } else if (event.key === 'chabak-profile-v1') {
+    refresh();
+  } else if (event.key === draftKey && draft && !draft.id) {
+    draft = newDraft();
+    refresh();
+  }
+});
 render();
 })();

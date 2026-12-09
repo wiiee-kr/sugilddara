@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="272" viewBox="0 0 640 272">
+  <defs>
+    <linearGradient id="field" x2="1" y2="1" gradientUnits="objectBoundingBox">
+      <stop stop-color="#edf5fa"/><stop offset="1" stop-color="#e1edf4"/>
+    </linearGradient>
+    <linearGradient id="front" x2=".8" y2="1">
+      <stop stop-color="#fff"/><stop offset="1" stop-color="#e3eaf0"/>
+    </linearGradient>
+    <linearGradient id="side" x2="1" y2=".6">
+      <stop stop-color="#c8d6df"/><stop offset=".55" stop-color="#eff4f7"/><stop offset="1" stop-color="#adbecb"/>
+    </linearGradient>
+    <linearGradient id="steel" x2=".95" y2=".6">
+      <stop stop-color="#8c9daa"/><stop offset=".35" stop-color="#e9eff1"/><stop offset=".66" stop-color="#acbbc5"/><stop offset="1" stop-color="#7e909d"/>
+    </linearGradient>
+    <filter id="blur"><feGaussianBlur stdDeviation="6"/></filter>
+  </defs>
+  <rect width="640" height="272" rx="22" fill="url(#field)"/>
+  <g fill="#6e899e" opacity=".18" filter="url(#blur)">
+    <ellipse cx="180" cy="221" rx="96" ry="10"/>
+    <ellipse cx="458" cy="217" rx="72" ry="8"/>
+  </g>
+  <!-- Side view of a two-blade plug. Both blades project along the same axis. -->
+  <path d="M119 197C99 208 89 219 69 224S40 226 27 238" fill="none" stroke="#b5c6d1" stroke-width="17"/>
+  <path d="M119 194C99 206 89 216 69 221S40 223 27 235" fill="none" stroke="#e8eff3" stroke-width="11"/>
+  <path d="m106 184 24-15 22 28-25 17q-7 4-14-3l-11-14q-5-8 4-13Z" fill="url(#side)" stroke="#adbfc9" stroke-width="2"/>
+  <path d="m121 149 60-41 63 76-66 45q-13 8-26-3l-33-36q-19-21 2-41Z" fill="url(#side)" stroke="#a0b4c2" stroke-width="2"/>
+  <path d="M174 118q-1-12 11-18l30-16q12-6 23 5l36 38q12 14 3 26l-23 27q-7 9-18 5l-48-32q-12-9-14-35Z" fill="url(#front)" stroke="#a5b7c3" stroke-width="2"/>
+  <g stroke-linejoin="round">
+    <g id="blade">
+      <path d="m198 117 59-49 9 7-59 50Z" fill="#e5ebed" stroke="#8699a6" stroke-width="1.5"/>
+      <path d="m207 125 59-50v17l-59 50Z" fill="url(#steel)" stroke="#788c9b" stroke-width="1.5"/>
+      <ellipse cx="255" cy="92" rx="3" ry="4.5" transform="rotate(22 255 92)" fill="#718798"/>
+    </g>
+    <use href="#blade" transform="translate(39 25)"/>
+  </g>
+  <!-- Front view of the matching Type A receptacle with no earth pin. -->
+  <rect x="391" y="58" width="140" height="151" rx="22" fill="#c6d3dc" stroke="#aebfcb" stroke-width="2"/>
+  <rect x="388" y="53" width="140" height="150" rx="22" fill="url(#front)" stroke="#b9c9d4" stroke-width="2"/>
+  <rect x="406" y="76" width="104" height="105" rx="25" fill="#f2f6f8" stroke="#c4d0d8" stroke-width="2"/>
+  <g fill="#354754" stroke="#8c9da8" stroke-width="2">
+    <rect x="432" y="108" width="9" height="39" rx="1.5"/>
+    <rect x="476" y="108" width="9" height="39" rx="1.5"/>
+  </g>
+</svg>

@@ -1,6 +1,8 @@
 <!doctype html>
 <html lang="ko">
 <head>
+<meta name="referrer" content="no-referrer">
+<script src="scripts/app-storage.js?v=shared-workspace"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="icon" type="image/png" href="assets/icons/app-192.png">
@@ -8,21 +10,28 @@
 <link rel="manifest" href="app.webmanifest">
 <title>홈 · 수길따라</title>
 <link rel="stylesheet" href="styles/fonts.css">
-<link rel="stylesheet" href="styles/design-system.css?v=country-heading">
+<link rel="stylesheet" href="styles/design-system.css?v=sheet-app-bar">
 <link rel="stylesheet" href="styles/app-nav.css?v=guide-nav">
 <link rel="stylesheet" href="styles/layout.css?v=floating-row">
 <link rel="stylesheet" href="styles/edge-states.css?v=floating-row">
 <link rel="stylesheet" href="styles/activity-tabs.css">
-<link rel="stylesheet" href="styles/journeys.css?v=trip-cover">
+<link rel="stylesheet" href="styles/dialog-actions.css">
+<link rel="stylesheet" href="styles/flight-options.css?v=design-radius">
+<link rel="stylesheet" href="styles/journeys.css?v=flight-summary-card">
 <link rel="stylesheet" href="styles/destination-list.css?v=thumbnail-2px">
 <script src="scripts/search-field.js" defer></script>
 <script src="scripts/travel-series.js?v=visible-countries" defer></script>
-<script src="scripts/travel-countries.js?v=japan-course" defer></script>
+<script src="scripts/travel-countries.js?v=shared-preview" defer></script>
 <script src="scripts/destination-row.js" defer></script>
 <script src="scripts/film-itineraries.js?v=google-course-maps" defer></script>
-<script src="scripts/date-range.js" defer></script>
-<script src="scripts/trip-setup.js?v=weekday-range" defer></script>
-<script src="scripts/journeys.js?v=trip-cover" defer></script>
+<script src="scripts/date-range.js?v=local-day" defer></script>
+<script src="scripts/trip-setup.js?v=flight-city-order" defer></script>
+<script src="scripts/country-basics.js?v=rate-reference-date" defer></script>
+<script src="scripts/osaka-stays.js?v=stay-autocomplete" defer></script>
+<script src="scripts/nagoya-stays.js?v=locations" defer></script>
+<script src="scripts/regional-stay-locations.js" defer></script>
+<script src="scripts/flights.js?v=automatic-flight-direction" defer></script>
+<script src="scripts/journeys.js?v=airport-guide-date-restored" defer></script>
 <link rel="stylesheet" href="styles/network-error.css">
 <script src="scripts/network-error.js" defer></script>
 <link rel="stylesheet" href="styles/focus.css?v=keyboard-navigation">
@@ -50,10 +59,16 @@
     <button type="button" class="start-trip-button" aria-describedby="start-trip-note" aria-haspopup="dialog" aria-controls="trip-ready">내 여행 준비하기</button>
   </div>
 </footer>
+<template id="guide-intro">
+  <header class="guide-intro">
+    <h1>어느 나라를 가시나요?</h1>
+    <p>여행 준비를 도와드릴게요</p>
+  </header>
+</template>
 <template id="guide-country-picker">
   <div class="guide-home guide-picker">
     <h1>어디를 여행할까요?</h1>
-    <div class="ds-search-field" role="search">
+    <div class="ds-search-field" role="search" hidden>
       <input type="search" aria-label="나라 이름 검색" placeholder="나라 이름 검색" autocomplete="off" enterkeyhint="search">
       <button class="ds-search-clear" aria-label="검색어 지우기" type="button"></button>
     </div>
@@ -78,6 +93,243 @@
   <a class="trip-ready-primary" href="#guide">내 여행 준비 페이지로 가기</a>
   <form method="dialog"><button type="submit" class="trip-ready-secondary">머무르기</button></form>
 </dialog>
+<template id="trip-price-estimate-page">
+  <article class="flight-estimate">
+    <div class="country-basics-chips flight-airport-chips" role="group" aria-label="공항 선택"></div>
+    <header class="flight-estimate-header">
+      <h2></h2>
+      <p class="flight-estimate-conditions">인천 출발 · 편도 1인</p>
+      <div class="flight-estimate-result" aria-live="polite" aria-atomic="true">
+        <p class="flight-estimate-date"></p>
+        <p class="flight-estimate-price"></p>
+      </div>
+    </header>
+    <section class="flight-price-calendar" aria-labelledby="flight-calendar-title">
+      <div class="flight-calendar-month">
+        <button type="button" data-month="-1" aria-label="이전 달">‹</button>
+        <h3 id="flight-calendar-title" aria-live="polite"></h3>
+        <button type="button" data-month="1" aria-label="다음 달">›</button>
+      </div>
+      <p class="flight-calendar-help">출발일을 골라 보세요. 예시 가격은 만 원 단위예요.</p>
+      <div class="flight-calendar-weekdays" aria-hidden="true">
+        <span>일</span><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span>토</span>
+      </div>
+      <div class="flight-calendar-days" role="group" aria-label="출발일 선택"></div>
+    </section>
+    <footer class="flight-estimate-partner">
+      <a class="trip-ready-primary" href="https://flight.naver.com/">네이버에서 항공권 비교하기</a>
+    </footer>
+  </article>
+</template>
+<template id="stay-estimate-page">
+  <article class="stay-estimate">
+    <div class="country-basics-chips stay-city-chips" role="group" aria-label="숙소 지역 선택" hidden></div>
+    <header class="stay-estimate-header">
+      <h2></h2>
+      <p>객실 1개 · 성인 2명 · 1박 기준</p>
+    </header>
+    <fieldset class="stay-budget">
+      <legend>1박에 얼마 정도 생각하세요?</legend>
+      <div class="stay-budget-options">
+        <label><input type="radio" name="stay-budget" value="under-100"><span>10만 원 미만</span></label>
+        <label><input type="radio" name="stay-budget" value="100-to-200" checked><span>10만 원 이상~20만 원 미만</span></label>
+        <label><input type="radio" name="stay-budget" value="over-200"><span>20만 원 이상</span></label>
+      </div>
+    </fieldset>
+    <section class="stay-results" aria-labelledby="stay-results-title">
+      <h3 id="stay-results-title" aria-live="polite"></h3>
+      <p class="stay-price-notice">12.9(수) 조회 · 네이버 호텔 최근 14일 기준 세금 포함 최저가</p>
+      <ul class="stay-results-list"></ul>
+    </section>
+    <footer class="stay-compare">
+      <a class="trip-ready-primary" href="https://hotels.naver.com/">네이버에서 숙소 비교하기</a>
+    </footer>
+  </article>
+</template>
+<template id="flight-confirmation-page">
+  <article class="flight-confirmation">
+    <h2 class="flight-confirmation-heading">항공권 정보를 등록해 주세요</h2>
+    <p class="flight-confirmation-intro">항공권 정보를 등록하면, 출발 공항에서 탑승하는 방법부터 도착 공항에서 짐을 찾고 시내로 가는 방법까지 알려드려요.</p>
+    <div class="flight-lookup-message" role="status" hidden>
+      <h2>이 편명의 출발/도착 공항을 찾지 못했어요.</h2>
+      <p>예매확인서의 편명을 확인하고 다시 입력해주세요.</p>
+    </div>
+    <form id="flight-confirmation-manual" class="flight-confirmation-upload">
+      <label for="confirmation-flight-number">편명</label>
+      <input id="confirmation-flight-number" name="flightNumber" type="text" autocomplete="off"
+        autocapitalize="characters" spellcheck="false" placeholder="예. KE721" required
+        aria-describedby="confirmation-flight-number-help">
+      <p id="confirmation-flight-number-help">예매확인서에서 ‘편명’ 또는 ‘Flight No.’를 찾아 입력해 주세요.</p>
+      <button type="submit" class="trip-ready-primary" disabled>편명 확인하기</button>
+      <p class="flight-confirmation-save-status" role="status"></p>
+    </form>
+    <section class="saved-flight" aria-label="저장한 항공편" hidden>
+      <div class="saved-flight-card">
+        <div class="saved-flight-banner">
+          <p class="saved-flight-route" role="status"></p>
+          <strong class="saved-flight-number"></strong>
+        </div>
+        <form class="flight-guide-options" hidden>
+          <input type="hidden" name="guideFlight">
+          <input type="hidden" name="direction">
+          <section>
+            <h2 id="date-title">출발일</h2>
+            <div class="choices" role="group" aria-labelledby="date-title">
+              <label><input type="radio" name="day" value="today" checked><span>오늘</span></label>
+              <label><input type="radio" name="day" value="tomorrow"><span>내일</span></label>
+              <input type="radio" name="day" value="custom" hidden>
+              <button id="choose-date" type="button" aria-haspopup="dialog" aria-controls="calendar" aria-pressed="false">날짜 선택</button>
+            </div>
+            <input id="custom-date" type="hidden" name="date">
+          </section>
+          <footer class="saved-flight-cta">
+            <button type="submit" class="trip-ready-primary">내 비행기 타러 가는 길 미리 확인하기</button>
+          </footer>
+        </form>
+      </div>
+      <button class="flight-confirmation-text-button saved-flight-edit" type="button" hidden>항공편 정보 수정하기</button>
+      <p class="flight-guide-unavailable" hidden>공항 이용 안내는 인천공항에서 출발하거나 인천공항에 도착하는 항공편에 제공돼요.</p>
+      <dialog id="calendar" aria-labelledby="calendar-title">
+        <h2 id="calendar-title" tabindex="-1" autofocus>날짜 선택</h2>
+        <div class="month-nav"><button type="button" id="prev-month" aria-label="이전 달">‹</button><strong id="month" aria-live="polite"></strong><button type="button" id="next-month" aria-label="다음 달">›</button></div>
+        <div class="weekdays" aria-hidden="true"><span>일</span><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span>토</span></div>
+        <div id="days"></div>
+        <button type="button" id="close-calendar">닫기</button>
+      </dialog>
+    </section>
+    <details class="flight-confirmation-alternative">
+      <summary>예매확인서 사진이나 PDF로 입력하기</summary>
+      <div id="flight-confirmation-voucher" class="flight-confirmation-upload">
+        <p id="flight-confirmation-file-help">항공사나 예약 사이트에서 받은 확인서 사진, 캡처 또는 PDF를 선택해 주세요.</p>
+        <div class="flight-confirmation-selection" hidden>
+          <img class="flight-confirmation-preview" alt="선택한 예매확인서 미리보기" hidden>
+          <p class="flight-confirmation-filename" role="status"></p>
+          <p role="status" data-voucher-ocr-status></p>
+          <button type="button" class="flight-confirmation-text-button" data-focus-flight-number>편명 입력하기</button>
+        </div>
+        <label class="flight-confirmation-picker">
+          <input type="file" accept="image/*,.heic,.heif,application/pdf,.pdf" aria-describedby="flight-confirmation-file-help">
+          <span class="flight-confirmation-file-button">사진이나 PDF 선택하기</span>
+        </label>
+        <p class="flight-confirmation-error" role="alert" hidden></p>
+      </div>
+    </details>
+    <a class="flight-confirmation-estimate-link" href="#guide">아직 예매 전이라면 항공권 시세 보기</a>
+  </article>
+</template>
+<template id="stay-confirmation-page">
+  <article class="flight-confirmation">
+    <h2>예약한 숙소 이름을 알려주세요</h2>
+    <p>숙소를 등록하면 공항에서 숙소까지 가는 방법을 안내해 드려요.</p>
+    <form class="flight-confirmation-upload stay-confirmation-manual">
+      <label for="confirmation-stay-name">숙소 이름</label>
+      <p id="confirmation-stay-name-help">숙소 이름을 한글이나 영문으로 입력하고, 아래 목록에서 예약한 숙소를 골라 주세요.</p>
+      <input id="confirmation-stay-name" name="stayName" type="text"
+        autocomplete="off" spellcheck="false" required aria-describedby="confirmation-stay-name-help" aria-controls="stay-name-options">
+      <p class="stay-name-search-status" role="status"></p>
+      <a class="flight-confirmation-estimate-link" data-stay-search-fallback hidden>네이버에서 이 지역 숙소 찾기</a>
+      <ul id="stay-name-options" class="stay-name-options" aria-label="숙소 검색 결과" hidden></ul>
+      <p class="stay-selected-address" hidden></p>
+      <button type="submit" class="trip-ready-primary">숙소 등록하기</button>
+      <p class="flight-confirmation-save-status" role="status"></p>
+    </form>
+    <details class="flight-confirmation-alternative">
+      <summary>예약확인서 사진이나 PDF 올리기</summary>
+      <div id="stay-confirmation-voucher" class="flight-confirmation-upload">
+        <p id="stay-confirmation-file-help">예약 사이트에서 받은 확인서 사진, 캡처 또는 PDF를 선택해 주세요.</p>
+        <div class="flight-confirmation-selection" hidden>
+          <img class="flight-confirmation-preview" alt="선택한 숙소 예약확인서 미리보기" hidden>
+          <p class="flight-confirmation-filename" role="status"></p>
+          <p>미리보기에서는 파일을 확인할 수 있어요. 등록하려면 숙소 이름을 입력해 주세요.</p>
+          <button type="button" class="flight-confirmation-text-button" data-focus-stay-name>숙소 이름 입력하기</button>
+        </div>
+        <label class="flight-confirmation-picker">
+          <input type="file" accept="image/*,.heic,.heif,application/pdf,.pdf" aria-describedby="stay-confirmation-file-help">
+          <span class="flight-confirmation-file-button">사진이나 PDF 선택하기</span>
+        </label>
+        <p class="flight-confirmation-error" role="alert" hidden></p>
+      </div>
+    </details>
+    <a class="flight-confirmation-estimate-link" href="#guide" data-stay-estimate>아직 예약 전이라면 숙소 찾아보기</a>
+  </article>
+</template>
+<template id="trip-detail-page">
+  <article class="guide-trip-detail">
+    <header class="trip-overview">
+      <h1><button type="button" class="trip-title-button" aria-haspopup="dialog" aria-controls="trip-info-sheet"></button></h1>
+    </header>
+    <div class="trip-preparation">
+      <h2 class="trip-stage"><span></span><span></span></h2>
+      <details class="trip-basics" open>
+        <summary>우선 기본 준비부터!</summary>
+        <div class="trip-bookings">
+          <fieldset class="trip-flight-booking">
+            <legend><span aria-hidden="true">✈️</span> 항공권은 예매하셨나요?</legend>
+            <div class="booking-options">
+              <label><input type="radio" name="flight" value="pending"><span>아직이요</span></label>
+              <label><input type="radio" name="flight" value="booked"><span>예매했어요</span></label>
+            </div>
+          </fieldset>
+          <fieldset class="trip-stay-booking">
+            <legend><span aria-hidden="true">🏨</span> 숙소는 예약하셨나요?</legend>
+            <div class="booking-options">
+              <label><input type="radio" name="stay" value="pending"><span>아직이요</span></label>
+              <label><input type="radio" name="stay" value="booked"><span>예약했어요</span></label>
+            </div>
+          </fieldset>
+          <p class="trip-save-status" role="alert"></p>
+        </div>
+      </details>
+      <div class="trip-reservation-menus" hidden>
+        <a class="trip-reservation-menu" data-reservation="flight" hidden>
+          <span><strong>항공권</strong><span class="trip-reservation-guide">내 비행기 타러 가는 길 확인하기</span></span>
+        </a>
+        <a class="trip-reservation-menu" data-reservation="stay" hidden>
+          <strong>숙소</strong>
+        </a>
+      </div>
+      <div class="guide-tools">
+        <button type="button" data-visit-japan aria-haspopup="dialog" aria-controls="visit-japan-dialog" hidden>Visit Japan Web 입력 도우미</button>
+        <a href="packing.html" hidden>준비물 체크리스트 보기</a>
+      </div>
+    </div>
+    <dialog id="visit-japan-dialog" class="trip-ready visit-japan-dialog" aria-labelledby="visit-japan-title">
+      <h2 id="visit-japan-title" tabindex="-1" autofocus>Visit Japan Web 입력 도우미</h2>
+      <p>항목을 하나씩 복사해 공식 사이트의 입력칸에 붙여넣으세요.</p>
+      <a class="trip-ready-primary" href="https://www.vjw.digital.go.jp/" target="_blank" rel="noopener noreferrer">공식 사이트 열기 (새 탭)</a>
+      <dl class="visit-japan-fields"></dl>
+      <p class="visit-japan-missing" hidden></p>
+      <p class="visit-japan-status" role="status"></p>
+      <textarea class="visit-japan-manual" aria-label="직접 복사할 내용" readonly hidden></textarea>
+      <form method="dialog"><button class="trip-ready-secondary">닫기</button></form>
+    </dialog>
+    <dialog class="trip-ready trip-delete-dialog" aria-labelledby="trip-delete-title" aria-describedby="trip-delete-plan trip-delete-help">
+      <h2 id="trip-delete-title"></h2>
+      <div id="trip-delete-plan"></div>
+      <p id="trip-delete-help">여행 일정과 항공권·숙소 준비 상태를 삭제하면 복구할 수 없어요.</p>
+      <p class="trip-save-status" role="alert"></p>
+      <form method="dialog" class="popup-actions popup-actions--pair">
+        <button type="submit" class="popup-primary" autofocus>취소</button>
+        <button type="button" class="popup-tertiary" data-confirm-delete>삭제하기</button>
+      </form>
+    </dialog>
+  </article>
+</template>
+<template id="trip-actions">
+  <div class="app-bar__actions">
+    <details class="trip-actions">
+      <summary class="app-bar__icon" aria-label="여행 더보기" title="더보기">
+        <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="currentColor">
+          <circle cx="12" cy="5" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="12" cy="19" r="1.5"/>
+        </svg>
+      </summary>
+      <div class="trip-actions-list">
+        <a aria-label="여행 수정">여행 수정</a>
+        <button type="button" aria-label="여행 삭제" aria-haspopup="dialog">여행 삭제</button>
+      </div>
+    </details>
+  </div>
+</template>
 <template id="trip-setup-page">
   <form class="guide-home trip-setup">
     <section aria-labelledby="cities-title">
@@ -106,6 +358,159 @@
     <p class="trip-save-status" role="alert"></p>
     <button type="submit" class="trip-ready-primary">내 여행 만들기</button>
   </form>
+</template>
+<dialog id="trip-info-sheet" class="trip-info-sheet" aria-labelledby="trip-info-title">
+  <header class="ds-sheet-app-bar">
+    <h2 id="trip-info-title"></h2>
+    <form method="dialog"><button class="app-bar__icon" aria-label="국가 기본 정보 닫기" autofocus>
+      <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>
+    </button></form>
+  </header>
+  <nav class="country-basics-chips" aria-label="국가 기본 정보 항목"></nav>
+  <div class="country-basics-scroll">
+    <dl class="country-basics-list"></dl>
+    <footer class="country-basics-source"></footer>
+  </div>
+</dialog>
+<template id="country-yen-rate">
+  <strong class="rate-value">100엔(JPY)</strong>
+  <button type="button" class="rate-refresh" aria-label="환율 새로고침" title="환율 새로고침"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10a8 8 0 1 0-.8 6M20 4v6h-6"/></svg></button>
+  <p class="rate-status" role="status" aria-atomic="true"></p>
+</template>
+
+<template id="japan-prep-template">
+  <section class="japan-prep" aria-labelledby="japan-prep-title">
+    <div class="japan-prep-heading">
+      <h2 id="japan-prep-title">일본 출국 전 체크리스트</h2>
+      <output aria-label="준비 완료 항목"></output>
+    </div>
+    <progress aria-label="출국 전 준비 진행률"></progress>
+    <details class="japan-prep-group">
+      <summary><span><strong>여권·입국 서류</strong><span>여권 · 입국신고</span></span><span class="japan-prep-count"></span></summary>
+      <div class="japan-prep-items">
+        <div class="japan-prep-item">
+          <label><input type="checkbox" data-prep-item="passport"><strong>여권 유효기간 확인하기</strong></label>
+          <p>여권 만료일과 항공권에 적힌 영문 이름을 확인해요. 국적과 체류 목적에 따른 입국 요건도 살펴보세요.</p>
+        </div>
+        <div class="japan-prep-item">
+          <label><input type="checkbox" data-prep-item="entry"><strong>입국신고 미리 하기</strong></label>
+          <p>입국심사, 세관신고를 미리 등록하면 공항에서 빠르게 나올 수 있어요. 도와드릴게요. 미리 해보세요.</p>
+          <button class="japan-prep-action" type="button" data-visit-japan aria-haspopup="dialog" aria-controls="visit-japan-dialog">Visit Japan Web 미리 준비하기</button>
+        </div>
+      </div>
+    </details>
+    <details class="japan-prep-group">
+      <summary><span><strong>휴대폰 인터넷</strong><span>이심 · 유심 · 로밍 · 포켓 와이파이</span></span><span class="japan-prep-count"></span></summary>
+      <div class="japan-prep-items">
+        <div class="japan-prep-item">
+          <label><input type="checkbox" data-prep-item="internet"><strong>휴대폰 인터넷 준비하기</strong></label>
+          <h3>유심 칩</h3>
+          <p>현지 공항에서는 비싼 편이에요. 지금 구매하고 택배 또는 인천공항에서 수령하시는 걸 추천해요. 수령처도 안내받을 수 있어요.</p>
+          <aside class="japan-prep-ad" aria-label="유심사 광고 예시">
+            <p class="japan-prep-ad-meta"><span>광고 예시</span> 유심사</p>
+            <ul class="japan-prep-plans">
+              <li>
+                <div class="japan-prep-featured">⚡ 여행자 원픽</div>
+                <div class="japan-prep-plan-title"><strong>완전 무제한 ∞</strong><strong>13,000원</strong></div>
+                <p>데이터 걱정 없는 완전 무제한</p>
+                <div class="japan-prep-perks">유심사케어 보장액 최대 300,000원<br>구글맵, ChatGPT, Gemini 데이터 무료</div>
+              </li>
+              <li>
+                <div class="japan-prep-plan-title"><strong>매일 5GB 이후 저속 무제한</strong><strong>11,800원</strong></div>
+                <p>고화질 영상, 게임에도 넉넉한 용량</p>
+                <div class="japan-prep-perks">유심사케어 보장액 최대 150,000원<br>구글맵, ChatGPT, Gemini 데이터 무료</div>
+              </li>
+              <li>
+                <div class="japan-prep-plan-title"><strong>매일 4GB 이후 저속 무제한</strong><strong>10,400원</strong></div>
+                <p>이동 중에도 고화질 영상 시청</p>
+                <div class="japan-prep-perks">유심사케어 보장액 최대 100,000원<br>구글맵, ChatGPT, Gemini 데이터 무료</div>
+              </li>
+              <li>
+                <div class="japan-prep-plan-title"><strong>매일 3GB 이후 저속 무제한</strong><strong>9,100원</strong></div>
+                <p>영상 통화와 콘텐츠 감상 원활</p>
+                <div class="japan-prep-perks">유심사케어 보장액 최대 50,000원<br>구글맵, ChatGPT, Gemini 데이터 무료</div>
+              </li>
+            </ul>
+            <p>현재 가격과 혜택, 수령 방법은 판매처에서 확인해 주세요.</p>
+            <a class="japan-prep-action" href="https://shop.usimsa.com/sim/179D30E5-6A69-EE11-BBF0-28187860D6D3" target="_blank" rel="noopener noreferrer">유심사에서 미리 준비하기 (새 탭)</a>
+          </aside>
+          <h3>포켓 와이파이</h3>
+          <p>여러 명이 함께 쓸 때 유리해요. 지금 신청하고 인천공항에서 수령하시는 걸 추천해요.</p>
+          <aside class="japan-prep-ad" aria-label="포켓 와이파이 광고 예시">
+            <p class="japan-prep-ad-meta"><span>광고 예시</span> 포켓 와이파이</p>
+            <ul class="japan-prep-plans">
+              <li>
+                <div class="japan-prep-plan-title"><strong>매일 3GB 이후 저속 무제한</strong><strong>9,100원</strong></div>
+                <p>영상 통화와 콘텐츠 감상 원활</p>
+                <div class="japan-prep-perks">유심사케어 보장액 최대 50,000원<br>구글맵, ChatGPT, Gemini 데이터 무료</div>
+              </li>
+            </ul>
+            <p>대여 요금과 수령처는 예약처에서 확인해 주세요.</p>
+            <a class="japan-prep-action" href="https://www.wifidosirak.com/" target="_blank" rel="noopener noreferrer">와이파이도시락에서 대여 알아보기 (새 탭)</a>
+          </aside>
+          <h3>이심(eSIM)과 로밍</h3>
+          <p>이심을 지원하는 휴대폰이라면 출국 전에 설치하고 도착 후 켤 수 있어요. 한국 번호로 인증문자를 받아야 한다면 로밍이나 기존 유심과 이심을 함께 쓰는 방법을 확인해 보세요.</p>
+        </div>
+      </div>
+    </details>
+    <details class="japan-prep-group">
+      <summary><span><strong>교통·길찾기</strong><span>교통카드 · 지도 · 택시 앱</span></span><span class="japan-prep-count"></span></summary>
+      <div class="japan-prep-items">
+        <div class="japan-prep-item">
+          <label><input type="checkbox" data-prep-item="transit"><strong>교통카드 준비하기</strong></label>
+          <p>Suica, PASMO, ICOCA를 여행 동선에 맞게 준비해요. 아이폰은 지갑 앱에서 Suica를 추가할 수 있어요. 일부 노선은 컨택리스 카드로도 탈 수 있으니 이용 노선을 확인해요.</p>
+        </div>
+        <div class="japan-prep-item">
+          <label><input type="checkbox" data-prep-item="maps"><strong>지도와 택시 앱 준비하기</strong></label>
+          <p>Google 지도나 Japan Transit Planner로 환승을 확인해요. 택시가 필요하면 GO, Uber, DiDi, S.RIDE 중 여행지에서 쓸 수 있는 앱을 미리 설치해요.</p>
+        </div>
+      </div>
+    </details>
+    <details class="japan-prep-group">
+      <summary><span><strong>챙길 물건</strong><span>어댑터 · 현금 · 우산 · 상비약</span></span><span class="japan-prep-count"></span></summary>
+      <div class="japan-prep-items">
+        <div class="japan-prep-item">
+          <label><input type="checkbox" data-prep-item="packing"><strong>챙길 물건 확인하기</strong></label>
+          <h3>여행용 어댑터</h3>
+          <p>일본은 우리나라와 플러그가 달라요. 입력이 100–240V인 충전기는 A형 어댑터 하나만 있으면 쓸 수 있어요. 드라이기나 고데기는 사용 전 지원 전압을 확인해 주세요.</p>
+          <div data-prep-adapter></div>
+          <a class="japan-prep-action" href="https://www.coupang.com/np/search?q=에너자이저+ETC450" target="_blank" rel="noopener noreferrer">쿠팡에서 어댑터 미리 준비하기 (새 탭)</a>
+          <h3>동전지갑</h3>
+          <p>일본은 현금, 동전 사용이 많아요. 계산이 쉬운 동전지갑은 인기준비물이에요.</p>
+          <aside class="japan-prep-ad" aria-label="쿠팡 동전지갑 광고 예시">
+            <p class="japan-prep-ad-meta"><span>광고 예시</span> 쿠팡</p>
+            <ul class="japan-prep-coin-products"><li><img src="assets/products/japan-coin-purse-1.jpg" alt="코멧 일본 엔화 정리 동전지갑 홀더와 파우치 세트, 예시가 4,850원" width="498" height="222" loading="lazy"></li><li><img src="assets/products/japan-coin-purse-2.jpg" alt="와일드 몬스터 일본 엔화 대용량 미니 동전지갑, 예시가 9,900원" width="498" height="221" loading="lazy"></li><li><img src="assets/products/japan-coin-purse-3.jpg" alt="유로동전지갑 여행용 엔화 동전지갑 미니 케이스, 예시가 5,980원" width="498" height="222" loading="lazy"></li>
+            </ul>
+            <p>현재 가격과 배송은 쿠팡에서 확인해 주세요.</p>
+            <a class="japan-prep-action" href="https://www.coupang.com/np/search?q=일본+엔화+동전지갑" target="_blank" rel="noopener noreferrer">쿠팡에서 동전지갑 미리 준비하기 (새 탭)</a>
+          </aside>
+          <h3>가방에 챙길 물건</h3>
+          <p>여권 실물, 현금, 접이식 우산, 편한 신발과 평소 먹는 상비약을 챙겨요.</p>
+        </div>
+      </div>
+    </details>
+    <details class="japan-prep-reference">
+      <summary>일본 면세 안내</summary>
+      <p>2026년 11월 1일 이후 구매한 면세 대상 물품은 출국할 때 세관 확인을 받은 뒤 소비세를 환급받아요. 여권과 구매품을 바로 꺼낼 수 있도록 준비하세요.</p>
+      <a class="japan-prep-action" href="https://www.customs.go.jp/kaigairyoko/taxrefund.htm" target="_blank" rel="noopener noreferrer">일본 세관 환급 안내 보기 (새 탭)</a>
+    </details>
+    <p class="trip-save-status" role="alert"></p>
+  </section>
+</template>
+<template id="country-japan-power">
+  <figure class="plug-guide">
+    <img src="assets/japan-type-a-plug.svg" alt="왼쪽은 납작한 금속 핀 두 개가 나란한 A형 플러그, 오른쪽은 세로 홈 두 개가 있는 콘센트" width="640" height="272">
+    <figcaption>A형은 납작한 핀 두 개가 나란해요.</figcaption>
+  </figure>
+  <p>충전기에 ‘입력 100–240V’라고 적혀 있으면 A형 어댑터를 끼워 쓸 수 있어요. 어댑터는 핀 모양만 바꿔 줘요.</p>
+  <aside class="adapter-ad" aria-label="쿠팡파트너스 광고 예시">
+    <div class="adapter-ad-meta"><span>광고 예시</span>쿠팡파트너스</div>
+    <h3>나라마다 다른 콘센트, 챙길 어댑터는 하나</h3>
+    <div class="adapter-ad-product">
+      <img src="assets/products/energizer-etc450.jpg" width="80" height="80" alt="">
+      <div><strong>여행용 멀티 어댑터</strong><p>에너자이저 · 45W 충전</p></div>
+    </div>
+  </aside>
 </template>
 <dialog id="trip-videos" class="video-sheet" aria-labelledby="trip-videos-title">
   <div class="video-sheet__panel">

@@ -56,6 +56,42 @@
 }
 
 /* Layout */
+/* 수길따라 App Bar / Navigation, Icon Size=L (4:1477). */
+.ds-sheet-app-bar {
+  --sheet-action-size: 48px;
+  --sheet-icon-size: 24px;
+  --sheet-icon-stroke: 2;
+  --sheet-action-color: #262626;
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: calc(56px + env(safe-area-inset-top, 0px));
+  padding: calc(4px + env(safe-area-inset-top, 0px)) 16px 4px;
+  background: white;
+  color: var(--sheet-action-color);
+}
+.ds-sheet-app-bar h2 {
+  min-width: 0;
+  font-size: max(var(--type-label), 1.1875rem);
+  font-weight: 600;
+  line-height: 1.5;
+}
+.ds-sheet-app-bar .app-bar__icon {
+  width: var(--sheet-action-size);
+  height: var(--sheet-action-size);
+  border-radius: 0;
+  background: transparent;
+  color: var(--sheet-action-color);
+}
+.ds-sheet-app-bar .app-bar__icon .icon {
+  width: var(--sheet-icon-size);
+  height: var(--sheet-icon-size);
+  stroke-width: var(--sheet-icon-stroke);
+}
+.ds-sheet-app-bar .app-bar__icon:active .icon { opacity: .65; }
+
 :root {
   --app-body-gap: 16px;
   --section-gap: 40px;

@@ -12,31 +12,28 @@ const tripCitySuggestions = {
   ma: ['카사블랑카', '마라케시'], tn: ['튀니스', '수스']
 };
 
-function setupTripCalendar(section) {
+function setupTripCalendar(section, trip) {
   const calendar = section.querySelector('.trip-calendar');
   const grid = calendar.querySelector('.trip-calendar-days');
   const heading = calendar.querySelector('.trip-month-label');
   const hint = section.querySelector('.schedule-hint');
   const toggle = section.querySelector('.schedule-undecided');
-  const today = new Date();
-  const month = new Date(today.getFullYear(), today.getMonth(), 1);
-  let departure = '';
-  let returnDate = '';
-  let undecided = false;
-
-  function localToday() {
-    const now = new Date();
-    return [now.getFullYear(), String(now.getMonth() + 1).padStart(2, '0'), String(now.getDate()).padStart(2, '0')].join('-');
-  }
+  const hasDates = trip && formatDateRange(trip.departure, trip.returnDate) && trip.departure <= trip.returnDate;
+  let departure = hasDates ? trip.departure : '';
+  let returnDate = hasDates ? trip.returnDate : '';
+  let undecided = Boolean(trip && !hasDates);
+  const firstMonth = hasDates ? new Date(departure + 'T00:00:00') : new Date();
+  const month = new Date(firstMonth.getFullYear(), firstMonth.getMonth(), 1);
 
   function updateSelection() {
-    const earliest = localToday();
-    if (departure && departure < earliest) {
+    const today = localToday();
+    const earliestMonth = (hasDates && trip.departure < today ? trip.departure : today).slice(0, 7);
+    if (departure && departure < today && !(hasDates && departure === trip.departure)) {
       departure = '';
       returnDate = '';
     }
     const displayedMonth = grid.firstElementChild.dataset.date.slice(0, 7);
-    calendar.querySelector('[data-month="-1"]').disabled = displayedMonth <= earliest.slice(0, 7);
+    calendar.querySelector('[data-month="-1"]').disabled = displayedMonth <= earliestMonth;
     toggle.setAttribute('aria-pressed', String(undecided));
     calendar.classList.toggle('is-undecided', undecided);
     if (undecided) hint.textContent = '날짜를 누르면 일정을 다시 정할 수 있어요.';
@@ -46,8 +43,8 @@ function setupTripCalendar(section) {
 
     for (const button of grid.children) {
       const date = button.dataset.date;
-      button.disabled = date < earliest;
-      if (date === earliest) button.setAttribute('aria-current', 'date');
+      button.disabled = date < today;
+      if (date === today) button.setAttribute('aria-current', 'date');
       else button.removeAttribute('aria-current');
       const start = !undecided && date === departure;
       const end = !undecided && date === returnDate;
@@ -122,14 +119,18 @@ function setupTripCalendar(section) {
   };
 }
 
-function tripSetupPage(country, backLink) {
-  header('내 ' + country.name + ' 여행 준비', backLink, '이전 화면으로 돌아가기', { pageHeading: true });
+function tripSetupPage(country, backLink, trip = null) {
+  header(trip ? '여행 수정' : '내 ' + country.name + ' 여행 준비', backLink, '이전 화면으로 돌아가기', { pageHeading: true });
   main.replaceChildren(document.getElementById('trip-setup-page').content.cloneNode(true));
   const form = main.querySelector('.trip-setup');
-  const choices = country.id === 'jp' ? tripCitySuggestions.jp :
-    [...new Set([...(tripCitySuggestions[country.id] || []), ...country.places.split(' · ')])];
+  const suggestions = country.id === 'jp' ? tripCitySuggestions.jp :
+    [...(tripCitySuggestions[country.id] || []), ...country.places.split(' · ')];
+  const selectedCities = [...(trip?.cities || [])];
+  const choices = new Set([...suggestions, ...selectedCities]);
   const cityList = form.querySelector('#trip-cities');
-  const readSchedule = setupTripCalendar(form.querySelector('.trip-schedule'));
+  const readSchedule = setupTripCalendar(form.querySelector('.trip-schedule'), trip);
+  const submit = form.querySelector('[type="submit"]');
+  if (trip) submit.textContent = '수정 내용 저장';
 
   for (const city of choices) {
     const label = document.createElement('label');
@@ -138,6 +139,7 @@ function tripSetupPage(country, backLink) {
     checkbox.type = 'checkbox';
     checkbox.name = 'cities';
     checkbox.value = city;
+    checkbox.checked = selectedCities.includes(city);
     const text = document.createElement('span');
     text.textContent = city;
     label.append(checkbox, text);
@@ -150,26 +152,39 @@ function tripSetupPage(country, backLink) {
     );
   }
   validateCities();
-  cityList.addEventListener('change', validateCities);
+  cityList.addEventListener('change', event => {
+    const chip = event.target;
+    if (chip.checked) selectedCities.push(chip.value);
+    else selectedCities.splice(selectedCities.indexOf(chip.value), 1);
+    validateCities();
+  });
   form.addEventListener('submit', event => {
     event.preventDefault();
-    const submit = form.querySelector('[type="submit"]');
     if (submit.disabled) return;
     const schedule = readSchedule();
     if (!schedule) return;
-    const cities = new FormData(form).getAll('cities');
-    const suffix = Array.from(crypto.getRandomValues(new Uint8Array(12)), n => n.toString(16).padStart(2, '0')).join('');
-    const id = country.id + '-' + suffix;
-    const trip = {
-      countryId: country.id, cities, ...schedule, createdAt: Date.now()
-    };
+    const cities = selectedCities;
+    let tripId = trip?.id;
     try {
-      localStorage.setItem(tripKeyPrefix + id, JSON.stringify(trip));
+      if (trip) {
+        const key = tripKeyPrefix + tripId;
+        const saved = JSON.parse(appStorage.getItem(key));
+        if (saved?.countryId !== country.id) {
+          form.querySelector('.trip-save-status').textContent = '이 여행을 찾을 수 없어요. 여행 목록에서 다시 확인해 주세요.';
+          return;
+        }
+        appStorage.setItem(key, JSON.stringify({ ...saved, cities, ...schedule }));
+      } else {
+        const suffix = Array.from(crypto.getRandomValues(new Uint8Array(12)), n => n.toString(16).padStart(2, '0')).join('');
+        tripId = country.id + '-' + suffix;
+        const record = { countryId: country.id, cities, ...schedule, createdAt: Date.now() };
+        appStorage.setItem(tripKeyPrefix + tripId, JSON.stringify(record));
+      }
     } catch {
       form.querySelector('.trip-save-status').textContent = '여행을 저장하지 못했어요. 다시 시도해 주세요.';
       return;
     }
     submit.disabled = true;
-    location.replace('#guide');
+    location.replace(tripHash(tripId));
   });
 }

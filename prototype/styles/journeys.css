@@ -128,9 +128,10 @@ button { cursor: pointer; }
 .trip-ready form { margin: 6px 0 0; }
 .guide-home { padding-inline: 16px; font-size: max(var(--type-body), 1.1875rem); }
 .guide-home { overflow-wrap: anywhere; }
-.guide-intro { display: grid; gap: var(--section-content-gap); margin-bottom: 24px; }
+.guide-intro { display: grid; gap: 6px; margin-bottom: 16px; word-break: keep-all; }
 .guide-intro h1 { font-size: var(--type-title); line-height: 1.35; letter-spacing: -.025em; }
-.guide-create { gap: 8px; }
+.guide-intro p { color: var(--muted); line-height: 1.5; }
+.guide-create { gap: 8px; margin-bottom: 24px; }
 .guide-trip-list { list-style: none; padding: 0; display: grid; gap: 32px; }
 .guide-trip-card { display: grid; gap: 10px; border-radius: 16px; }
 .guide-trip-cover { width: 100%; aspect-ratio: 5 / 3; overflow: hidden; border-radius: 16px; background: #eef1f3; }
@@ -147,7 +148,7 @@ button { cursor: pointer; }
 #bar:empty { display: none; }
 #bar:empty + #journey > .guide-home { padding-top: calc(24px + env(safe-area-inset-top, 0px)); }
 .guide-picker [hidden] { display: none; }
-.guide-picker h1 { margin-bottom: 16px; font-size: var(--type-title); line-height: 1.35; letter-spacing: -.025em; }
+.guide-picker > h1 { margin-bottom: 16px; font-size: var(--type-title); line-height: 1.35; letter-spacing: -.025em; }
 .guide-picker .ds-search-field {
   --input-field-text-size: max(var(--type-body), 1.1875rem);
   --input-field-text-placeholder: var(--muted);
@@ -200,7 +201,6 @@ button { cursor: pointer; }
   border: 1px solid #b9c2ca; border-radius: 22px; background: white; color: var(--ink);
 }
 .schedule-undecided[aria-pressed="true"] { border-color: currentColor; background: var(--blue-wash); color: var(--blue-text); }
-.schedule-undecided[aria-pressed="true"]::before { content: '✓' / ''; }
 .trip-calendar {
   margin-top: 12px; padding: 6px 4px 10px; border: 1px solid var(--line);
   border-radius: 16px; background: white; font-variant-numeric: tabular-nums;
@@ -225,11 +225,188 @@ button { cursor: pointer; }
 .trip-calendar.is-undecided .trip-weekdays { color: inherit; }
 .trip-setup > button[type="submit"] { margin-top: 28px; }
 .trip-save-status:not(:empty) { margin-top: 16px; color: #ac301d; }
-.guide-tools { margin-top: 16px; border-top: 1px solid var(--line); }
-.guide-tools a {
+.trip-actions { position: relative; }
+.trip-actions summary { cursor: pointer; list-style: none; }
+.trip-actions summary::-webkit-details-marker { display: none; }
+.trip-actions circle { fill: currentColor; stroke: none; }
+.trip-actions-list {
+  position: absolute; inset-inline-end: 0; top: calc(100% + 8px); min-width: 144px;
+  padding: 4px; background: white; border: 1px solid var(--line); border-radius: 12px;
+  box-shadow: var(--floating-bar-shadow); font-size: max(var(--type-body), 1.1875rem);
+}
+.trip-actions-list :is(a, button) { display: flex; align-items: center; width: 100%; min-height: 48px; padding: 8px 12px; border-radius: 8px; }
+.trip-actions-list button { border: 0; background: transparent; color: #ac301d; font: inherit; cursor: pointer; }
+.trip-actions-list :is(a, button):is(:hover, :focus-visible) { background: var(--blue-wash); }
+.trip-delete-dialog form { margin-top: 20px; }
+.trip-delete-dialog .popup-actions button { font-size: inherit; }
+#journey:has(> .guide-trip-detail) { padding-top: 0; }
+.guide-trip-detail {
+  font-size: max(var(--type-body), 1.1875rem);
+  word-break: keep-all; overflow-wrap: anywhere;
+}
+.trip-overview {
+  display: grid; gap: 4px;
+  padding: calc(var(--app-bar-bottom) + var(--app-body-gap)) 16px 24px;
+  background: var(--blue-wash);
+}
+.trip-overview h1 { margin-bottom: 4px; letter-spacing: -.025em; }
+.trip-title-button {
+  display: inline-flex; align-items: center; gap: 8px; max-width: 100%; min-height: 44px;
+  padding: 0; border: 0; background: transparent; font: inherit; letter-spacing: inherit; text-align: start;
+}
+.trip-title-button:active { color: var(--blue-text); }
+.trip-overview .country-flag { font-size: 1em; }
+.trip-overview p { color: var(--muted); line-height: 1.5; }
+.trip-overview .guide-trip-duration { margin: 0; }
+.trip-overview .guide-trip-duration::before { content: '· '; }
+.trip-info-sheet {
+  position: fixed; inset: 0; box-sizing: border-box; margin: var(--app-viewport-top) auto 0;
+  width: var(--app-viewport-width); height: var(--app-viewport-height); max-width: none; max-height: none;
+  padding: 0; overflow: hidden;
+  border: var(--app-viewport-border) solid var(--line); border-radius: var(--app-viewport-radius);
+  background: white; color: var(--ink); font: inherit; font-size: max(var(--type-body), 1.1875rem);
+}
+.trip-info-sheet::backdrop { background: transparent; }
+.trip-info-sheet[open] { display: flex; flex-direction: column; }
+.country-basics-chips {
+  flex: none; display: flex; gap: 8px; padding: 4px 16px 12px; border-bottom: 1px solid var(--line);
+  overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none;
+}
+.country-basics-chips::-webkit-scrollbar { display: none; }
+.country-basics-chips button {
+  flex: none; min-height: 44px; padding: 6px 16px; border: 1px solid var(--button-outlined-tertiary-border-default);
+  border-radius: 999px; background: white; line-height: 1.35; font-weight: 500;
+}
+.country-basics-chips button[aria-current] {
+  border-color: var(--blue-text); background: var(--blue-text); color: white; font-weight: 600;
+}
+.country-basics-scroll {
+  flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior-y: contain;
+  padding: 16px 16px max(20px, env(safe-area-inset-bottom)); background: #f4f7fa;
+}
+.country-basics-list { display: grid; gap: 12px; margin: 0; word-break: keep-all; overflow-wrap: anywhere; }
+.country-basics-list > div {
+  padding: 18px; border: 1px solid var(--line); border-radius: 16px; background: white;
+}
+.country-basics-list dt {
+  display: flex; align-items: center; gap: 10px; margin-bottom: 12px;
+  font-size: var(--type-heading); font-weight: 600;
+}
+.country-basics-icon {
+  flex: none; display: grid; place-items: center; width: 40px; height: 40px;
+  border-radius: 12px; background: var(--blue-wash); color: var(--blue-text);
+}
+.country-basics-icon::before {
+  content: ''; width: 24px; height: 24px; background: currentColor;
+  -webkit-mask: var(--category-icon) center / contain no-repeat;
+  mask: var(--category-icon) center / contain no-repeat;
+}
+.country-basics-list dd { margin: 0; }
+.country-basics-list strong { display: block; line-height: 1.45; }
+.country-basics-list p { margin-top: 6px; line-height: 1.55; color: var(--muted); }
+.country-basics-external {
+  display: inline-flex; align-items: center; justify-content: center; gap: var(--button-gap);
+  max-width: 100%; min-height: max(44px, var(--button-size-m-height)); padding: 8px var(--button-size-m-padding-x);
+  border: var(--button-border-width-default) solid var(--button-outlined-tertiary-border-default);
+  border-radius: var(--button-size-m-radius); background: transparent; color: var(--button-outlined-tertiary-label-default);
+  font-weight: var(--typography-label-m-weight); line-height: 1.4; text-decoration: none;
+  text-align: center; word-break: keep-all; overflow-wrap: anywhere;
+}
+.country-basics-list .country-basics-external { margin-top: 12px; }
+.rate-refresh {
+  display: inline-grid; place-items: center; flex: none;
+  width: 44px; height: 44px; margin-inline: auto -10px; padding: 0; border: 0;
+  background: transparent; color: var(--ds-text-weak, #545454);
+}
+.rate-refresh:active { color: var(--ink); }
+.rate-refresh:disabled { color: var(--ds-icon-disabled, #c3c3c3); }
+.rate-refresh .icon { stroke-width: 2; }
+.country-basics-list .rate-status { margin-top: 8px; }
+.plug-guide { margin: 14px 0; }
+.plug-guide img { display: block; width: 100%; height: auto; border-radius: 12px; }
+.plug-guide figcaption { margin-top: 8px; font-weight: 500; }
+.adapter-ad {
+  margin-top: 18px; padding: 14px; border: 1px solid var(--line);
+  border-radius: 12px; background: #f8fafc;
+}
+.adapter-ad-meta { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; color: var(--muted); }
+.adapter-ad-meta span {
+  padding: 1px 7px; border: 1px solid #aeb9c4; border-radius: 5px;
+  color: var(--ink); font-weight: 500; line-height: 1.45;
+}
+.adapter-ad h3 { margin-top: 12px; font-size: var(--type-heading); line-height: 1.4; text-wrap: balance; }
+.adapter-ad-product {
+  display: grid; grid-template-columns: min(27%, 80px) minmax(0, 1fr);
+  align-items: center; gap: 12px; margin-top: 12px;
+}
+.adapter-ad-product img { width: 100%; height: auto; border-radius: 8px; }
+.adapter-ad-product p { margin-top: 2px; }
+.country-basics-source { padding: 12px 4px 0; }
+@media (prefers-reduced-motion: no-preference) {
+  .trip-info-sheet[open] { animation: trip-sheet-enter 200ms ease-out; }
+  @keyframes trip-sheet-enter { from { opacity: 0; transform: translateY(24px); } }
+}
+.trip-preparation { padding: 24px 16px 0; }
+.trip-stage {
+  color: var(--blue-text); font-size: var(--type-title); font-weight: var(--typography-title-l-weight);
+  line-height: 1.4; letter-spacing: -.025em;
+}
+.trip-stage span { display: block; }
+.trip-basics {
+  margin-top: 24px; padding-inline: 16px; border-radius: 16px;
+  background: var(--ds-grayscale-50, #f5f5f5);
+}
+.trip-basics summary {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  min-height: 56px; padding-block: 14px; cursor: pointer; list-style: none;
+  font: var(--typography-title-l-weight) var(--typography-title-l-size)/1.4 var(--font-app);
+}
+.trip-basics summary::-webkit-details-marker { display: none; }
+.trip-basics summary::after {
+  content: ''; flex: none; width: 8px; height: 8px; margin-inline-end: 4px;
+  border: solid var(--muted); border-width: 0 2px 2px 0; transform: rotate(45deg);
+}
+.trip-basics[open] summary::after { transform: rotate(225deg); }
+.trip-bookings { padding: 4px 0 20px; }
+.trip-bookings fieldset { min-width: 0; margin: 0; padding: 0; border: 0; }
+.trip-bookings fieldset:not([hidden]) + fieldset { margin-top: 24px; }
+.trip-bookings legend { max-width: 100%; margin-bottom: var(--section-content-gap); padding: 0; font-weight: 600; }
+.booking-options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.booking-options label { position: relative; display: flex; cursor: pointer; }
+.booking-options input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+.booking-options label > span {
+  display: flex; flex: 1; align-items: center; justify-content: center; gap: var(--button-gap);
+  min-height: var(--button-solid-primary-height); padding: 8px; text-align: center;
+  border: var(--button-border-width-default) solid var(--button-outlined-tertiary-border-default);
+  border-radius: var(--radius-control-m); background: white; color: var(--button-outlined-tertiary-label-default);
+  font-weight: var(--typography-label-m-weight); line-height: 1.35;
+}
+.booking-options input:checked + span {
+  color: var(--blue-text); border-color: currentColor; background: var(--blue-wash); font-weight: 600;
+}
+.booking-options input:focus-visible + span { outline: 2px solid var(--blue-text); outline-offset: 2px; }
+.guide-tools { margin-top: 24px; border-top: 1px solid var(--line); }
+.guide-tools :is(a, button):not([hidden]) {
   display: flex; align-items: center; justify-content: space-between; gap: 12px;
   min-height: 56px; padding-block: 12px; border-bottom: 1px solid var(--line);
 }
+.guide-tools button {
+  width: 100%; padding-inline: 0; border: 0; border-bottom: 1px solid var(--line);
+  background: transparent; color: inherit; font: inherit; text-align: start; cursor: pointer;
+}
+.visit-japan-dialog .trip-ready-primary { margin-block: 16px; }
+.visit-japan-fields { margin: 0; }
+.visit-japan-fields > div { padding-block: 10px; border-top: 1px solid var(--line); }
+.visit-japan-fields dt { font-weight: 600; }
+.visit-japan-fields dd {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center;
+  gap: 12px; margin: 4px 0 0;
+}
+.visit-japan-fields button {
+  min-height: 44px; padding: 6px 12px; border: 1px solid currentColor; border-radius: var(--radius-control-m);
+  background: white; color: var(--blue-text); font: inherit; cursor: pointer;
+}
+.visit-japan-manual { width: 100%; margin-top: 8px; font: inherit; }
 .bookmark-toast {
   position: absolute; z-index: 4; bottom: 100%; left: 50%; transform: translateX(-50%);
   width: max-content; max-width: calc(100% - 32px); border-radius: 10px;
@@ -447,4 +624,509 @@ button { cursor: pointer; }
 @media (hover: hover) {
   .place-actions .primary:hover { background: var(--ds-primary-hover); }
   .film-row:hover strong, .stop-row:hover strong, .search-list a:hover strong { color: var(--blue-text); }
+}
+
+#journey:has(> .flight-estimate):has(+ .app-nav[hidden]) { padding-bottom: 0; }
+.flight-estimate {
+  padding-inline: 16px;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+  font-size: max(1.1875rem, var(--type-label));
+  line-height: 1.45;
+}
+.flight-estimate [hidden] { display: none; }
+.flight-estimate-header {
+  display: grid;
+  gap: 4px;
+  padding-block: 4px 12px;
+}
+.flight-estimate-result {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  column-gap: 12px;
+  row-gap: 2px;
+  margin-top: 4px;
+}
+.flight-estimate h2, .flight-estimate p { margin: 0; }
+.flight-estimate h2 { font-size: max(1.375rem, var(--type-title)); }
+.flight-estimate-price { color: var(--blue-text); font-weight: 700; }
+.flight-estimate-conditions { color: var(--muted); }
+.flight-airport-chips {
+  margin: 0 -16px 12px;
+  padding-block: 4px 8px;
+  border: 0;
+}
+.flight-airport-chips button { white-space: nowrap; }
+.flight-airport-chips button[aria-pressed="true"] {
+  border-color: var(--blue-text);
+  background: var(--blue-text);
+  color: white;
+  font-weight: 600;
+}
+.flight-estimate-partner {
+  position: sticky;
+  z-index: 5;
+  bottom: 0;
+  margin-inline: -16px;
+  padding: 8px 16px calc(12px + env(safe-area-inset-bottom, 0px));
+  border-top: 1px solid var(--line);
+  background: white;
+}
+.flight-estimate-partner .trip-ready-primary {
+  font-size: inherit;
+  text-align: center;
+}
+
+.flight-price-calendar {
+  margin-block: 20px 16px;
+  padding-block: 12px;
+  border-block: 1px solid var(--line);
+}
+.flight-calendar-month {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 4px;
+}
+.flight-calendar-month h3 { margin: 0; text-align: center; font-size: max(1.1875rem, var(--type-title)); }
+.flight-calendar-month button {
+  flex: 0 0 48px;
+  min-height: 48px;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-control-m);
+  color: var(--blue-text);
+  background: white;
+  font: 700 1.75rem/1 var(--font-app);
+  cursor: pointer;
+}
+.flight-calendar-month button:disabled { opacity: .5; cursor: default; }
+.flight-price-calendar .flight-calendar-help { margin-block: 12px; color: var(--muted); }
+.flight-calendar-weekdays, .flight-calendar-days {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 4px;
+  text-align: center;
+}
+.flight-calendar-weekdays { margin-bottom: 8px; color: var(--muted); }
+.flight-calendar-days button {
+  display: grid;
+  align-content: start;
+  justify-items: center;
+  min-height: 64px;
+  min-width: 0;
+  padding: 5px 0;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  color: var(--ink);
+  background: var(--ds-grayscale-50, #f5f5f5);
+  font: inherit;
+  font-weight: 700;
+  line-height: 1.25;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+}
+.flight-calendar-days button span { white-space: nowrap; letter-spacing: -.045em; color: var(--muted); font-weight: 500; }
+.flight-calendar-days button:disabled { opacity: .5; background: transparent; cursor: default; }
+.flight-calendar-days button[data-lowest] span { color: var(--blue-text); font-weight: 700; }
+.flight-calendar-days button[aria-pressed="true"] { border-color: var(--blue-text); background: var(--blue-wash); }
+.flight-estimate-price { font-size: max(1.625rem, var(--type-title)); }
+
+@media (max-width: 360px) {
+  .flight-calendar-weekdays, .flight-calendar-days { column-gap: 2px; }
+  .flight-calendar-days button { font-family: "Arial Narrow", "Helvetica Neue", var(--font-app); }
+}
+
+.flight-confirmation {
+  display: grid;
+  gap: 12px;
+  padding: 0 16px 24px;
+  font-size: max(var(--type-body), 1.1875rem);
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+.flight-confirmation h2 { font-size: max(var(--type-title), 1.5rem); line-height: 1.35; }
+.flight-lookup-message {
+  display: grid;
+  gap: 8px;
+}
+.flight-lookup-message[hidden] { display: none; }
+#flight-confirmation-manual .trip-ready-primary:disabled {
+  background: var(--line);
+  color: var(--muted);
+  cursor: default;
+}
+.flight-confirmation-upload {
+  display: grid;
+  gap: 10px;
+  margin-top: 8px;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--ds-grayscale-50, #f5f5f5);
+}
+.flight-confirmation-upload > p { color: var(--muted); }
+.flight-confirmation-picker { position: relative; display: block; }
+.flight-confirmation-picker input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+.flight-confirmation-file-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--button-solid-primary-height);
+  padding: 8px 12px;
+  border: 1px solid var(--blue-text);
+  border-radius: var(--radius-control-m);
+  background: white;
+  color: var(--blue-text);
+  font-weight: 600;
+  text-align: center;
+  cursor: pointer;
+}
+.flight-confirmation-picker input:focus-visible + span { outline: 2px solid var(--blue-text); outline-offset: 3px; }
+.flight-confirmation-selection { padding: 12px; border-radius: 12px; background: white; }
+.flight-confirmation-preview:not([hidden]) { display: block; max-width: 100%; max-height: 220px; margin: 0 auto 8px; }
+.flight-confirmation-upload .flight-confirmation-error { color: var(--ink); }
+
+.flight-confirmation [hidden] { display: none; }
+.flight-confirmation-alternative {
+  border-block: 1px solid var(--line);
+}
+.flight-confirmation-alternative summary {
+  min-height: 48px;
+  padding: 12px 4px;
+  color: var(--blue-text);
+  font-weight: 600;
+  cursor: pointer;
+}
+.flight-confirmation-alternative .flight-confirmation-upload {
+  margin: 0 0 12px;
+}
+.flight-confirmation-text-button {
+  min-height: 48px;
+  padding: 4px 0;
+  border: 0;
+  background: transparent;
+  color: var(--blue-text);
+  text-decoration: underline;
+  text-align: start;
+}
+:is(#flight-confirmation-manual, .stay-confirmation-manual) label { font-weight: 600; }
+:is(#flight-confirmation-manual, .stay-confirmation-manual) input {
+  width: 100%;
+  min-width: 0;
+  min-height: 48px;
+  padding: 8px 12px;
+  border: 1px solid var(--button-outlined-tertiary-border-default);
+  border-radius: var(--radius-control-m);
+  background: white;
+}
+.flight-confirmation-save-status:empty { display: none; }
+.saved-flight {
+  display: grid;
+  gap: 8px;
+  margin-top: 8px;
+  text-align: center;
+}
+.saved-flight-card {
+  border: 1px solid var(--line);
+  border-radius: var(--radius-control-m);
+  background: white;
+}
+.saved-flight-banner {
+  display: grid;
+  gap: 14px;
+  padding: 36px 16px;
+  border-radius: inherit;
+  background: var(--blue-wash);
+}
+.saved-flight-card:has(.flight-guide-options:not([hidden])) .saved-flight-banner {
+  border-end-start-radius: 0;
+  border-end-end-radius: 0;
+}
+.saved-flight-route { font-weight: 600; }
+.saved-flight-number { font-size: 2.75rem; line-height: 1.2; color: var(--blue-text); }
+.flight-confirmation--saved { padding-bottom: calc(132px + env(safe-area-inset-bottom, 0px)); }
+.saved-flight .flight-guide-options:not([hidden]) { padding: 32px 16px 36px; }
+.saved-flight-cta {
+  position: fixed;
+  z-index: 20;
+  inset: auto 0 calc(var(--app-viewport-bottom, 0px) + var(--app-viewport-border));
+  width: var(--app-viewport-inner-width, 100%);
+  margin-inline: auto;
+  padding: 10px 16px calc(12px + env(safe-area-inset-bottom, 0px));
+  border-top: 1px solid var(--line);
+  border-radius: 0 0 var(--app-viewport-radius) var(--app-viewport-radius);
+  background: white;
+}
+.saved-flight-cta .trip-ready-primary { padding-block: 12px; height: auto; }
+.saved-flight-edit { justify-self: end; color: var(--muted); text-decoration: none; }
+.saved-flight-edit:is(:hover, :focus-visible) { text-decoration: underline; }
+
+.flight-confirmation-estimate-link {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  padding: 8px;
+  color: var(--blue-text);
+  font-weight: 600;
+  text-align: center;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+#journey:has(> .stay-estimate):has(+ .app-nav[hidden]) { padding-bottom: 0; }
+.stay-estimate {
+  display: flex;
+  flex-direction: column;
+  min-height: 100%;
+  padding-inline: 16px;
+  font-size: max(var(--type-body), 1.1875rem);
+  line-height: 1.45;
+  word-break: keep-all;
+}
+.stay-estimate [hidden] { display: none; }
+.stay-estimate h2 { font-size: max(var(--type-title), 1.5rem); }
+.stay-estimate :is(h3, legend) { font-size: max(var(--type-label), 1.1875rem); font-weight: 700; }
+.stay-estimate h4 { margin: 0; font-size: inherit; }
+.stay-estimate-header p, .stay-price-notice, .stay-results-list p { color: var(--muted); }
+.stay-city-chips { margin: 0 -16px 12px; border: 0; }
+.stay-city-chips button[aria-pressed="true"] {
+  background: var(--blue-text);
+  border-color: var(--blue-text);
+  color: white;
+}
+.stay-budget {
+  min-inline-size: 0;
+  margin: 20px 0;
+  padding: 0;
+  border: 0;
+}
+.stay-budget legend { margin-bottom: 8px; padding: 0; }
+.stay-budget-options { display: grid; gap: 6px; }
+.stay-budget-options label { display: flex; position: relative; cursor: pointer; }
+.stay-budget-options input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+.stay-budget-options span {
+  display: flex;
+  align-items: center;
+  flex: 1;
+  min-height: var(--button-solid-primary-height);
+  padding: 8px 12px;
+  border: 1px solid var(--button-outlined-tertiary-border-default);
+  border-radius: var(--radius-control-m);
+}
+.stay-budget-options input:checked + span {
+  color: var(--blue-text);
+  background: var(--blue-wash);
+  border-color: currentColor;
+  font-weight: 700;
+}
+.stay-budget-options input:focus-visible + span { outline: 2px solid var(--blue-text); outline-offset: 2px; }
+.stay-results { margin: 20px 0 16px; }
+.stay-price-notice { margin-top: 4px; }
+.stay-results-list { margin-top: 12px; padding: 0; list-style: none; }
+.stay-results-list:empty { display: none; }
+.stay-results-list li { border-bottom: 1px solid var(--line); }
+.stay-results-list li:first-child { border-top: 1px solid var(--line); }
+.stay-listing-details { margin-top: 4px; }
+.stay-listing-details strong { color: var(--ink); }
+.stay-results-list .stay-nightly-price { margin-top: 4px; color: var(--blue-text); font-weight: 700; }
+.stay-room-photo {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  margin-top: 10px;
+  border-radius: var(--radius-control-m);
+  object-fit: cover;
+}
+.stay-compare {
+  position: sticky;
+  z-index: 5;
+  bottom: 0;
+  margin: auto -16px 0;
+  padding: 10px 16px calc(12px + env(safe-area-inset-bottom, 0px));
+  border-top: 1px solid var(--line);
+  background: white;
+}
+.stay-compare .trip-ready-primary { text-align: center; font-size: inherit; }
+
+.stay-listing-link { display: block; padding: 12px 0; }
+.stay-listing-link:focus-visible { outline: 2px solid var(--blue-text); outline-offset: -2px; }
+
+.trip-reservation-menus:not([hidden]) {
+  display: grid;
+  gap: 8px;
+  margin-top: 24px;
+}
+.trip-reservation-menu:not([hidden]) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 16px;
+  min-height: 56px;
+  padding: 12px 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-control-m);
+  background: white;
+}
+.trip-reservation-menu strong, .trip-reservation-guide { display: block; }
+.trip-reservation-guide { color: var(--blue-text); }
+
+.stay-name-search-status:empty { display: none; }
+.stay-name-options { display: grid; gap: 6px; padding: 0; list-style: none; }
+.stay-name-options button {
+  display: grid;
+  width: 100%;
+  min-height: 48px;
+  gap: 4px;
+  padding: 10px 12px;
+  border: 1px solid var(--button-outlined-tertiary-border-default);
+  border-radius: var(--radius-control-m);
+  background: white;
+  text-align: start;
+  line-height: 1.4;
+}
+.stay-name-options span { color: var(--muted); overflow-wrap: anywhere; }
+.stay-selected-address {
+  padding: 10px 12px;
+  border-radius: var(--radius-control-m);
+  background: var(--blue-wash);
+  overflow-wrap: anywhere;
+}
+
+.japan-prep {
+  margin-top: 24px;
+  font-size: 1.1875rem;
+  line-height: 1.5;
+}
+.japan-prep-heading,
+.japan-prep-plan-title {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  flex-wrap: wrap;
+  column-gap: 12px;
+}
+.japan-prep h2 { margin: 0; font-size: var(--type-title); line-height: 1.4; }
+.japan-prep-heading output,
+.japan-prep-count {
+  color: var(--blue-text);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.japan-prep progress {
+  display: block;
+  inline-size: 100%;
+  block-size: 8px;
+  margin: 10px 0 16px;
+  border: 0;
+  border-radius: 8px;
+  overflow: hidden;
+  background: #e3ebf4;
+  accent-color: var(--ds-primary-pressed);
+}
+.japan-prep progress::-webkit-progress-bar { background: #e3ebf4; }
+.japan-prep progress::-webkit-progress-value { background: var(--ds-primary-pressed); }
+.japan-prep progress::-moz-progress-bar { background: var(--ds-primary-pressed); }
+.japan-prep-group {
+  margin-block: 8px;
+  border: 1px solid var(--button-outlined-tertiary-border-default);
+  border-radius: 12px;
+  background: white;
+}
+.japan-prep-group[open] { border-color: var(--ds-product-primary); }
+.japan-prep-group summary {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto 10px;
+  align-items: start;
+  gap: 10px;
+  padding: 12px;
+  border-radius: 11px;
+  list-style: none;
+  cursor: pointer;
+}
+.japan-prep-group[open] summary {
+  border-radius: 11px 11px 0 0;
+  background: var(--blue-wash);
+}
+.japan-prep-group summary::-webkit-details-marker { display: none; }
+.japan-prep-group summary::after {
+  content: '';
+  width: 8px;
+  height: 8px;
+  margin-top: 8px;
+  border: solid var(--muted);
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+}
+.japan-prep-group[open] summary::after { margin-top: 12px; transform: rotate(225deg); }
+.japan-prep-group summary strong { display: block; font-size: var(--type-heading); }
+.japan-prep-group summary strong + span { display: block; color: var(--muted); }
+
+.japan-prep-items { padding: 0 12px 12px; }
+.japan-prep-item + .japan-prep-item {
+  border-top: 1px solid var(--button-outlined-tertiary-border-default);
+  margin-top: 12px;
+}
+.japan-prep-item label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 48px;
+  padding-block: 6px;
+  cursor: pointer;
+}
+.japan-prep-item input {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  margin: 0;
+  accent-color: var(--ds-primary-pressed);
+}
+.japan-prep-item p,
+.japan-prep-reference p { margin: 0 0 12px; }
+.japan-prep-item h3 { margin: 16px 0 4px; font-size: var(--type-heading); }
+.japan-prep-action {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: var(--button-solid-primary-height);
+  padding: 9px 12px;
+  border: 1px solid var(--ds-primary-pressed);
+  border-radius: var(--radius-control-m);
+  background: var(--blue-wash);
+  color: var(--blue-text);
+  font: inherit;
+  font-weight: 700;
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+}
+.japan-prep-action[hidden] { display: none; }
+.japan-prep-ad { margin: 12px 0; }
+.japan-prep-ad .japan-prep-ad-meta { margin-bottom: 8px; color: var(--muted); }
+.japan-prep-ad-meta span { font-weight: 700; }
+.japan-prep-plans,
+.japan-prep-coin-products { display: grid; gap: 8px; margin: 0 0 12px; padding: 0; list-style: none; }
+.japan-prep-plans li {
+  padding: 12px;
+  border: 1px solid var(--button-outlined-tertiary-border-default);
+  border-radius: var(--radius-control-m);
+}
+.japan-prep-plans p { margin: 4px 0 8px; }
+.japan-prep-featured { color: var(--blue-text); font-weight: 700; }
+.japan-prep-perks { padding: 8px; border-radius: 8px; background: #f5f5f5; }
+.japan-prep-coin-products img { display: block; width: 100%; height: auto; }
+.japan-prep .adapter-ad { margin-bottom: 12px; }
+.japan-prep .adapter-ad h4 { margin: 12px 0 0; font-size: var(--type-heading); }
+.japan-prep-reference { margin-top: 12px; }
+.japan-prep-reference summary {
+  padding-block: 10px;
+  color: var(--blue-text);
+  font-weight: 700;
+  cursor: pointer;
 }

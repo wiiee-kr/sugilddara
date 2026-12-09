@@ -79,14 +79,14 @@ const preferenceKey = 'sugilddara.notification-settings.v1';
 const switches = [...document.querySelectorAll('.notification-toggle input')];
 function renderPreferences() {
   let saved;
-  try { saved = JSON.parse(localStorage.getItem(preferenceKey)); } catch { /* Use defaults. */ }
+  try { saved = JSON.parse(appStorage.getItem(preferenceKey)); } catch { /* Use defaults. */ }
   switches.forEach(input => { input.checked = saved?.[input.name] !== false; });
 }
 document.querySelector('#notifications').addEventListener('change', event => {
   const input = event.target;
   try {
     const preferences = Object.fromEntries(switches.map(item => [item.name, item.checked]));
-    localStorage.setItem(preferenceKey, JSON.stringify(preferences));
+    appStorage.setItem(preferenceKey, JSON.stringify(preferences));
   } catch {
     input.checked = !input.checked;
     showDialog('알림 설정', '설정을 저장하지 못했어요. 다시 시도해 주세요.');

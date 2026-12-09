@@ -9,9 +9,10 @@
 <link rel="stylesheet" href="styles/fonts.css">
 <link rel="stylesheet" href="styles/design-system.css?v=flight-gap36">
 <link rel="stylesheet" href="styles/layout.css?v=floating-row">
-<link rel="stylesheet" href="styles/flights.css?v=flight-notice-3">
+<link rel="stylesheet" href="styles/flights.css?v=unified-flight">
+<link rel="stylesheet" href="styles/flight-options.css?v=design-radius">
 <link rel="stylesheet" href="styles/network-error.css">
-<script src="scripts/trip-context.js"></script>
+<script src="scripts/trip-context.js?v=shared-airport-guide"></script>
 <script src="scripts/network-error.js" defer></script>
 <link rel="stylesheet" href="styles/focus.css?v=keyboard-navigation">
 <script src="scripts/focus.js" defer></script>
@@ -26,7 +27,7 @@
   </div>
 </header>
 <main>
-<form>
+<form class="flight-guide-options">
 <section>
 <h1>비행기 타는 순서 미리보기</h1>
 <p>인천공항에서 출발/도착하는 항공편만 조회할 수 있어요.</p>
@@ -64,5 +65,16 @@
 <div id="days"></div>
 <button type="button" id="close-calendar">닫기</button>
 </dialog>
-<script src="scripts/flights.js?v=trip-cards"></script>
+<script src="scripts/flights.js?v=unified-flight"></script>
+<script>
+document.querySelector('a[href="index.html#guide"]').href = guideReturnUrl;
+const flight = document.querySelector('#flight');
+const savedFlight = contextQuery.get('flight') || '';
+if (isGuideFlightNumber(savedFlight)) flight.value = savedFlight;
+setupFlightGuideOptions(document.querySelector('form'), document.querySelector('#calendar'), {
+  flight,
+  tripId: guideTripId,
+  shared: sharedQuery.get('shared')
+});
+</script>
 </body></html>

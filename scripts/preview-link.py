@@ -4,7 +4,8 @@ import argparse
 import ipaddress
 import re
 import subprocess
-from urllib.parse import urlsplit
+from pathlib import Path
+from urllib.parse import parse_qsl, urlencode, urlsplit
 
 
 def command(*args):
@@ -14,6 +15,7 @@ def command(*args):
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument("url", help="맥에서 확인한 로컬 미리보기 주소")
 parser.add_argument("--interface", help="사용할 Wi-Fi 인터페이스 (예: en1)")
+parser.add_argument("--shared", action="store_true", help="기기 연결용 공유 링크 생성")
 args = parser.parse_args()
 url = urlsplit(args.url)
 if url.scheme != "http" or not url.hostname or url.username or url.password:
@@ -48,11 +50,30 @@ if url.hostname not in ("localhost", "0.0.0.0", "::1", address):
     if not local_host:
         parser.error("현재 맥에서 열어 본 로컬 주소를 입력하세요.")
 
-listeners = command("lsof", "-nP", "-a", f"-i4TCP:{port}", "-sTCP:LISTEN", "-Fn").splitlines()
-if f"n*:{port}" not in listeners and f"n{address}:{port}" not in listeners:
+def lan_listener(port):
+    listeners = command("lsof", "-nP", "-a", f"-i4TCP:{port}", "-sTCP:LISTEN", "-Fn").splitlines()
+    return f"n*:{port}" in listeners or f"n{address}:{port}" in listeners
+
+
+if not lan_listener(port):
     parser.error(f"{port} 포트에 LAN 접속을 받는 서버가 없어요.")
 
 phone_url = url._replace(netloc=f"{address}:{port}")
-print(phone_url.geturl())
+def preview_url(fragment):
+    result = phone_url
+    if access_code:
+        params = [(k, v) for k, v in parse_qsl(result.query, keep_blank_values=True) if k != "shared"]
+        result = result._replace(query=urlencode([*params, ("shared", access_code)]))
+        fragment = re.sub(r"[?&]sharedPreview=[A-Za-z0-9_-]+$", "", fragment)
+    return result._replace(fragment=fragment).geturl()
+
+
+access_code = None
+database = Path(__file__).resolve().parents[1] / ".preview/state.sqlite3"
+if args.shared or (port == 5504 and database.exists()):
+    from shared_preview import initialize
+    access_code = initialize(database)
+
+print(preview_url(phone_url.fragment))
 if phone_url.fragment.startswith("guide/trip/"):
-    print(phone_url._replace(fragment="guide").geturl())
+    print(preview_url("guide"))

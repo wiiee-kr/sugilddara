@@ -68,6 +68,7 @@ const icon = (name) => '<svg class="icon" aria-hidden="true" viewBox="0 0 24 24"
 const main = document.querySelector('#journey');
 const bar = document.querySelector('#bar');
 const videoSheet = document.querySelector('#trip-videos');
+const tripInfoSheet = document.querySelector('#trip-info-sheet');
 const bookmarkBar = document.querySelector('.country-bookmark-bar');
 const bookmarkButton = bookmarkBar.querySelector('.country-bookmark');
 const bookmarkToast = bookmarkBar.querySelector('[role="status"]');
@@ -459,8 +460,8 @@ bookmarkButton.addEventListener('click', () => {
   try {
     const key = countryBookmarkKey(currentCountry);
     const save = !isJapan || !isCountryBookmarked(currentCountry);
-    if (save) localStorage.setItem(key, '1');
-    else localStorage.removeItem(key);
+    if (save) appStorage.setItem(key, '1');
+    else appStorage.removeItem(key);
     bookmarkButton.classList.toggle('is-saved', save);
     if (isJapan) bookmarkButton.setAttribute('aria-pressed', String(save));
     showActionMessage(save ? '마이페이지에 저장했어요.' : '북마크를 해제했어요.');
@@ -482,13 +483,13 @@ for (const link of appNav.querySelectorAll('a')) {
 
 function savedTrips() {
   const trips = [];
-  for (const key of Object.keys(localStorage)) {
+  for (const key of appStorage.keys()) {
     if (!key.startsWith(tripKeyPrefix)) continue;
     const id = key.slice(tripKeyPrefix.length);
     if (!/^[a-z0-9-]+$/.test(id)) continue;
     let record;
     try {
-      record = JSON.parse(localStorage.getItem(key));
+      record = JSON.parse(appStorage.getItem(key));
     } catch {
       continue;
     }
@@ -515,23 +516,27 @@ startTripButton.addEventListener('click', () => {
   }
 });
 
-function appendTripPlan(container, trip, showDuration = false) {
+function appendTripPlan(container, trip) {
   if (trip.cities.length) {
     const places = document.createElement('p');
-    places.textContent = trip.cities.join(showDuration ? ' ' : ' · ');
+    places.textContent = trip.cities.join(' ');
     container.append(places);
   }
-  const range = formatDateRange(trip.departure, trip.returnDate);
   const schedule = document.createElement('p');
+  appendTripSchedule(schedule, trip);
+  container.append(schedule);
+}
+
+function appendTripSchedule(schedule, trip) {
+  const range = trip.departure <= trip.returnDate && formatDateRange(trip.departure, trip.returnDate);
   schedule.textContent = range || '일정 미정';
-  if (showDuration && range) {
+  if (range) {
     const nights = (Date.parse(trip.returnDate) - Date.parse(trip.departure)) / 86400000;
     const duration = document.createElement('span');
     duration.textContent = nights === 0 ? '당일 여행' : nights + '박 ' + (nights + 1) + '일';
     duration.className = 'guide-trip-duration';
     schedule.append(' ', duration);
   }
-  container.append(schedule);
 }
 
 function tripCover(country) {
@@ -568,7 +573,7 @@ function tripCard(trip) {
   const heading = document.createElement('h2');
   heading.textContent = trip.title;
   copy.append(heading);
-  appendTripPlan(copy, trip, true);
+  appendTripPlan(copy, trip);
   link.append(tripCover(trip.country), copy);
   li.append(link);
   return li;
@@ -589,10 +594,15 @@ function updateGuideBookmarks() {
   section.querySelector('.guide-empty').hidden = saved.length > 0;
 }
 
+function guideIntro() {
+  return document.getElementById('guide-intro').content.cloneNode(true);
+}
+
 function countryPicker(isAdditional = false) {
-  if (isAdditional) header('나라 선택', '#guide', '내 여행 목록으로 돌아가기');
+  if (isAdditional) header('여행 준비 만들기', '#guide', '내 여행 목록으로 돌아가기');
   main.replaceChildren(document.getElementById('guide-country-picker').content.cloneNode(true));
   const picker = main.querySelector('.guide-picker');
+  if (!isAdditional) picker.querySelector('h1').replaceWith(guideIntro());
   const input = picker.querySelector('input');
   const tabs = picker.querySelector('.guide-continents');
   const list = picker.querySelector('.guide-countries');
@@ -650,11 +660,11 @@ function guidePage() {
   document.title = '가이드 · 수길따라';
   bar.className = '';
   bar.replaceChildren();
-  main.innerHTML = '<div class="guide-home"><section class="guide-intro" aria-labelledby="guide-intro-title">' +
-    '<h1 id="guide-intro-title">어디를 여행할까요?</h1>' +
+  main.innerHTML = '<div class="guide-home">' +
     '<a class="guide-create" href="#guide/new">' +
-    '<span aria-hidden="true">＋</span>여행 준비 만들기</a></section>' +
+    '<span aria-hidden="true">＋</span>여행 준비 만들기</a>' +
     '<ul class="guide-trip-list" aria-label="내 여행"></ul><p class="guide-empty" role="status"></p></div>';
+  main.firstElementChild.prepend(guideIntro());
   try {
     const trips = savedTrips();
     if (!trips.length) {
@@ -667,8 +677,909 @@ function guidePage() {
   }
 }
 
-function tripDetail(id) {
-  header('여행 준비', '#guide', '내 여행 목록으로 돌아가기');
+function tripPreparationStage(trip, today = localToday()) {
+  const hasSchedule = formatDateRange(trip.departure, trip.returnDate) && trip.departure <= trip.returnDate;
+  if (!hasSchedule || today < trip.departure) return 'beforeDeparture';
+  return today <= trip.returnDate ? 'traveling' : 'returned';
+}
+
+const tripPreparationHeadings = {
+  beforeDeparture: ['출국 전이네요!', '여행 전에 미리 준비해요'],
+  traveling: ['여행 중이네요!', '예약한 항공권과 숙소를 확인해요'],
+  returned: ['여행을 마쳤네요!', '준비한 내용을 돌아봐요']
+};
+
+function setupJapanPreparation(trip) {
+  const section = document.getElementById('japan-prep-template').content.firstElementChild.cloneNode(true);
+  const adapterAd = document.getElementById('country-japan-power').content.querySelector('.adapter-ad');
+  section.querySelector('[data-prep-adapter]').append(adapterAd.cloneNode(true));
+  // A heading in this ad sits inside the adapter subsection.
+  const adHeading = section.querySelector('.adapter-ad h3');
+  const heading = document.createElement('h4');
+  heading.textContent = adHeading.textContent;
+  adHeading.replaceWith(heading);
+
+  const progress = section.querySelector('progress');
+  const total = section.querySelector('output');
+  const status = section.querySelector('[role="alert"]');
+  const inputs = [...section.querySelectorAll('[data-prep-item]')];
+  const groups = [...section.querySelectorAll('.japan-prep-group')].map(group => ({
+    count: group.querySelector('.japan-prep-count'),
+    inputs: [...group.querySelectorAll('[data-prep-item]')]
+  }));
+  const key = tripKeyPrefix + trip.id;
+  let checks = trip.japanPreparation;
+
+  function showChecks() {
+    for (const input of inputs) input.checked = checks?.[input.dataset.prepItem] === true;
+    const done = inputs.filter(input => input.checked).length;
+    total.value = done + ' / ' + inputs.length;
+    progress.value = done;
+    for (const group of groups) {
+      group.count.textContent = group.inputs.filter(input => input.checked).length + ' / ' + group.inputs.length;
+    }
+  }
+
+  progress.max = inputs.length;
+  showChecks();
+  section.addEventListener('change', event => {
+    const input = event.target;
+    if (!input.matches('[data-prep-item]')) return;
+    status.textContent = '';
+    try {
+      const stored = JSON.parse(appStorage.getItem(key));
+      if (stored?.countryId !== 'jp') throw new Error('Trip unavailable');
+      const next = { ...stored.japanPreparation, [input.dataset.prepItem]: input.checked };
+      appStorage.setItem(key, JSON.stringify({ ...stored, japanPreparation: next }));
+      checks = next;
+    } catch {
+      status.textContent = '체크 상태를 저장하지 못했어요. 다시 시도해 주세요.';
+    }
+    showChecks();
+  });
+  main.querySelector('.trip-reservation-menus').after(section);
+}
+
+// Example prices in KRW for the prototype, per person, one way from Incheon.
+const kansaiFlightExample = ['간사이', 'KIX', 95000, 180000];
+const kobeFlightExample = ['고베', 'UKB', 105000, 195000];
+const japanFlightExamples = {
+  오사카: [kansaiFlightExample, kobeFlightExample],
+  도쿄: [['하네다', 'HND', 155000, 260000], ['나리타', 'NRT', 110000, 205000]],
+  후쿠오카: [['후쿠오카', 'FUK', 85000, 165000]],
+  삿포로: [['신치토세', 'CTS', 140000, 250000]],
+  교토: [['간사이', 'KIX', 95000, 180000]],
+  나고야: [['주부', 'NGO', 115000, 205000]],
+  고베: [kobeFlightExample, kansaiFlightExample],
+  나하: [['나하', 'OKA', 125000, 230000]]
+};
+
+function setupFlightEstimate(panel, trip) {
+  const destinations = trip.cities.map(city => ({
+    city,
+    airports: trip.country.id === 'jp' && Object.hasOwn(japanFlightExamples, city)
+      ? japanFlightExamples[city] : []
+  }));
+  const first = destinations[0] || { city: trip.country.name, airports: [] };
+  const choices = [{ label: first.city + ' 전체', name: first.city, entries: first.airports }];
+  const showAirportChoices = destinations.length > 1 || first.airports.length > 1;
+  const listedAirports = new Set();
+  for (const { city, airports } of showAirportChoices ? destinations : []) {
+    for (const airport of airports) {
+      const [name, code] = airport;
+      if (listedAirports.has(code)) continue;
+      listedAirports.add(code);
+      const airportLabel = code === 'KIX' || code === 'UKB' ? name + ' (' + code + ')' : name;
+      choices.push({ label: name === city || code === 'KIX' || code === 'UKB'
+        ? airportLabel : city + ' ' + airportLabel, name, entries: [airport] });
+    }
+  }
+  setupFlightPriceCalendar(panel, trip, choices);
+}
+
+function setupFlightPriceCalendar(panel, trip, choices) {
+  const title = panel.querySelector('h2');
+  const conditions = panel.querySelector('.flight-estimate-conditions');
+  const calendar = panel.querySelector('.flight-price-calendar');
+  const monthTitle = calendar.querySelector('h3');
+  const days = calendar.querySelector('.flight-calendar-days');
+  const previous = calendar.querySelector('[data-month="-1"]');
+  const chosenDate = panel.querySelector('.flight-estimate-date');
+  const price = panel.querySelector('.flight-estimate-price');
+  const destinationChips = panel.querySelector('.flight-airport-chips');
+  const partnerLink = panel.querySelector('a');
+  let selectedChoice = 0;
+  const chips = (choices.length > 1 ? choices : []).map(({ label }, index) => {
+    const chip = document.createElement('button');
+    chip.type = 'button';
+    chip.textContent = label;
+    chip.addEventListener('click', () => {
+      selectedChoice = index;
+      render();
+      chip.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+    });
+    destinationChips.append(chip);
+    return chip;
+  });
+  destinationChips.hidden = !chips.length;
+  const today = localToday();
+  const initialDate = formatCalendarDate(trip.departure) && trip.departure >= today ? trip.departure : today;
+  let selectedDate = initialDate;
+  let month = new Date(initialDate.slice(0, 7) + '-01T00:00:00Z');
+  const won = new Intl.NumberFormat('ko-KR');
+
+  function render() {
+    const { name, entries } = choices[selectedChoice];
+    chips.forEach((chip, index) => chip.setAttribute('aria-pressed', String(index === selectedChoice)));
+    title.textContent = name + ' 항공권 시세';
+    const [airport] = entries;
+    conditions.textContent = choices.length === 1 && airport
+        ? '인천 → ' + airport[0] + ' 공항 (' + airport[1] + ') · 편도 1인'
+        : ['인천 출발', entries.length > 1 && entries.map(([airportName]) => airportName).join('·') + ' 비교',
+          '편도 1인'].filter(Boolean).join(' · ');
+    calendar.hidden = conditions.hidden = !entries.length;
+    const year = month.getUTCFullYear();
+    const monthIndex = month.getUTCMonth();
+    monthTitle.textContent = year + '년 ' + (monthIndex + 1) + '월';
+    previous.disabled = month.toISOString().slice(0, 7) <= today.slice(0, 7);
+
+    const fares = new Map();
+    let selectedChoiceFare;
+    days.replaceChildren();
+    if (entries.length) {
+      const lastDay = new Date(Date.UTC(year, monthIndex + 1, 0)).getUTCDate();
+      for (let day = 1; day <= lastDay; day++) {
+        const date = new Date(Date.UTC(year, monthIndex, day)).toISOString().slice(0, 10);
+        if (date < today) continue;
+        const best = entries.map(([name, code, min, max]) => {
+          const step = (monthIndex * 17 + day * 13 + code.charCodeAt(0)) % 29;
+          const amount = Math.round((min + (max - min) * step / 28) / 1000) * 1000;
+          return { name, code, amount };
+        }).reduce((lowest, fare) => fare.amount < lowest.amount ? fare : lowest);
+        fares.set(date, best.amount);
+        if (date === selectedDate) selectedChoiceFare = best;
+      }
+      const lowest = Math.min(...fares.values());
+      for (let day = 1; day <= lastDay; day++) {
+        const date = new Date(Date.UTC(year, monthIndex, day)).toISOString().slice(0, 10);
+        const amount = fares.get(date);
+        const cell = document.createElement('button');
+        cell.type = 'button';
+        cell.disabled = !amount;
+        cell.dataset.date = date;
+        if (day === 1) cell.style.gridColumnStart = month.getUTCDay() + 1;
+        cell.setAttribute('aria-pressed', String(date === selectedDate));
+        cell.textContent = String(day);
+        if (amount) {
+          const fare = document.createElement('span');
+          fare.textContent = amount / 10000;
+          cell.append(fare);
+          cell.setAttribute('aria-label', formatCalendarDate(date) + ' 출발, 예시 가격 ' + won.format(amount) + '원');
+          if (amount === lowest) {
+            cell.dataset.lowest = '';
+            fare.setAttribute('aria-hidden', 'true');
+            const label = document.createElement('span');
+            label.textContent = '최저';
+            cell.append(label);
+            cell.setAttribute('aria-label', cell.getAttribute('aria-label') + ', 이달 최저 예시 가격');
+          }
+        }
+        days.append(cell);
+      }
+    }
+    chosenDate.hidden = !entries.length;
+    const departureLabel = selectedDate === today ? '오늘 ' : '';
+    const arrivalLabel = entries.length > 1 && selectedChoiceFare
+      ? ' · ' + selectedChoiceFare.name + ' 공항 도착' : '';
+    chosenDate.textContent = departureLabel + formatCalendarDate(selectedDate) + ' 출발' + arrivalLabel;
+    price.textContent = selectedChoiceFare
+      ? won.format(selectedChoiceFare.amount) + '원'
+      : '이 지역의 예시 가격은 아직 준비 중이에요.';
+    const code = selectedChoiceFare?.code;
+    partnerLink.href = code
+      ? 'https://flight.naver.com/flights/international/ICN:airport-' + code + ':airport-' +
+        selectedDate.replaceAll('-', '') + '?adult=1&fareType=Y'
+      : 'https://flight.naver.com/';
+  }
+
+  calendar.addEventListener('click', event => {
+    const button = event.target.closest('button');
+    if (!button) return;
+    if (button.dataset.month) {
+      month.setUTCMonth(month.getUTCMonth() + Number(button.dataset.month));
+      selectedDate = [today, month.toISOString().slice(0, 10)].sort().at(-1);
+      render();
+      if (button.disabled) calendar.querySelector('[data-month="1"]').focus();
+    } else if (button.dataset.date) {
+      selectedDate = button.dataset.date;
+      render();
+      days.querySelector('[aria-pressed="true"]').focus({ preventScroll: true });
+    }
+  });
+
+  render();
+}
+
+const japanStaySearch = 'https://hotels.naver.com/accommodation/search/%EC%9D%BC%EB%B3%B8%20%EC%88%99%EC%86%8C/overseas?rateTab=&adultCnt=2&locationId=WOF%3A85632429&sort=RELEVANCE_DESC';
+
+const japaneseStayCatalogs = {
+  오사카: { listings: osakaStayListings, locations: osakaStayLocations, area: '오사카부', locationId: 'WOF:85672785' },
+  나고야: { listings: nagoyaStayListings, locations: nagoyaStayLocations, area: '나고야' }
+};
+
+function naverStayUrl(area, hotelId, locationId) {
+  const path = 'https://hotels.naver.com/accommodation/search/' + encodeURIComponent(area) + '/overseas';
+  const query = new URLSearchParams({ adultCnt: '2', sort: 'RELEVANCE_DESC' });
+  if (locationId) query.set('locationId', locationId);
+  return path + (hotelId ? '/' + hotelId : '') + '?' + query;
+}
+
+function setupStayEstimate(panel, trip) {
+  const cities = trip.cities.length ? trip.cities : [trip.country.name];
+  const chips = panel.querySelector('.stay-city-chips');
+  const budget = panel.querySelector('.stay-budget');
+  const title = panel.querySelector('h2');
+  const resultTitle = panel.querySelector('h3');
+  const notice = panel.querySelector('.stay-price-notice');
+  const list = panel.querySelector('.stay-results-list');
+  const link = panel.querySelector('.stay-compare a');
+  const won = new Intl.NumberFormat('ko-KR');
+  let city = cities[0];
+
+  function render() {
+    title.textContent = city + ' 숙소 찾기';
+    const catalog = trip.country.id === 'jp' && Object.hasOwn(japaneseStayCatalogs, city)
+      ? japaneseStayCatalogs[city] : null;
+    budget.hidden = !catalog;
+    notice.hidden = !catalog;
+    link.href = catalog && city !== '오사카' ? naverStayUrl(catalog.area, null, catalog.locationId)
+      : trip.country.id === 'jp' ? japanStaySearch : 'https://hotels.naver.com/';
+    list.replaceChildren();
+    if (!catalog) {
+      resultTitle.textContent = '이 지역의 숙소는 네이버에서 비교할 수 있어요.';
+      return;
+    }
+    const range = budget.querySelector(':checked').value;
+    const bounds = { 'under-100': [0, 100000], '100-to-200': [100000, 200000], 'over-200': [200000, Infinity] };
+    const [min, max] = bounds[range];
+    const matches = catalog.listings.filter(([, , price]) => price >= min && price < max).slice(0, 10);
+    resultTitle.textContent = '예산에 맞는 숙소 ' + matches.length + '곳';
+    const fragment = document.createDocumentFragment();
+    for (const [name, hotelId, price, imagePath, rating, stars, highlight] of matches) {
+      const item = document.createElement('li');
+      const photo = document.createElement('img');
+      const heading = document.createElement('h4');
+      const amount = document.createElement('p');
+      photo.className = 'stay-room-photo';
+      photo.alt = name + ' 숙소 사진';
+      photo.loading = 'lazy';
+      photo.addEventListener('error', () => { photo.hidden = true; }, { once: true });
+      photo.src = imagePath.startsWith('https://') ? imagePath
+        : 'https://search.pstatic.net/common/?src=https://xbu-global-phinf.pstatic.net/' +
+          imagePath + '&type=f320_240_hotel';
+      heading.textContent = name;
+      amount.className = 'stay-nightly-price';
+      amount.textContent = won.format(price) + '원~ / 1박';
+      const details = document.createElement('p');
+      details.className = 'stay-listing-details';
+      const score = document.createElement('strong');
+      if (rating) {
+        score.textContent = '평점 ' + rating + '/10';
+        details.append(score);
+      }
+      for (const text of [stars && stars + '성급', highlight].filter(Boolean)) {
+        if (details.hasChildNodes()) details.append(' · ');
+        details.append(text);
+      }
+      details.hidden = !details.hasChildNodes();
+      const destination = document.createElement('a');
+      destination.className = 'stay-listing-link';
+      destination.href = naverStayUrl(catalog.area, hotelId, catalog.locationId);
+      destination.setAttribute('aria-label', name + ' 네이버 호텔 상세 보기');
+      destination.append(heading, details, amount, photo);
+      item.append(destination);
+      fragment.append(item);
+    }
+    list.append(fragment);
+  }
+
+  if (cities.length > 1) {
+    for (const name of cities) {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.textContent = name;
+      button.setAttribute('aria-pressed', String(name === city));
+      button.addEventListener('click', () => {
+        chips.querySelector('[aria-pressed="true"]').setAttribute('aria-pressed', 'false');
+        button.setAttribute('aria-pressed', 'true');
+        city = name;
+        render();
+      });
+      chips.append(button);
+    }
+    chips.hidden = false;
+  }
+  budget.addEventListener('change', render);
+  render();
+}
+
+function setupFlightConfirmation(page, trip) {
+  const estimate = page.querySelector('.flight-confirmation-estimate-link');
+  estimate.href = tripHash(trip.id) + '/flight-estimate';
+  const heading = page.querySelector('.flight-confirmation-heading');
+  const intro = page.querySelector('.flight-confirmation-intro');
+  const missingMessage = page.querySelector('.flight-lookup-message');
+  const voucher = page.querySelector('#flight-confirmation-voucher');
+  const alternative = voucher.closest('details');
+  const manual = page.querySelector('#flight-confirmation-manual');
+  const flightNumber = manual.elements.flightNumber;
+  const submit = manual.querySelector('[type="submit"]');
+  const status = manual.querySelector('[role="status"]');
+  const summary = page.querySelector('.saved-flight');
+  const edit = page.querySelector('.saved-flight-edit');
+  const guideOptions = summary.querySelector('.flight-guide-options');
+  const routeText = summary.querySelector('.saved-flight-route');
+  const savedNumber = trip.flightConfirmation?.flightNumber;
+  const savedRoute = trip.flightConfirmation?.route;
+  const tripStorageKey = tripKeyPrefix + trip.id;
+  let checking = false;
+  let manualRevision = 0;
+
+  function updateSubmit() {
+    submit.disabled = checking || !flightNumber.value.trim();
+  }
+
+  function showEntry({ missing = false, value = '', feedback = '' } = {}) {
+    manualRevision++;
+    page.classList.remove('flight-confirmation--saved');
+    heading.hidden = missing;
+    intro.hidden = missing;
+    missingMessage.hidden = !missing;
+    summary.hidden = true;
+    manual.hidden = false;
+    alternative.hidden = false;
+    alternative.open = missing;
+    estimate.hidden = false;
+    flightNumber.value = value;
+    status.textContent = feedback;
+    updateSubmit();
+  }
+
+  async function lookupRoute(number) {
+    const request = new AbortController();
+    const timeout = setTimeout(() => request.abort(), 8000);
+    try {
+      const response = await fetch('https://api.adsbdb.com/v0/callsign/' + encodeURIComponent(number), {
+        signal: request.signal, credentials: 'omit', referrerPolicy: 'no-referrer'
+      });
+      if (response.status === 404) return null;
+      if (!response.ok) throw new Error('항공편 조회 실패');
+      const data = await response.json();
+      const { origin, destination } = data.response?.flightroute ?? {};
+      const label = airport => {
+        const code = airport?.iata_code || airport?.icao_code;
+        const name = { ICN: '인천', KIX: '간사이' }[code] ?? airport?.name;
+        return code && name ? name + ' ' + code : '';
+      };
+      const departure = label(origin);
+      const arrival = label(destination);
+      return departure && arrival ? departure + ' → ' + arrival : null;
+    } finally {
+      clearTimeout(timeout);
+    }
+  }
+
+  function showVerifiedFlight(number, route) {
+    const [departure = '', arrival = ''] = route.split(' → ');
+    const isIncheon = airport => /\b(?:ICN|RKSI)$/.test(airport);
+    const direction = isIncheon(departure) ? 'depart' : isIncheon(arrival) ? 'arrive' : '';
+    summary.querySelector('.saved-flight-number').textContent = number;
+    routeText.textContent = route;
+    edit.hidden = false;
+    summary.querySelector('.flight-guide-unavailable').hidden = Boolean(direction);
+    if (!direction) return;
+
+    const flight = guideOptions.elements.guideFlight;
+    flight.value = number;
+    guideOptions.elements.direction.value = direction;
+    setupFlightGuideOptions(guideOptions, summary.querySelector('#calendar'), {
+      flight,
+      tripId: trip.id,
+      shared: new URLSearchParams(location.search).get('shared'),
+      from: 'flight-confirmation'
+    });
+    guideOptions.hidden = false;
+    page.classList.add('flight-confirmation--saved');
+  }
+
+  async function checkSavedFlight() {
+    heading.hidden = true;
+    intro.hidden = true;
+    manual.hidden = true;
+    alternative.hidden = true;
+    estimate.hidden = true;
+    edit.hidden = true;
+    guideOptions.hidden = true;
+    summary.hidden = false;
+    if (!isGuideFlightNumber(savedNumber)) {
+      showEntry({ missing: true });
+      return;
+    }
+    if (typeof savedRoute === 'string' && savedRoute.trim()) {
+      showVerifiedFlight(savedNumber, savedRoute);
+      return;
+    }
+    routeText.textContent = '출발·도착 공항을 조회하고 있어요.';
+    let route;
+    try {
+      route = await lookupRoute(savedNumber);
+    } catch {
+      showEntry({ value: savedNumber, feedback: '공항 정보를 불러오지 못했어요. 잠시 후 다시 확인해 주세요.' });
+      return;
+    }
+    if (!page.isConnected) return;
+    if (!route) {
+      showEntry({ missing: true });
+      return;
+    }
+    showVerifiedFlight(savedNumber, route);
+    try {
+      const stored = JSON.parse(appStorage.getItem(tripStorageKey));
+      if (stored?.countryId === trip.country.id && stored.flightConfirmation?.flightNumber === savedNumber
+          && !stored.flightConfirmation.route) {
+        appStorage.setItem(tripStorageKey, JSON.stringify({
+          ...stored,
+          flightConfirmation: { ...stored.flightConfirmation, route }
+        }));
+      }
+    } catch {
+      // Keep the confirmed route visible if storage is unavailable.
+    }
+  }
+
+  edit.addEventListener('click', () => {
+    showEntry({ value: savedNumber });
+    flightNumber.focus();
+  });
+  voucher.querySelector('[data-focus-flight-number]').addEventListener('click', () => flightNumber.focus());
+  flightNumber.addEventListener('input', () => {
+    manualRevision++;
+    flightNumber.setCustomValidity('');
+    status.textContent = '';
+    updateSubmit();
+  });
+  manual.addEventListener('submit', async event => {
+    event.preventDefault();
+    if (manual.hidden || submit.disabled) return;
+    const number = flightNumber.value.replace(/\s/g, '').toUpperCase();
+    if (!isGuideFlightNumber(number)) {
+      flightNumber.setCustomValidity('편명을 확인해 주세요. 예를 들어 KE721처럼 입력해 주세요.');
+      flightNumber.reportValidity();
+      return;
+    }
+    checking = true;
+    flightNumber.readOnly = true;
+    submit.textContent = '편명 확인 중이에요';
+    status.textContent = '';
+    updateSubmit();
+    let route;
+    try {
+      route = await lookupRoute(number);
+    } catch {
+      status.textContent = '공항 정보를 불러오지 못했어요. 잠시 후 다시 확인해 주세요.';
+      return;
+    } finally {
+      checking = false;
+      flightNumber.readOnly = false;
+      submit.textContent = '편명 확인하기';
+      updateSubmit();
+    }
+    if (!page.isConnected) return;
+    if (!route) {
+      showEntry({ missing: true });
+      return;
+    }
+    try {
+      const stored = JSON.parse(appStorage.getItem(tripStorageKey));
+      if (stored?.countryId !== trip.country.id) throw new Error('Trip unavailable');
+      appStorage.setItem(tripStorageKey, JSON.stringify({
+        ...stored,
+        bookings: { ...stored.bookings, flight: 'booked' },
+        flightConfirmation: { flightNumber: number, route }
+      }));
+    } catch {
+      status.textContent = '저장하지 못했어요. 다시 눌러 주세요.';
+      return;
+    }
+    location.replace(tripHash(trip.id));
+  });
+
+  const voucherStatus = voucher.querySelector('[data-voucher-ocr-status]');
+  setupConfirmationFilePicker(voucher, async (file, isPdf, isCurrentFile) => {
+    const revision = manualRevision;
+    const isCurrent = () => page.isConnected && isCurrentFile();
+    voucherStatus.textContent = '예매확인서에서 편명을 읽고 있어요.';
+    let result;
+    try {
+      const { readVoucherFlightNumber } = await import('./flight-voucher-ocr.mjs');
+      result = await readVoucherFlightNumber(file, isPdf, isCurrent);
+    } catch {
+      if (isCurrent()) voucherStatus.textContent = '파일을 읽지 못했어요. 다른 사진이나 PDF를 선택하거나 편명을 직접 입력해 주세요.';
+      return;
+    }
+    if (!isCurrent()) return;
+    if (!result.number) {
+      voucherStatus.textContent = result.ambiguous
+        ? '편명이 여러 개 보여요. 안내받을 항공편의 편명을 직접 입력해 주세요.'
+        : '편명을 읽지 못했어요. 다른 사진이나 PDF를 선택하거나 편명을 직접 입력해 주세요.';
+      return;
+    }
+    if (checking || revision !== manualRevision) {
+      voucherStatus.textContent = '파일에서 읽은 편명은 ' + result.number + '예요. 입력한 편명과 비교해 주세요.';
+      return;
+    }
+    flightNumber.value = result.number;
+    flightNumber.dispatchEvent(new Event('input', { bubbles: true }));
+    voucherStatus.textContent = '파일에서 읽은 편명은 ' + result.number + '예요.';
+    status.textContent = '예매확인서와 편명이 같은지 살펴보고 편명 확인하기를 눌러 주세요.';
+    if (page.contains(document.activeElement) && !manual.contains(document.activeElement)) flightNumber.focus();
+  });
+  if (savedNumber) checkSavedFlight();
+  else updateSubmit();
+}
+
+function setupConfirmationFilePicker(voucher, onFileSelected) {
+  const input = voucher.querySelector('input[type="file"]');
+  const selection = voucher.querySelector('.flight-confirmation-selection');
+  const filename = voucher.querySelector('.flight-confirmation-filename');
+  const preview = voucher.querySelector('img');
+  const label = voucher.querySelector('.flight-confirmation-picker span');
+  const error = voucher.querySelector('[role="alert"]');
+  input.addEventListener('change', () => {
+    const file = input.files[0];
+    if (!file) return;
+    const isImage = file.type.startsWith('image/') || /\.(jpe?g|png|webp|heic|heif)$/i.test(file.name);
+    const isPdf = file.type === 'application/pdf' || /\.pdf$/i.test(file.name);
+    if (!isImage && !isPdf) {
+      error.textContent = '사진이나 PDF 파일을 선택해 주세요.';
+      error.hidden = false;
+      input.value = '';
+      return;
+    }
+    error.hidden = true;
+    selection.hidden = false;
+    filename.textContent = file.name + ' 선택됨';
+    label.textContent = '다른 파일 선택하기';
+    preview.hidden = true;
+    preview.removeAttribute('src');
+    onFileSelected?.(file, isPdf, () => input.files[0] === file);
+    if (!isImage) return;
+    const reader = new FileReader();
+    reader.addEventListener('load', () => {
+      if (input.files[0] === file) preview.src = reader.result;
+    });
+    reader.readAsDataURL(file);
+  });
+  preview.addEventListener('load', () => { preview.hidden = false; });
+  preview.addEventListener('error', () => { preview.hidden = true; });
+}
+
+function normalizeStayName(name) {
+  return name.toLowerCase().normalize('NFKD').replace(/\p{M}/gu, '').normalize('NFC')
+    .replace(/[^\p{L}\p{N}]/gu, '');
+}
+
+function stayNameRank(displayName, query) {
+  const name = normalizeStayName(displayName);
+  if (name === query) return 0;
+  if (name.startsWith(query)) return 1;
+  const words = displayName.normalize('NFKC').split(/[^\p{L}\p{N}\p{M}]+/u);
+  if (words.some(word => normalizeStayName(word).startsWith(query))) return 2;
+  if (name.includes(query)) return 3;
+  if (query.length >= 3 && name.length >= query.length) {
+    for (let start = 0; start + query.length <= name.length; start++) {
+      let differences = 0;
+      for (let index = 0; index < query.length && differences < 2; index++) {
+        if (name[start + index] !== query[index]) differences++;
+      }
+      if (differences === 1) return 4;
+    }
+  }
+  return Infinity;
+}
+
+function setupStayConfirmation(page, trip) {
+  const form = page.querySelector('form');
+  const name = form.elements.stayName;
+  const status = form.querySelector('.flight-confirmation-save-status');
+  const searchStatus = form.querySelector('.stay-name-search-status');
+  const options = form.querySelector('.stay-name-options');
+  const selectedAddress = form.querySelector('.stay-selected-address');
+  const regionalLocations = regionalStayLocations[trip.country.id];
+  const hotels = trip.cities.flatMap(city => {
+    const catalog = trip.country.id === 'jp' && Object.hasOwn(japaneseStayCatalogs, city)
+      ? japaneseStayCatalogs[city] : null;
+    if (!catalog) return regionalLocations && Object.hasOwn(regionalLocations, city) ? regionalLocations[city] : [];
+    return catalog.listings.flatMap(([hotelName, hotelId]) => {
+      const location = catalog.locations[hotelId];
+      if (!location) return [];
+      const [englishName, address] = location;
+      return [{ name: hotelName, hotelId, englishName, address: address + ', ' + city + ', 일본' }];
+    });
+  });
+  if (hotels.length) name.placeholder = '예. ' + hotels[0].name;
+  const savedStay = trip.stayConfirmation;
+  let selected = savedStay && hotels.find(hotel => hotel.hotelId
+    ? hotel.hotelId === savedStay.hotelId
+    : hotel.name === savedStay.name && hotel.address === savedStay.address);
+  const fallback = form.querySelector('[data-stay-search-fallback]');
+  const searchArea = [trip.country.name, trip.cities[0]].filter(Boolean).join(' ');
+  fallback.href = trip.country.id === 'kr' ? 'https://hotels.naver.com/' : naverStayUrl(searchArea);
+  const voucher = page.querySelector('#stay-confirmation-voucher');
+  page.querySelector('[data-stay-estimate]').href = tripHash(trip.id) + '/stay-estimate';
+  name.value = selected?.name || trip.stayConfirmation?.name || '';
+
+  function showSelectedAddress() {
+    selectedAddress.hidden = !selected;
+    selectedAddress.textContent = selected ? '주소 ' + selected.address : '';
+  }
+
+  function showSuggestions() {
+    options.replaceChildren();
+    const query = normalizeStayName(name.value);
+    const matches = !query ? [] : hotels
+      .map(hotel => ({ hotel, rank: Math.min(stayNameRank(hotel.name, query),
+        stayNameRank(hotel.englishName, query)) }))
+      .filter(match => Number.isFinite(match.rank))
+      .sort((a, b) => a.rank - b.rank)
+      .slice(0, 4);
+    options.hidden = !matches.length;
+    searchStatus.textContent = matches.length ? '검색 결과 ' + matches.length + '곳'
+      : query ? '이 목록에서 일치하는 숙소를 찾지 못했어요.' : '';
+    fallback.hidden = !query || Boolean(matches.length);
+    for (const { hotel } of matches) {
+      const item = document.createElement('li');
+      const button = document.createElement('button');
+      const title = document.createElement('strong');
+      const address = document.createElement('span');
+      button.type = 'button';
+      title.textContent = hotel.name;
+      address.textContent = hotel.address;
+      button.append(title, address);
+      button.addEventListener('click', () => {
+        selected = hotel;
+        name.value = hotel.name;
+        name.setCustomValidity('');
+        options.hidden = true;
+        searchStatus.textContent = '';
+        fallback.hidden = true;
+        showSelectedAddress();
+        form.querySelector('[type="submit"]').focus();
+      });
+      item.append(button);
+      options.append(item);
+    }
+  }
+
+  showSelectedAddress();
+  if (!hotels.length) {
+    searchStatus.textContent = '이 지역은 네이버에서 숙소를 찾을 수 있어요.';
+    fallback.hidden = false;
+  } else if (name.value && !selected) showSuggestions();
+
+  voucher.querySelector('[data-focus-stay-name]').addEventListener('click', () => name.focus());
+  setupConfirmationFilePicker(voucher);
+
+  name.addEventListener('input', () => {
+    selected = undefined;
+    showSelectedAddress();
+    if (hotels.length) showSuggestions();
+    name.setCustomValidity('');
+    status.textContent = '';
+  });
+  form.addEventListener('submit', event => {
+    event.preventDefault();
+    if (!selected) {
+      name.setCustomValidity(hotels.length ? '아래 검색 결과에서 예약한 숙소를 골라 주세요.'
+        : '이 여행 지역의 숙소 검색은 아직 준비 중이에요.');
+      name.reportValidity();
+      return;
+    }
+    try {
+      const key = tripKeyPrefix + trip.id;
+      const stored = JSON.parse(appStorage.getItem(key));
+      if (stored?.countryId !== trip.country.id) throw new Error('Trip unavailable');
+      appStorage.setItem(key, JSON.stringify({
+        ...stored,
+        bookings: { ...stored.bookings, stay: 'booked' },
+        stayConfirmation: selected
+      }));
+    } catch {
+      status.textContent = '저장하지 못했어요. 다시 눌러 주세요.';
+      return;
+    }
+    location.replace(tripHash(trip.id));
+  });
+}
+
+function setupTripBookings(section, trip) {
+  const flightBooking = section.querySelector('.trip-flight-booking');
+  const stayBooking = section.querySelector('.trip-stay-booking');
+  const basics = section.closest('.trip-basics');
+  const registeredFlightNumber = trip.flightConfirmation?.flightNumber;
+  const registeredStayName = trip.stayConfirmation?.name;
+  const menus = basics.parentElement.querySelector('.trip-reservation-menus');
+  const flightMenu = menus.querySelector('[data-reservation="flight"]');
+  const stayMenu = menus.querySelector('[data-reservation="stay"]');
+  flightMenu.href = tripHash(trip.id) + '/flight-confirmation';
+  stayMenu.href = tripHash(trip.id) + '/stay-confirmation';
+  let answers = { ...trip.bookings };
+  if (registeredFlightNumber && !answers.flight) answers.flight = 'booked';
+  if (registeredStayName && !answers.stay) answers.stay = 'booked';
+  const bookingPage = input => {
+    if (input.name === 'flight') return input.value === 'pending' ? '/flight-estimate' : '/flight-confirmation';
+    return input.name === 'stay' ? (input.value === 'pending' ? '/stay-estimate' : '/stay-confirmation') : '';
+  };
+  const openBookingPage = input => {
+    const page = bookingPage(input);
+    if (page) location.hash = tripHash(trip.id) + page;
+  };
+  for (const input of section.querySelectorAll('.booking-options input')) {
+    input.addEventListener('click', () => {
+      if (answers[input.name] === input.value) openBookingPage(input);
+    });
+  }
+
+  function showAnswers() {
+    flightBooking.hidden = answers.flight === 'booked' && Boolean(registeredFlightNumber);
+    stayBooking.hidden = answers.stay === 'booked' && Boolean(registeredStayName);
+    basics.hidden = flightBooking.hidden && stayBooking.hidden;
+    flightMenu.hidden = !flightBooking.hidden;
+    stayMenu.hidden = !stayBooking.hidden;
+    menus.hidden = flightMenu.hidden && stayMenu.hidden;
+    for (const input of section.querySelectorAll('.booking-options input')) {
+      input.checked = answers?.[input.name] === input.value;
+    }
+  }
+  showAnswers();
+  section.addEventListener('change', event => {
+    const input = event.target;
+    if (!input.matches('.booking-options input')) return;
+    const status = section.querySelector('[role="alert"]');
+    try {
+      const key = tripKeyPrefix + trip.id;
+      const stored = JSON.parse(appStorage.getItem(key));
+      if (stored?.countryId !== trip.country.id) {
+        showAnswers();
+        status.textContent = '이 여행을 찾을 수 없어요. 여행 목록에서 다시 확인해 주세요.';
+        return;
+      }
+      const bookings = { ...stored.bookings, [input.name]: input.value };
+      appStorage.setItem(key, JSON.stringify({ ...stored, bookings }));
+      answers = bookings;
+      status.textContent = '';
+      openBookingPage(input);
+    } catch {
+      status.textContent = '선택을 저장하지 못했어요. 다시 눌러 주세요.';
+    }
+    showAnswers();
+  });
+}
+
+function setupVisitJapanHelper(trip) {
+  const trigger = main.querySelector('[data-visit-japan]');
+  const dialog = main.querySelector('#visit-japan-dialog');
+  const fields = dialog.querySelector('.visit-japan-fields');
+  const status = dialog.querySelector('[role="status"]');
+  const manualCopy = dialog.querySelector('textarea');
+  const stay = trip.stayConfirmation;
+  const flightNumber = trip.flightConfirmation?.flightNumber;
+  const stayName = stay?.englishName || stay?.name;
+  const rows = [
+    ['편명', flightNumber],
+    ['숙소명', stayName],
+    ['숙소 우편번호', stay?.postalCode],
+    ['숙소 주소', stay?.address],
+    ['숙소 전화번호', stay?.phone]
+  ];
+  const missing = rows.filter(([, value]) => !value).map(([label]) => label);
+  if (missing.length) {
+    const note = dialog.querySelector('.visit-japan-missing');
+    note.hidden = false;
+    note.textContent = '저장된 정보가 없는 항목은 예약 확인서에서 확인해 주세요. (' + missing.join(', ') + ')';
+  }
+
+  for (const [label, value] of rows) {
+    if (!value) continue;
+    const row = document.createElement('div');
+    const term = document.createElement('dt');
+    const detail = document.createElement('dd');
+    const text = document.createElement('span');
+    const copy = document.createElement('button');
+    term.textContent = label;
+    text.textContent = value;
+    copy.type = 'button';
+    copy.textContent = '복사';
+    copy.setAttribute('aria-label', label + ' 복사');
+    copy.addEventListener('click', async () => {
+      status.textContent = '';
+      manualCopy.hidden = true;
+      try {
+        if (navigator.clipboard) {
+          await navigator.clipboard.writeText(value);
+        } else {
+          // LAN previews use HTTP, where the Clipboard API may be unavailable.
+          manualCopy.hidden = false;
+          manualCopy.value = value;
+          manualCopy.select();
+          if (!document.execCommand('copy')) throw new Error('Copy unavailable');
+          copy.focus();
+        }
+        manualCopy.hidden = true;
+        status.textContent = label + ' 복사 완료';
+      } catch {
+        manualCopy.hidden = false;
+        manualCopy.value = value;
+        manualCopy.select();
+        status.textContent = '선택된 내용을 직접 복사해 주세요.';
+      }
+    });
+    detail.append(text, copy);
+    row.append(term, detail);
+    fields.append(row);
+  }
+  trigger.hidden = false;
+  trigger.insertAdjacentHTML('beforeend', icon('next'));
+  trigger.addEventListener('click', () => {
+    manualCopy.hidden = true;
+    status.textContent = '';
+    dialog.showModal();
+    dialog.scrollTop = 0;
+  });
+}
+
+function setupTripActions(trip) {
+  const actions = document.getElementById('trip-actions').content.cloneNode(true);
+  const menu = actions.querySelector('details');
+  menu.querySelector('a').href = tripHash(trip.id) + '/edit';
+  const dialog = main.querySelector('.trip-delete-dialog');
+  dialog.querySelector('h2').textContent = trip.title + '을 삭제할까요?';
+  appendTripPlan(dialog.querySelector('#trip-delete-plan'), trip);
+  const status = dialog.querySelector('[role="alert"]');
+  menu.querySelector('button').addEventListener('click', () => {
+    menu.open = false;
+    status.textContent = '';
+    dialog.showModal();
+  });
+  dialog.addEventListener('close', () => menu.querySelector('summary').focus());
+  dialog.querySelector('[data-confirm-delete]').addEventListener('click', () => {
+    try {
+      appStorage.removeItem(tripKeyPrefix + trip.id);
+    } catch {
+      status.textContent = '여행을 삭제하지 못했어요. 다시 시도해 주세요.';
+      return;
+    }
+    dialog.close();
+    location.replace('#guide');
+  });
+  bar.querySelector('.bar-label').hidden = true;
+  bar.append(actions);
+}
+
+function tripDetail(id, subpage) {
+  const showEstimate = subpage === '/flight-estimate';
+  const showConfirmation = subpage === '/flight-confirmation';
+  const showStayEstimate = subpage === '/stay-estimate';
+  const showStayConfirmation = subpage === '/stay-confirmation';
+  const subpageTitles = {
+    '/flight-estimate': '항공권 시세',
+    '/flight-confirmation': '항공권',
+    '/stay-estimate': '숙소 시세',
+    '/stay-confirmation': '숙소 등록'
+  };
+  if (subpageTitles[subpage]) {
+    header(subpageTitles[subpage], tripHash(id), '기본준비로 돌아가기', { pageHeading: true });
+  } else header('여행 준비', '#guide', '내 여행 목록으로 돌아가기');
   let trip;
   try {
     trip = savedTrips().find(item => item.id === id);
@@ -676,20 +1587,80 @@ function tripDetail(id) {
     // Keep the route back to the collection available if storage is blocked.
   }
   if (!trip) {
-    main.innerHTML = '<article class="guide-home"><p>이 기기에서 여행을 찾을 수 없어요.</p><a class="trip-ready-primary" href="#guide">내 여행 목록 보기</a></article>';
+    main.innerHTML = '<article class="guide-home"><p>저장된 여행을 찾을 수 없어요.</p><a class="trip-ready-primary" href="#guide">내 여행 목록 보기</a></article>';
+    return;
+  }
+  if (showEstimate) {
+    main.replaceChildren(document.getElementById('trip-price-estimate-page').content.cloneNode(true));
+    setupFlightEstimate(main.querySelector('.flight-estimate'), trip);
+    return;
+  }
+  if (showStayEstimate) {
+    main.replaceChildren(document.getElementById('stay-estimate-page').content.cloneNode(true));
+    setupStayEstimate(main.querySelector('.stay-estimate'), trip);
+    return;
+  }
+  if (showStayConfirmation) {
+    main.replaceChildren(document.getElementById('stay-confirmation-page').content.cloneNode(true));
+    setupStayConfirmation(main.querySelector('.flight-confirmation'), trip);
+    return;
+  }
+  if (showConfirmation) {
+    main.replaceChildren(document.getElementById('flight-confirmation-page').content.cloneNode(true));
+    setupFlightConfirmation(main.querySelector('.flight-confirmation'), trip);
+    return;
+  }
+  if (subpage === '/edit') {
+    tripSetupPage(trip.country, tripHash(id), trip);
     return;
   }
   document.title = trip.title + ' · 수길따라';
-  main.innerHTML = '<article class="guide-home guide-trip-detail"><h1></h1>' +
-    '<div class="guide-tools"><a href="packing.html?trip=' + id + '">준비물 체크리스트 보기' + icon('next') + '</a>' +
-    '<a href="flights.html?trip=' + id + '">항공편 조회하기' + icon('next') + '</a></div></article>';
-  main.querySelector('h1').textContent = trip.title;
-  const details = document.createElement('div');
-  appendTripPlan(details, trip);
-  if (details.childElementCount) main.querySelector('h1').after(details);
+  main.replaceChildren(document.getElementById('trip-detail-page').content.cloneNode(true));
+  setupTripActions(trip);
+  const overview = main.querySelector('.trip-overview');
+  const title = overview.querySelector('.trip-title-button');
+  title.innerHTML = countryFlag(trip.country);
+  title.append(trip.title);
+  title.insertAdjacentHTML('beforeend', icon('next'));
+  title.setAttribute('aria-label', trip.title + ' 기본 정보 보기');
+  title.addEventListener('click', () => {
+    fillCountryBasics(tripInfoSheet, trip.country);
+    tripInfoSheet.showModal();
+    tripInfoSheet.querySelector('.country-basics-scroll').scrollTop = 0;
+    tripInfoSheet.querySelector('.country-basics-chips').scrollLeft = 0;
+  });
+  appendTripPlan(overview, trip);
+  const stage = tripPreparationStage(trip);
+  const [stageTitle, guidance] = tripPreparationHeadings[stage];
+  const heading = main.querySelector('.trip-stage');
+  heading.firstElementChild.textContent = stageTitle;
+  heading.lastElementChild.textContent = guidance;
+  setupTripBookings(main.querySelector('.trip-bookings'), trip);
+  if (trip.country.id === 'jp') {
+    if (stage === 'beforeDeparture') setupJapanPreparation(trip);
+    setupVisitJapanHelper(trip);
+  }
+  for (const link of main.querySelectorAll('.guide-tools a')) {
+    link.search = new URLSearchParams({ trip: id }).toString();
+    link.insertAdjacentHTML('beforeend', icon('next'));
+  }
 }
 
+document.addEventListener('click', event => {
+  const menu = bar.querySelector('.trip-actions[open]');
+  if (menu && !menu.contains(event.target)) menu.open = false;
+});
+document.addEventListener('keydown', event => {
+  if (event.key !== 'Escape') return;
+  const menu = bar.querySelector('.trip-actions[open]');
+  if (menu) {
+    menu.open = false;
+    menu.querySelector('summary').focus();
+  }
+});
+
 function render() {
+  if (tripInfoSheet.open) tripInfoSheet.close();
   if (videoSheet.open) videoSheet.close();
   if (readyDialog.open) readyDialog.close();
   const hash = location.hash;
@@ -705,7 +1676,7 @@ function render() {
   const countryRoute = /^#country\/([a-z]{2})(\/.*)?$/.exec(path);
   const setupRoute = /^#guide\/new\/([a-z]{2})$/.exec(path);
   const setupCountry = setupRoute && guideCountries.find(item => item.id === setupRoute[1]);
-  const tripRoute = /^#guide\/trip\/([a-z0-9-]+)$/.exec(path);
+  const tripRoute = /^#guide\/trip\/([a-z0-9-]+)(\/edit|\/flight-estimate|\/flight-confirmation|\/stay-estimate|\/stay-confirmation)?$/.exec(path);
   const country = countryRoute && travelCountries.find(item => item.id === countryRoute[1]);
   currentCountry = country;
   fromBookmarks = Boolean(country && params.get('from') === 'bookmarks');
@@ -722,7 +1693,7 @@ function render() {
   const stopId = visit?.[2] || (matchedCourse && match[3]);
   const stop = stopId && course?.visits.find(p => p.id === stopId && (filter === 'all' || String(p.day) === filter));
   const view = stop ? 'place' : country ? 'country' : matchedCourse ? 'course' : series ? 'series' :
-    setupCountry ? 'setup' : path === '#guide/new' ? 'picker' : tripRoute ? 'trip' : path === '#guide' ? 'guide' : path === '#search' ? 'search' : 'home';
+    setupCountry ? 'setup' : path === '#guide/new' ? 'picker' : tripRoute ? (tripRoute[2] && tripRoute[2] !== '/edit' ? tripRoute[2].slice(1) : 'trip') : path === '#guide' ? 'guide' : path === '#search' ? 'search' : 'home';
   directPlace = Boolean(visit && stop);
   searchOrigin = country || series || course ? query : null;
   countryOrigin = course && travelCountries.find(item => item.id === params.get('country') && item.id === course.countryId);
@@ -776,8 +1747,8 @@ function render() {
     tripSetupPage(setupCountry, parent);
   } else if (view === 'guide') {
     guidePage();
-  } else if (view === 'trip') {
-    tripDetail(tripRoute[1]);
+  } else if (tripRoute) {
+    tripDetail(tripRoute[1], tripRoute[2]);
   } else {
     returnPlace = '';
     home();
@@ -804,6 +1775,16 @@ function render() {
     itineraryPosition = null;
   } else if ((view === 'course' || view === 'country') && previousView === view) {
     main.querySelector('.day-chips [aria-current]')?.focus({ preventScroll: true });
+  } else if (view === 'trip' && !tripRoute[2] && ['stay-estimate', 'stay-confirmation'].includes(previousView)) {
+    const answer = previousView === 'stay-estimate' ? 'pending' : 'booked';
+    const option = main.querySelector('.trip-stay-booking:not([hidden]) [name="stay"][value="' + answer + '"]');
+    const menu = main.querySelector('[data-reservation="stay"]:not([hidden])');
+    (option || menu || main.querySelector('.trip-basics:not([hidden]) > summary') || main).focus();
+  } else if (view === 'trip' && !tripRoute[2] && ['flight-estimate', 'flight-confirmation'].includes(previousView)) {
+    const answer = previousView === 'flight-estimate' ? 'pending' : 'booked';
+    const option = main.querySelector('.trip-flight-booking:not([hidden]) [name="flight"][value="' + answer + '"]');
+    const menu = main.querySelector('[data-reservation="flight"]:not([hidden])');
+    (option || menu || main.querySelector('.trip-basics:not([hidden]) > summary') || main).focus();
   } else if (previousView) {
     main.focus({ preventScroll: true });
   }
@@ -825,7 +1806,21 @@ main.addEventListener('click', e => {
   }
 });
 window.addEventListener('hashchange', render);
+window.addEventListener('before-preview-sync', event => {
+  if (location.hash.endsWith('/edit')) event.preventDefault();
+});
 window.addEventListener('storage', event => {
+  const detail = /^#guide\/trip\/([a-z0-9-]+)$/.exec(location.hash);
+  if (detail && event.key === tripKeyPrefix + detail[1]) {
+    if (event.newValue === null) location.replace('#guide');
+    else tripDetail(detail[1]);
+    return;
+  }
+  if (currentCountry && event.key === countryBookmarkKey(currentCountry)) {
+    const saved = isCountryBookmarked(currentCountry);
+    bookmarkButton.classList.toggle('is-saved', saved);
+    if (currentCountry.id === 'jp') bookmarkButton.setAttribute('aria-pressed', String(saved));
+  }
   if (location.hash !== '#guide' && location.hash !== '#guide/new') return;
   if (location.hash === '#guide' && (!event.key || event.key.startsWith(tripKeyPrefix))) guidePage();
   else if (!event.key || event.key.startsWith('sugilddara.bookmarks.country.')) updateGuideBookmarks();

@@ -1,3 +1,8 @@
+function localToday() {
+  const now = new Date();
+  return [now.getFullYear(), String(now.getMonth() + 1).padStart(2, '0'), String(now.getDate()).padStart(2, '0')].join('-');
+}
+
 function formatCalendarDate(isoDate, showYear = false) {
   const date = new Date(isoDate + 'T00:00:00Z');
   if (!Number.isFinite(date.getTime()) || date.toISOString().slice(0, 10) !== isoDate) return '';

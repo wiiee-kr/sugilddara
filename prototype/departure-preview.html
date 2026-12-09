@@ -47,7 +47,7 @@ legend { font-weight:600; padding:0 }
 </style>
 <link rel="stylesheet" href="styles/flight-steps.css?v=rounded-lines">
 <link rel="stylesheet" href="styles/network-error.css">
-<script src="scripts/trip-context.js"></script>
+<script src="scripts/trip-context.js?v=shared-airport-guide"></script>
 <script src="scripts/network-error.js" defer></script>
 <link rel="stylesheet" href="styles/focus.css?v=keyboard-navigation">
 <script src="scripts/focus.js" defer></script>
@@ -71,9 +71,11 @@ legend { font-weight:600; padding:0 }
 <script src="scripts/airport-order.js?v=departure"></script>
 <script>
 const el = id => document.getElementById(id);
+const departureReturnUrl = guideTripId && contextQuery.get('from') === 'flight-confirmation'
+  ? guideReturnUrl + '/flight-confirmation' : flightSearchUrl;
 const form = document.createElement('form');
 for (const [name,question,hint,yes,no] of [
- ['pass','탑승권을 미리 받으셨나요?','종이로 받거나 휴대폰에 저장한 탑승권이에요. 예약 확인서만 있다면 ‘아직 안 받았어요’를 눌러 주세요.','받았어요','아직 안 받았어요'],
+ ['pass','탑승권을 미리 받으셨나요?','종이티켓으로 받거나 휴대폰에 저장한 탑승권이에요. 예약 확인서만 있다면 ‘아직 안 받았어요’를 눌러 주세요.','받았어요','아직 안 받았어요'],
  ['bag','항공사에 맡길 짐이 있나요?','기내에 들고 탈 가방만 있다면 ‘없어요’를 선택하세요.','있어요','없어요']
 ]) {
  const field = document.createElement('fieldset');
@@ -161,11 +163,11 @@ function render() {
  } else {
    title='내 비행기의 탑승구를 찾아가세요';
    detail='출국심사를 지나면 전광판에서 내 편명을 찾으세요. 같은 줄에 적힌 탑승구 번호를 확인하세요.';
-   place=['탑승구 예시','253번']; action='안내 마치기'; target=flightSearchUrl; previous=path+'/1';
+   place=['탑승구 예시','253번']; action='안내 마치기'; target=departureReturnUrl; previous=path+'/1';
  }
  const photos = { start:[], counter:[counterPhotoFor(pass,bag)], security:['security','passport'], gate:['wayfinding','gate'] };
  showLandmarks(photos[stage]);
- el('back').onclick=()=>{if(stage==='start') location.assign(flightSearchUrl); else location.hash=previous};
+ el('back').onclick=()=>{if(stage==='start') location.assign(departureReturnUrl); else location.hash=previous};
  el('answers').hidden=stage!=='start';
  form.hidden=stage!=='start';
  el('title').textContent=title;

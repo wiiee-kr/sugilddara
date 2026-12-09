@@ -89,4 +89,4 @@ const countriesByContinent = Object.fromEntries(Object.keys(countryCatalog).map(
 ));
 
 const countryBookmarkKey = country => 'sugilddara.bookmarks.country.' + country.id;
-const isCountryBookmarked = country => localStorage.getItem(countryBookmarkKey(country)) === '1';
+const isCountryBookmarked = country => appStorage.getItem(countryBookmarkKey(country)) === '1';

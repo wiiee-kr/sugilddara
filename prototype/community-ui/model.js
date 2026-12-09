@@ -108,7 +108,7 @@ function avatarSource(user,nickname){
  const fallback='assets/travel-plane.svg';
  if(user==='me'){
    try{
-     const photo=JSON.parse(root.localStorage.getItem('chabak-profile-v1'))?.photo;
+     const photo=JSON.parse((root.appStorage || root.localStorage).getItem('chabak-profile-v1'))?.photo;
      if(typeof photo==='string' && /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(photo))return photo;
    }catch{}
    return fallback;

@@ -1,4 +1,6 @@
 const query = new URLSearchParams(location.search);
+const guideOptionsUrl = guideTripId && query.get('from') === 'flight-confirmation'
+  ? guideReturnUrl + '/flight-confirmation' : flightSearchUrl;
 const arriving = query.get('direction') === 'arrive';
 const steps = arriving ? [
   {
@@ -69,10 +71,10 @@ function renderGuide() {
     facts.append(term, description);
   }
   const back = document.querySelector('#back');
-  back.href = index ? '#' + index : flightSearchUrl;
+  back.href = index ? '#' + index : guideOptionsUrl;
   const next = document.querySelector('#next');
   next.textContent = step.next;
-  next.href = index === steps.length - 1 ? flightSearchUrl : '#' + (index + 2);
+  next.href = index === steps.length - 1 ? guideOptionsUrl : '#' + (index + 2);
   facts.parentElement.hidden = step.facts.length === 0;
   const figure = document.querySelector('#arrival-photo');
   figure.hidden = !step.photo;

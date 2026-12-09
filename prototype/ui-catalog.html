@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>UI 카탈로그 · 수길따라</title>
+<link rel="stylesheet" href="styles/ui-catalog.css">
+<script src="scripts/ui-catalog.js" defer></script>
+</head>
+<body class="catalog">
+<div class="catalog-layout">
+  <aside class="catalog-sidebar">
+    <header class="catalog-brand"><h1><strong>수길따라</strong> UI 카탈로그</h1></header>
+    <label for="catalog-search">컴포넌트 검색</label>
+    <input id="catalog-search" type="search" placeholder="이름 또는 사용 페이지">
+    <nav id="catalog-list" aria-label="컴포넌트"></nav>
+  </aside>
+  <main class="catalog-main">
+    <p id="catalog-load" role="status">미리보기 준비 중…</p>
+    <section id="catalog-detail" hidden aria-labelledby="catalog-title">
+      <header class="catalog-detail-header">
+        <div>
+          <p id="catalog-context"></p>
+          <h2 id="catalog-title"></h2>
+        </div>
+        <div class="catalog-actions">
+          <button type="button" id="copy-name">이름 복사</button>
+          <button type="button" id="copy-link">현재 상태 링크 복사</button>
+        </div>
+      </header>
+      <p id="catalog-feedback" role="status"></p>
+      <input id="catalog-copy" aria-label="복사할 텍스트" readonly hidden>
+      <div class="catalog-workspace">
+        <section class="catalog-stage" aria-labelledby="catalog-preview-title">
+          <div class="catalog-stage-header">
+            <h3 id="catalog-preview-title">미리보기</h3>
+            <button type="button" id="reset-preview">기본 상태로</button>
+          </div>
+          <div id="catalog-preview"></div>
+        </section>
+        <div class="catalog-inspector">
+          <section aria-labelledby="catalog-states-title">
+            <h3 id="catalog-states-title">상태</h3>
+            <div id="catalog-states" class="catalog-controls"></div>
+          </section>
+          <section class="catalog-usage" aria-labelledby="catalog-usage-title">
+            <h3 id="catalog-usage-title">사용 페이지</h3>
+            <ul id="catalog-pages"></ul>
+          </section>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+</body>
+</html>
