@@ -200,7 +200,6 @@ button { cursor: pointer; }
   border: 1px solid #b9c2ca; border-radius: 22px; background: white; color: var(--ink);
 }
 .schedule-undecided[aria-pressed="true"] { border-color: currentColor; background: var(--blue-wash); color: var(--blue-text); }
-.schedule-undecided[aria-pressed="true"]::before { content: '✓' / ''; }
 .trip-calendar {
   margin-top: 12px; padding: 6px 4px 10px; border: 1px solid var(--line);
   border-radius: 16px; background: white; font-variant-numeric: tabular-nums;
