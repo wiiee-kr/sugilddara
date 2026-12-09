@@ -17,7 +17,7 @@
 <link rel="stylesheet" href="styles/activity-tabs.css">
 <link rel="stylesheet" href="styles/dialog-actions.css">
 <link rel="stylesheet" href="styles/flight-options.css?v=design-radius">
-<link rel="stylesheet" href="styles/journeys.css?v=flight-summary-card">
+<link rel="stylesheet" href="styles/journeys.css?v=stay-registration-spacing">
 <link rel="stylesheet" href="styles/destination-list.css?v=thumbnail-2px">
 <script src="scripts/search-field.js" defer></script>
 <script src="scripts/travel-series.js?v=visible-countries" defer></script>
@@ -31,7 +31,7 @@
 <script src="scripts/nagoya-stays.js?v=locations" defer></script>
 <script src="scripts/regional-stay-locations.js" defer></script>
 <script src="scripts/flights.js?v=automatic-flight-direction" defer></script>
-<script src="scripts/journeys.js?v=airport-guide-date-restored" defer></script>
+<script src="scripts/journeys.js?v=stay-registration-layout" defer></script>
 <link rel="stylesheet" href="styles/network-error.css">
 <script src="scripts/network-error.js" defer></script>
 <link rel="stylesheet" href="styles/focus.css?v=keyboard-navigation">
@@ -221,19 +221,7 @@
   <article class="flight-confirmation">
     <h2>예약한 숙소 이름을 알려주세요</h2>
     <p>숙소를 등록하면 공항에서 숙소까지 가는 방법을 안내해 드려요.</p>
-    <form class="flight-confirmation-upload stay-confirmation-manual">
-      <label for="confirmation-stay-name">숙소 이름</label>
-      <p id="confirmation-stay-name-help">숙소 이름을 한글이나 영문으로 입력하고, 아래 목록에서 예약한 숙소를 골라 주세요.</p>
-      <input id="confirmation-stay-name" name="stayName" type="text"
-        autocomplete="off" spellcheck="false" required aria-describedby="confirmation-stay-name-help" aria-controls="stay-name-options">
-      <p class="stay-name-search-status" role="status"></p>
-      <a class="flight-confirmation-estimate-link" data-stay-search-fallback hidden>네이버에서 이 지역 숙소 찾기</a>
-      <ul id="stay-name-options" class="stay-name-options" aria-label="숙소 검색 결과" hidden></ul>
-      <p class="stay-selected-address" hidden></p>
-      <button type="submit" class="trip-ready-primary">숙소 등록하기</button>
-      <p class="flight-confirmation-save-status" role="status"></p>
-    </form>
-    <details class="flight-confirmation-alternative">
+    <details class="flight-confirmation-alternative stay-confirmation-alternative">
       <summary>예약확인서 사진이나 PDF 올리기</summary>
       <div id="stay-confirmation-voucher" class="flight-confirmation-upload">
         <p id="stay-confirmation-file-help">예약 사이트에서 받은 확인서 사진, 캡처 또는 PDF를 선택해 주세요.</p>
@@ -250,7 +238,21 @@
         <p class="flight-confirmation-error" role="alert" hidden></p>
       </div>
     </details>
-    <a class="flight-confirmation-estimate-link" href="#guide" data-stay-estimate>아직 예약 전이라면 숙소 찾아보기</a>
+    <form class="stay-confirmation-manual">
+      <label for="confirmation-stay-name">숙소 이름</label>
+      <p id="confirmation-stay-name-help">숙소 이름을 한글이나 영문으로 입력하고, 아래 목록에서 예약한 숙소를 골라 주세요.</p>
+      <div class="stay-name-field">
+        <input id="confirmation-stay-name" name="stayName" type="text"
+          autocomplete="off" spellcheck="false" required aria-describedby="confirmation-stay-name-help" aria-controls="stay-name-options">
+        <ul id="stay-name-options" class="stay-name-options" aria-label="숙소 검색 결과" hidden></ul>
+      </div>
+      <p class="stay-name-search-status" role="status"></p>
+      <a class="flight-confirmation-estimate-link" data-stay-search-fallback hidden>네이버에서 이 지역 숙소 찾기</a>
+      <p class="stay-selected-address" hidden></p>
+      <button type="submit" class="trip-ready-primary">숙소 등록하기</button>
+      <a class="trip-ready-secondary stay-estimate-button" href="#guide" data-stay-estimate>아직 예약 전이라면 숙소 찾아보기</a>
+      <p class="flight-confirmation-save-status" role="status"></p>
+    </form>
   </article>
 </template>
 <template id="trip-detail-page">
@@ -259,39 +261,60 @@
       <h1><button type="button" class="trip-title-button" aria-haspopup="dialog" aria-controls="trip-info-sheet"></button></h1>
     </header>
     <div class="trip-preparation">
-      <h2 class="trip-stage"><span></span><span></span></h2>
-      <details class="trip-basics" open>
-        <summary>우선 기본 준비부터!</summary>
-        <div class="trip-bookings">
-          <fieldset class="trip-flight-booking">
-            <legend><span aria-hidden="true">✈️</span> 항공권은 예매하셨나요?</legend>
-            <div class="booking-options">
-              <label><input type="radio" name="flight" value="pending"><span>아직이요</span></label>
-              <label><input type="radio" name="flight" value="booked"><span>예매했어요</span></label>
-            </div>
-          </fieldset>
-          <fieldset class="trip-stay-booking">
-            <legend><span aria-hidden="true">🏨</span> 숙소는 예약하셨나요?</legend>
-            <div class="booking-options">
-              <label><input type="radio" name="stay" value="pending"><span>아직이요</span></label>
-              <label><input type="radio" name="stay" value="booked"><span>예약했어요</span></label>
-            </div>
-          </fieldset>
-          <p class="trip-save-status" role="alert"></p>
+      <div class="trip-stage-switcher" role="group" aria-label="여행 준비 단계">
+        <label><input type="radio" name="trip-stage" value="beforeDeparture" aria-controls="trip-before-departure"><span>출국 전</span></label>
+        <label><input type="radio" name="trip-stage" value="afterArrival" aria-controls="trip-after-arrival"><span>도착 후</span></label>
+        <label><input type="radio" name="trip-stage" value="prebooking" aria-controls="trip-prebooking"><span>사전예약</span></label>
+      </div>
+      <section id="trip-before-departure" class="trip-stage-panel" aria-labelledby="trip-before-title">
+        <h2 class="trip-stage" id="trip-before-title">여행 전에 미리 준비해요</h2>
+        <details class="trip-basics" open>
+          <summary>우선 기본 준비부터!</summary>
+          <div class="trip-bookings">
+            <fieldset class="trip-flight-booking">
+              <legend><span aria-hidden="true">✈️</span> 항공권은 예매하셨나요?</legend>
+              <div class="booking-options">
+                <label><input type="radio" name="flight" value="pending"><span>아직이요</span></label>
+                <label><input type="radio" name="flight" value="booked"><span>예매했어요</span></label>
+              </div>
+            </fieldset>
+            <fieldset class="trip-stay-booking">
+              <legend><span aria-hidden="true">🏨</span> 숙소는 예약하셨나요?</legend>
+              <div class="booking-options">
+                <label><input type="radio" name="stay" value="pending"><span>아직이요</span></label>
+                <label><input type="radio" name="stay" value="booked"><span>예약했어요</span></label>
+              </div>
+            </fieldset>
+            <p class="trip-save-status" role="alert"></p>
+          </div>
+        </details>
+        <div class="trip-reservation-menus" hidden>
+          <a class="trip-reservation-menu" data-reservation="flight" hidden>
+            <span><strong>항공권</strong><span class="trip-reservation-guide">내 비행기 타러 가는 길 확인하기</span></span>
+          </a>
+          <a class="trip-reservation-menu" data-reservation="stay" hidden>
+            <strong>숙소</strong>
+          </a>
         </div>
-      </details>
-      <div class="trip-reservation-menus" hidden>
-        <a class="trip-reservation-menu" data-reservation="flight" hidden>
-          <span><strong>항공권</strong><span class="trip-reservation-guide">내 비행기 타러 가는 길 확인하기</span></span>
-        </a>
-        <a class="trip-reservation-menu" data-reservation="stay" hidden>
-          <strong>숙소</strong>
-        </a>
-      </div>
-      <div class="guide-tools">
-        <button type="button" data-visit-japan aria-haspopup="dialog" aria-controls="visit-japan-dialog" hidden>Visit Japan Web 입력 도우미</button>
-        <a href="packing.html" hidden>준비물 체크리스트 보기</a>
-      </div>
+        <div class="guide-tools">
+          <button type="button" data-visit-japan aria-haspopup="dialog" aria-controls="visit-japan-dialog" hidden>Visit Japan Web 입력 도우미</button>
+          <a href="packing.html" hidden>준비물 체크리스트 보기</a>
+        </div>
+      </section>
+      <section id="trip-after-arrival" class="trip-stage-panel" aria-labelledby="trip-arrival-title" hidden>
+        <h2 class="trip-stage" id="trip-arrival-title">현지에 도착하면</h2>
+        <div class="guide-tools trip-stage-links">
+          <button type="button" data-arrival-basics aria-haspopup="dialog" aria-controls="trip-info-sheet">현지 여행 기본 정보 보기</button>
+          <a data-arrival-stay hidden>등록한 숙소 확인하기</a>
+        </div>
+      </section>
+      <section id="trip-prebooking" class="trip-stage-panel" aria-labelledby="trip-prebooking-title" hidden>
+        <h2 class="trip-stage" id="trip-prebooking-title">미리 예약할 수 있어요</h2>
+        <div class="guide-tools trip-stage-links">
+          <a data-prebook-flight>항공권 시세 보기</a>
+          <a data-prebook-stay>숙소 시세 보기</a>
+        </div>
+      </section>
     </div>
     <dialog id="visit-japan-dialog" class="trip-ready visit-japan-dialog" aria-labelledby="visit-japan-title">
       <h2 id="visit-japan-title" tabindex="-1" autofocus>Visit Japan Web 입력 도우미</h2>

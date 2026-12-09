@@ -679,15 +679,34 @@ function guidePage() {
 
 function tripPreparationStage(trip, today = localToday()) {
   const hasSchedule = formatDateRange(trip.departure, trip.returnDate) && trip.departure <= trip.returnDate;
-  if (!hasSchedule || today < trip.departure) return 'beforeDeparture';
-  return today <= trip.returnDate ? 'traveling' : 'returned';
+  return !hasSchedule || today < trip.departure ? 'beforeDeparture' : 'afterArrival';
 }
 
-const tripPreparationHeadings = {
-  beforeDeparture: ['출국 전이네요!', '여행 전에 미리 준비해요'],
-  traveling: ['여행 중이네요!', '예약한 항공권과 숙소를 확인해요'],
-  returned: ['여행을 마쳤네요!', '준비한 내용을 돌아봐요']
-};
+const selectedTripStages = new Map();
+
+function setupTripStageSwitcher(trip) {
+  const switcher = main.querySelector('.trip-stage-switcher');
+  const choices = [...switcher.querySelectorAll('input')];
+  const panels = choices.map(choice => main.querySelector('#' + choice.getAttribute('aria-controls')));
+  function showStage(stage) {
+    choices.forEach((choice, index) => {
+      choice.checked = choice.value === stage;
+      panels[index].hidden = !choice.checked;
+    });
+  }
+  switcher.addEventListener('change', event => {
+    selectedTripStages.set(trip.id, event.target.value);
+    showStage(event.target.value);
+  });
+  showStage(selectedTripStages.get(trip.id) ?? tripPreparationStage(trip));
+
+  const base = tripHash(trip.id);
+  main.querySelector('[data-prebook-flight]').href = base + '/flight-estimate';
+  main.querySelector('[data-prebook-stay]').href = base + '/stay-estimate';
+  const stay = main.querySelector('[data-arrival-stay]');
+  stay.href = base + '/stay-confirmation';
+  stay.hidden = !trip.stayConfirmation?.name;
+}
 
 function setupJapanPreparation(trip) {
   const section = document.getElementById('japan-prep-template').content.firstElementChild.cloneNode(true);
@@ -1334,8 +1353,7 @@ function setupStayConfirmation(page, trip) {
       .sort((a, b) => a.rank - b.rank)
       .slice(0, 4);
     options.hidden = !matches.length;
-    searchStatus.textContent = matches.length ? '검색 결과 ' + matches.length + '곳'
-      : query ? '이 목록에서 일치하는 숙소를 찾지 못했어요.' : '';
+    searchStatus.textContent = query && !matches.length ? '이 목록에서 일치하는 숙소를 찾지 못했어요.' : '';
     fallback.hidden = !query || Boolean(matches.length);
     for (const { hotel } of matches) {
       const item = document.createElement('li');
@@ -1623,25 +1641,26 @@ function tripDetail(id, subpage) {
   title.append(trip.title);
   title.insertAdjacentHTML('beforeend', icon('next'));
   title.setAttribute('aria-label', trip.title + ' 기본 정보 보기');
-  title.addEventListener('click', () => {
+  function openTripInfo() {
     fillCountryBasics(tripInfoSheet, trip.country);
     tripInfoSheet.showModal();
     tripInfoSheet.querySelector('.country-basics-scroll').scrollTop = 0;
     tripInfoSheet.querySelector('.country-basics-chips').scrollLeft = 0;
-  });
+  }
+  title.addEventListener('click', openTripInfo);
+  const arrivalBasics = main.querySelector('[data-arrival-basics]');
+  arrivalBasics.addEventListener('click', openTripInfo);
   appendTripPlan(overview, trip);
-  const stage = tripPreparationStage(trip);
-  const [stageTitle, guidance] = tripPreparationHeadings[stage];
-  const heading = main.querySelector('.trip-stage');
-  heading.firstElementChild.textContent = stageTitle;
-  heading.lastElementChild.textContent = guidance;
   setupTripBookings(main.querySelector('.trip-bookings'), trip);
   if (trip.country.id === 'jp') {
-    if (stage === 'beforeDeparture') setupJapanPreparation(trip);
+    setupJapanPreparation(trip);
     setupVisitJapanHelper(trip);
   }
-  for (const link of main.querySelectorAll('.guide-tools a')) {
+  setupTripStageSwitcher(trip);
+  for (const link of main.querySelectorAll('.guide-tools a[href="packing.html"]')) {
     link.search = new URLSearchParams({ trip: id }).toString();
+  }
+  for (const link of main.querySelectorAll('.guide-tools a, .trip-stage-links button')) {
     link.insertAdjacentHTML('beforeend', icon('next'));
   }
 }
