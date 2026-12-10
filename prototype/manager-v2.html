@@ -7,15 +7,20 @@
   <link rel="icon" type="image/png" href="assets/icons/app-192.png">
   <link rel="stylesheet" href="styles/fonts.css">
   <link rel="stylesheet" href="styles/design-system.css">
+  <link rel="stylesheet" href="styles/layout.css">
   <link rel="stylesheet" href="styles/viewport.css">
   <link rel="stylesheet" href="styles/manager-v2.css">
   <script src="scripts/manager-v2.js" defer></script>
 </head>
 <body>
   <div class="manager-v2 app-viewport">
-    <header class="manager-v2__bar">
-      <button class="manager-v2__back" type="button" aria-label="이전 질문으로" hidden>‹</button>
-      <span class="manager-v2__brand">수길따라 <span>여행 매니저 2안</span></span>
+    <header class="app-bar" aria-label="여행 준비 앱바">
+      <div class="app-bar__leading">
+        <button class="bar-back app-bar__icon manager-v2__back" type="button" aria-label="이전 질문으로" hidden>
+          <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="m14.5 5.5-6.5 6.5 6.5 6.5"/></svg>
+        </button>
+        <span class="bar-label">여행 준비</span>
+      </div>
     </header>
     <main id="manager-v2-screen"></main>
     <footer id="manager-v2-actions" class="manager-v2__actions"></footer>
