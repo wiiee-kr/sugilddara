@@ -1,9 +1,10 @@
-/* 여행 매니저 2안: 한 화면에 질문 또는 준비 행동 하나만 보여 주는 독립 프로토타입. */
+/* 여행 매니저 2안: 독립 미리보기와 가이드 탭에서 같은 질문·퀘스트를 사용한다. */
 (() => {
+  function mountManagerV2(root) {
   const key = 'sugilddara.manager.v2.prototype';
-  const screen = document.getElementById('manager-v2-screen');
-  const actions = document.getElementById('manager-v2-actions');
-  const back = document.querySelector('.manager-v2__back');
+  const screen = root.querySelector('#manager-v2-screen');
+  const actions = root.querySelector('#manager-v2-actions');
+  const back = root.querySelector('.manager-v2__back');
   const countries = ['일본', '대만', '베트남', '라오스'];
   const questions = [
     { id: 'country', title: '어느 나라로 떠나세요?', hint: '나라에 맞는 준비를 알려 드릴게요.' },
@@ -184,4 +185,8 @@
   }
   back.addEventListener('click', () => { if (state.phase === 'onboarding' && state.step > 0) { state.step--; save(); render(true); } });
   render();
+  }
+  window.mountManagerV2 = mountManagerV2;
+  const standalone = document.querySelector('body > .manager-v2');
+  if (standalone) mountManagerV2(standalone);
 })();

@@ -175,4 +175,9 @@
 .manager-v2__secondary { border: 1px solid var(--v2-line); background: white; color: var(--v2-ink); }
 .manager-v2__status { min-height: 1.5em; margin: 0; color: #a52820; font-size: 1.1875rem; }
 .manager-v2__status:empty { display: none; }
-@media (max-height: 650px) { #manager-v2-screen { padding-top: 16px; } .manager-v2__scene { height: 96px; } .manager-v2__scene svg { height: 94px; } }
+#journey:has(> .manager-v2--embedded) { padding: 0; overflow: hidden; }
+.manager-v2--embedded { position: relative; width: 100%; height: 100%; min-height: 0; background: white; }
+.manager-v2--embedded > .app-bar { position: absolute; inset-inline: 0; top: var(--app-bar-offset); margin-block: 0; }
+.manager-v2--embedded .app-bar__icon .icon { width: 22px; height: 22px; }
+.manager-v2--embedded .manager-v2__actions { padding-bottom: calc(86px + env(safe-area-inset-bottom, 0px)); }
+@media (max-height: 650px) { #manager-v2-screen { padding-top: calc(var(--app-bar-bottom) + 8px); } .manager-v2__scene { height: 96px; } .manager-v2__scene svg { height: 94px; } }

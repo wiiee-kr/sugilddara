@@ -76,6 +76,7 @@ const startTripButton = bookmarkBar.querySelector('.start-trip-button');
 const readyDialog = document.getElementById('trip-ready');
 const appNav = document.querySelector('.app-nav');
 const tripKeyPrefix = 'sugilddara.manager.trip.';
+const questGuide = new URLSearchParams(location.search).get('manager') === '2';
 const guideCountries = [...allTravelCountries].sort((a, b) => a.name.localeCompare(b.name, 'ko'));
 let bookmarkToastTimer;
 let fromBookmarks = false;
@@ -660,6 +661,17 @@ function guidePage() {
   document.title = '가이드 · 수길따라';
   bar.className = '';
   bar.replaceChildren();
+  if (questGuide) {
+    main.innerHTML = '<section class="manager-v2 manager-v2--embedded" aria-label="여행 준비">' +
+      '<header class="app-bar" aria-label="여행 준비 앱바"><div class="app-bar__leading">' +
+      '<button class="bar-back app-bar__icon manager-v2__back" type="button" aria-label="이전 질문으로" hidden>' +
+      '<svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="m14.5 5.5-6.5 6.5 6.5 6.5"/></svg></button>' +
+      '<span class="bar-label">여행 준비</span></div></header>' +
+      '<div id="manager-v2-screen" role="region" aria-label="여행 준비 질문"></div>' +
+      '<footer id="manager-v2-actions" class="manager-v2__actions"></footer></section>';
+    window.mountManagerV2(main.firstElementChild);
+    return;
+  }
   main.innerHTML = '<div class="guide-home">' +
     '<a class="guide-create" href="#guide/new">' +
     '<span aria-hidden="true">＋</span>여행 준비 만들기</a>' +
