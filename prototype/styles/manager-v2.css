@@ -204,15 +204,21 @@
 .manager-v2--quest .manager-v2__card { margin-top: 0; }
 .manager-v2__cover .manager-v2__title { max-width: 13ch; }
 .manager-v2__cover .manager-v2__hint { margin-top: 20px; }
-.manager-v2__outline-heading { margin: 22px 0 6px; color: var(--v2-muted); font-weight: 600; }
-.manager-v2__outline { display: grid; gap: 4px; margin: 0; padding: 0; list-style: none; }
+.manager-v2__outline {
+  display: grid;
+  gap: 4px;
+  margin: 28px 0 0;
+  padding: 12px 14px;
+  border: 1px solid #dce9f5;
+  border-radius: 18px;
+  background: #f1f7fd;
+  list-style: none;
+}
 .manager-v2__outline-item {
-  position: relative;
   display: flex;
   align-items: center;
   gap: 12px;
   min-height: 48px;
-  overflow: hidden;
   color: #526174;
   cursor: default;
 }
@@ -222,24 +228,14 @@
 .manager-v2__outline-name { min-width: 0; font-weight: 500; word-break: keep-all; }
 .manager-v2__outline-state { flex: none; margin-inline-start: auto; color: var(--v2-muted); }
 @media (prefers-reduced-motion: no-preference) {
-  .manager-v2__outline-item::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
-    background: linear-gradient(105deg, transparent 28%, rgba(255, 255, 255, .96) 50%, transparent 72%);
-    transform: translateX(-130%);
-    animation: manager-v2-preview-shimmer 8.4s linear infinite;
-    animation-delay: calc(var(--item-number, 0) * 1.4s);
+  .manager-v2__outline {
+    background-image: linear-gradient(105deg, #f1f7fd 20%, #f1f7fd 38%, #fff 50%, #f1f7fd 62%, #f1f7fd 80%);
+    background-size: 240% 100%;
+    animation: manager-v2-card-shimmer 3.6s ease-in-out infinite;
   }
-  .manager-v2__outline-item:nth-child(2) { --item-number: 1; }
-  .manager-v2__outline-item:nth-child(3) { --item-number: 2; }
-  .manager-v2__outline-item:nth-child(4) { --item-number: 3; }
-  .manager-v2__outline-item:nth-child(5) { --item-number: 4; }
-  .manager-v2__outline-item:nth-child(6) { --item-number: 5; }
-  @keyframes manager-v2-preview-shimmer {
-    0% { transform: translateX(-130%); }
-    14.2%, 100% { transform: translateX(130%); }
+  @keyframes manager-v2-card-shimmer {
+    from { background-position: 100% 0; }
+    to { background-position: -100% 0; }
   }
 }
 .manager-v2__step-line { display: flex; align-items: center; justify-content: space-between; gap: 12px; color: var(--v2-blue); font-weight: 600; }

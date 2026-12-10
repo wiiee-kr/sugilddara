@@ -57,7 +57,6 @@
       trip.country.name + ' 여행 · 출국 전 준비</p>' +
       '<h1 class="manager-v2__title">좋아요! 이제 여행을 준비해봐요</h1>' +
       '<p class="manager-v2__hint">' + note + '</p>' +
-      '<p class="manager-v2__outline-heading">앞으로 할 일 미리보기</p>' +
       '<ol class="manager-v2__outline" aria-label="출국 전 준비할 일 미리보기">' + list + '</ol></div>',
       '<a class="manager-v2__primary" href="' + tripHash(trip.id) + '/passport">' + button + '</a>',
       '출국 전 준비 소개');
