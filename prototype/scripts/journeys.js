@@ -508,7 +508,7 @@ const tripHash = id => '#guide/trip/' + id;
 startTripButton.addEventListener('click', () => {
   try {
     const country = currentCountry;
-    const existing = savedTrips().find(trip => trip.country.id === country.id);
+    const existing = savedTrips().find(trip => trip.country.id === country.id && Boolean(trip.managerVersion === 2) === questGuide);
     readyDialog.querySelector('h2').textContent = existing ? existing.title + ' 준비를 이어가세요' : country.name + ' 여행을 준비할까요?';
     readyDialog.querySelector('.trip-ready-primary').href = existing ? tripHash(existing.id) : '#guide/new/' + country.id + '?from=course';
     readyDialog.showModal();
@@ -582,7 +582,8 @@ function tripCard(trip) {
 
 function guideCountryRow(country, bookmarked = false) {
   const mark = bookmarked ? bookmarkButton.querySelector('svg').outerHTML : '';
-  const suffix = location.hash === '#guide/new' ? '?from=picker' : '';
+  const suffix = location.hash === '#guide/new/countries' ? '?from=other' :
+    location.hash === '#guide/new' ? '?from=picker' : '';
   return '<li><a href="#guide/new/' + country.id + suffix + '">' +
     mark + '<span>' + country.name + '</span>' + icon('next') + '</a></li>';
 }
@@ -657,30 +658,39 @@ function countryPicker(isAdditional = false) {
   updateGuideBookmarks();
 }
 
+function v2CountryPage(isAdditional = false) {
+  document.title = '여행 준비 만들기 · 수길따라';
+  bar.className = '';
+  bar.replaceChildren();
+  main.innerHTML = '<section class="manager-v2 manager-v2--embedded" aria-label="여행 준비" data-additional="' + isAdditional + '">' +
+    '<header class="app-bar" aria-label="여행 준비 앱바"><div class="app-bar__leading">' +
+    '<button class="bar-back app-bar__icon manager-v2__back" type="button" aria-label="내 여행 목록으로 돌아가기" hidden>' +
+    '<svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="m14.5 5.5-6.5 6.5 6.5 6.5"/></svg></button>' +
+    '<span class="bar-label">여행 준비</span></div></header>' +
+    '<div id="manager-v2-screen" role="region" aria-label="여행할 나라 선택"></div>' +
+    '<footer id="manager-v2-actions" class="manager-v2__actions"></footer></section>';
+  window.mountManagerV2(main.firstElementChild);
+}
+
 function guidePage() {
   document.title = '가이드 · 수길따라';
   bar.className = '';
   bar.replaceChildren();
-  if (questGuide) {
-    main.innerHTML = '<section class="manager-v2 manager-v2--embedded" aria-label="여행 준비">' +
-      '<header class="app-bar" aria-label="여행 준비 앱바"><div class="app-bar__leading">' +
-      '<button class="bar-back app-bar__icon manager-v2__back" type="button" aria-label="이전 질문으로" hidden>' +
-      '<svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="m14.5 5.5-6.5 6.5 6.5 6.5"/></svg></button>' +
-      '<span class="bar-label">여행 준비</span></div></header>' +
-      '<div id="manager-v2-screen" role="region" aria-label="여행 준비 질문"></div>' +
-      '<footer id="manager-v2-actions" class="manager-v2__actions"></footer></section>';
-    window.mountManagerV2(main.firstElementChild);
-    return;
-  }
   main.innerHTML = '<div class="guide-home">' +
     '<a class="guide-create" href="#guide/new">' +
     '<span aria-hidden="true">＋</span>여행 준비 만들기</a>' +
     '<ul class="guide-trip-list" aria-label="내 여행"></ul><p class="guide-empty" role="status"></p></div>';
-  main.firstElementChild.prepend(guideIntro());
+  if (questGuide) {
+    const intro = document.createElement('header');
+    intro.className = 'guide-intro';
+    intro.innerHTML = '<h1>내 여행 준비</h1><p>준비할 여행을 골라 주세요.</p>';
+    main.firstElementChild.prepend(intro);
+  } else main.firstElementChild.prepend(guideIntro());
   try {
-    const trips = savedTrips();
+    const trips = savedTrips().filter(trip => Boolean(trip.managerVersion === 2) === questGuide);
     if (!trips.length) {
-      countryPicker();
+      if (questGuide) v2CountryPage();
+      else countryPicker();
       return;
     }
     main.querySelector('.guide-trip-list').replaceChildren(...trips.map(tripCard));
@@ -1705,7 +1715,7 @@ function render() {
   const oldContinent = selectedContinent;
   selectedContinent = Object.hasOwn(countriesByContinent, continent) && countriesByContinent[continent].length ? continent : 'all';
   const countryRoute = /^#country\/([a-z]{2})(\/.*)?$/.exec(path);
-  const setupRoute = /^#guide\/new\/([a-z]{2})$/.exec(path);
+  const setupRoute = /^#guide\/new\/([a-z]{2})(\/schedule)?$/.exec(path);
   const setupCountry = setupRoute && guideCountries.find(item => item.id === setupRoute[1]);
   const tripRoute = /^#guide\/trip\/([a-z0-9-]+)(\/edit|\/flight-estimate|\/flight-confirmation|\/stay-estimate|\/stay-confirmation)?$/.exec(path);
   const country = countryRoute && travelCountries.find(item => item.id === countryRoute[1]);
@@ -1724,7 +1734,7 @@ function render() {
   const stopId = visit?.[2] || (matchedCourse && match[3]);
   const stop = stopId && course?.visits.find(p => p.id === stopId && (filter === 'all' || String(p.day) === filter));
   const view = stop ? 'place' : country ? 'country' : matchedCourse ? 'course' : series ? 'series' :
-    setupCountry ? 'setup' : path === '#guide/new' ? 'picker' : tripRoute ? (tripRoute[2] && tripRoute[2] !== '/edit' ? tripRoute[2].slice(1) : 'trip') : path === '#guide' ? 'guide' : path === '#search' ? 'search' : 'home';
+    setupCountry ? 'setup' : path === '#guide/new' || path === '#guide/new/countries' ? 'picker' : tripRoute ? (tripRoute[2] && tripRoute[2] !== '/edit' ? tripRoute[2].slice(1) : 'trip') : path === '#guide' ? 'guide' : path === '#search' ? 'search' : 'home';
   directPlace = Boolean(visit && stop);
   searchOrigin = country || series || course ? query : null;
   countryOrigin = course && travelCountries.find(item => item.id === params.get('country') && item.id === course.countryId);
@@ -1773,9 +1783,12 @@ function render() {
   } else if (view === 'picker') {
     countryPicker(true);
   } else if (view === 'setup') {
-    const parent = params.get('from') === 'course' ? '#country/' + setupCountry.id :
-      params.get('from') === 'picker' ? '#guide/new' : '#guide';
-    tripSetupPage(setupCountry, parent);
+    const origin = params.get('from');
+    const parent = origin === 'course' ? '#country/' + setupCountry.id :
+      origin === 'other' ? '#guide/new/countries' :
+      origin === 'picker' ? '#guide/new' : '#guide';
+    if (questGuide) tripSetupV2Page(setupCountry, setupRoute[2] ? 'schedule' : 'cities', parent, origin);
+    else tripSetupPage(setupCountry, parent);
   } else if (view === 'guide') {
     guidePage();
   } else if (tripRoute) {

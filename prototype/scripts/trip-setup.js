@@ -188,3 +188,116 @@ function tripSetupPage(country, backLink, trip = null) {
     location.replace(tripHash(tripId));
   });
 }
+
+// 2안은 1안의 도시 선택·달력·여행 저장을 한 질문씩 나눠 사용한다.
+const v2CityDrafts = new Map();
+
+function readV2CityDraft(countryId) {
+  if (v2CityDrafts.has(countryId)) return v2CityDrafts.get(countryId);
+  try {
+    const cities = JSON.parse(sessionStorage.getItem('sugilddara.manager.v2.cities.' + countryId));
+    if (Array.isArray(cities)) return cities.filter(city => typeof city === 'string');
+  } catch { /* Keep the in-memory draft when session storage is unavailable. */ }
+  return [];
+}
+
+function writeV2CityDraft(countryId, cities) {
+  v2CityDrafts.set(countryId, [...cities]);
+  try { sessionStorage.setItem('sugilddara.manager.v2.cities.' + countryId, JSON.stringify(cities)); }
+  catch { /* The current visit can still continue. */ }
+}
+
+function clearV2CityDraft(countryId) {
+  v2CityDrafts.delete(countryId);
+  try { sessionStorage.removeItem('sugilddara.manager.v2.cities.' + countryId); }
+  catch { /* The saved trip is already complete. */ }
+}
+
+function tripSetupV2Page(country, step, backLink, origin) {
+  const cityStep = step === 'cities';
+  const cityRoute = '#guide/new/' + country.id;
+  const originSuffix = origin ? '?from=' + encodeURIComponent(origin) : '';
+  const cities = readV2CityDraft(country.id);
+  if (!cityStep && !cities.length) {
+    location.replace(cityRoute + originSuffix);
+    return;
+  }
+  header('내 ' + country.name + ' 여행 준비', cityStep ? backLink : cityRoute + originSuffix,
+    cityStep ? '나라 선택으로 돌아가기' : '도시 선택으로 돌아가기');
+  main.replaceChildren(document.getElementById('trip-setup-page').content.cloneNode(true));
+  const form = main.querySelector('.trip-setup');
+  form.classList.add('trip-setup-v2');
+  const section = form.querySelector(cityStep ? '.trip-schedule' : 'section:first-child');
+  section.remove();
+  const activeSection = form.querySelector(cityStep ? 'section:first-child' : '.trip-schedule');
+  const heading = form.querySelector('h2');
+  heading.textContent = cityStep ? '어느 도시를 여행하세요?' : '언제 떠나세요?';
+  if (!cityStep) form.querySelector('.schedule-hint').textContent = '출발일과 귀국일을 골라 주세요. 아직 미정이어도 괜찮아요.';
+  const progress = document.createElement('div');
+  progress.className = 'manager-v2__progress';
+  progress.innerHTML = '<progress max="3" value="' + (cityStep ? 2 : 3) + '" aria-label="여행 만들기 3단계 중 ' + (cityStep ? 2 : 3) + '단계"></progress><span>' + (cityStep ? '2' : '3') + ' / 3</span>';
+  const scene = document.createElement('div');
+  scene.className = 'manager-v2__scene';
+  scene.setAttribute('aria-hidden', 'true');
+  scene.innerHTML = '<svg viewBox="0 0 180 130"><use href="assets/manager-v2-scenes.svg?guide-v2-steps#' + (cityStep ? 'city' : 'date') + '"></use></svg>';
+  const eyebrow = document.createElement('p');
+  eyebrow.className = 'manager-v2__eyebrow';
+  eyebrow.textContent = '여행 알아보기';
+  form.prepend(eyebrow);
+  activeSection.insertBefore(progress, activeSection.children[1]);
+  activeSection.insertBefore(scene, progress.nextSibling);
+  const submit = form.querySelector('[type="submit"]');
+  submit.textContent = cityStep ? '여행 일정 정하기' : '내 여행 만들기';
+
+  if (cityStep) {
+    const suggestions = country.id === 'jp' ? tripCitySuggestions.jp :
+      [...(tripCitySuggestions[country.id] || []), ...country.places.split(' · ')];
+    const cityList = form.querySelector('#trip-cities');
+    for (const city of new Set([...suggestions, ...cities])) {
+      const label = document.createElement('label');
+      label.className = 'trip-chip';
+      const input = document.createElement('input');
+      input.type = 'checkbox';
+      input.name = 'cities';
+      input.value = city;
+      input.checked = cities.includes(city);
+      const text = document.createElement('span');
+      text.textContent = city;
+      label.append(input, text);
+      cityList.append(label);
+    }
+    submit.disabled = !cities.length;
+    cityList.addEventListener('change', () => {
+      const selected = [...cityList.querySelectorAll(':checked')].map(input => input.value);
+      writeV2CityDraft(country.id, selected);
+      submit.disabled = !selected.length;
+    });
+    form.addEventListener('submit', event => {
+      event.preventDefault();
+      if (submit.disabled) return;
+      location.hash = cityRoute + '/schedule' + originSuffix;
+    });
+    return;
+  }
+
+  const readSchedule = setupTripCalendar(form.querySelector('.trip-schedule'));
+  form.addEventListener('submit', event => {
+    event.preventDefault();
+    if (submit.disabled) return;
+    const schedule = readSchedule();
+    if (!schedule) return;
+    let tripId;
+    try {
+      const suffix = Array.from(crypto.getRandomValues(new Uint8Array(12)), n => n.toString(16).padStart(2, '0')).join('');
+      tripId = country.id + '-' + suffix;
+      const record = { countryId: country.id, cities, ...schedule, createdAt: Date.now(), managerVersion: 2 };
+      appStorage.setItem(tripKeyPrefix + tripId, JSON.stringify(record));
+    } catch {
+      form.querySelector('.trip-save-status').textContent = '여행을 저장하지 못했어요. 다시 시도해 주세요.';
+      return;
+    }
+    clearV2CityDraft(country.id);
+    submit.disabled = true;
+    location.replace(tripHash(tripId));
+  });
+}

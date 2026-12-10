@@ -10,7 +10,11 @@
   <link rel="stylesheet" href="styles/layout.css">
   <link rel="stylesheet" href="styles/viewport.css">
   <link rel="stylesheet" href="styles/manager-v2.css">
-  <script src="scripts/manager-v2.js" defer></script>
+  <script>
+    const params = new URLSearchParams(location.search);
+    params.set('manager', '2');
+    location.replace('index.html?' + params + '#guide');
+  </script>
 </head>
 <body>
   <div class="manager-v2 app-viewport">

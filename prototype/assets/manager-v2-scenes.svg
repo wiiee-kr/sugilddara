@@ -7,6 +7,13 @@
     <path d="M128 62c0-12 9-21 21-21s21 9 21 21c0 16-21 38-21 38s-21-22-21-38Z" fill="#FFB45C" stroke="#B45E16" stroke-width="3"/>
     <circle cx="149" cy="62" r="7" fill="#FFF7E8"/>
   </symbol>
+  <symbol id="city" viewBox="0 0 180 130">
+    <ellipse cx="90" cy="117" rx="65" ry="7" fill="#D7E8F6"/>
+    <circle cx="137" cy="28" r="17" fill="#FFCC73"/>
+    <path d="M24 108V56h39v52M63 108V29h47v79M110 108V47h45v61" fill="#CFEFFF" stroke="#0062C2" stroke-width="3" stroke-linejoin="round"/>
+    <path d="M37 68h13M37 81h13M37 94h13M77 43h18M77 57h18M77 71h18M77 85h18M124 61h16M124 75h16M124 89h16" stroke="#69B5DA" stroke-width="5" stroke-linecap="round"/>
+    <path d="M16 108h148" stroke="#0062C2" stroke-width="4" stroke-linecap="round"/>
+  </symbol>
   <symbol id="date" viewBox="0 0 180 130">
     <ellipse cx="90" cy="116" rx="62" ry="7" fill="#D7E8F6"/>
     <rect x="34" y="24" width="112" height="88" rx="15" fill="#fff" stroke="#0062C2" stroke-width="3"/>
