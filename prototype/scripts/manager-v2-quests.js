@@ -44,7 +44,7 @@
       const state = status === 'done' ? '완료' : status === 'later' ? '나중에' : '예정';
       return '<li class="manager-v2__outline-item' + (index === 0 ? ' is-first' : '') +
         ' is-' + status + '"><span class="manager-v2__outline-icon" aria-hidden="true">' +
-        '<img src="assets/manager-v2-task-icons/' + id + '.png" alt="" width="52" height="52"></span>' +
+        '<img src="assets/manager-v2-task-icons/' + id + '.png?v=blue-simple" alt="" width="52" height="52"></span>' +
         '<span class="manager-v2__outline-name">' + name + '</span>' +
         (status === 'done' || status === 'later' ? '<span class="manager-v2__outline-state">' + state + '</span>' : '') + '</li>';
     }).join('');

@@ -204,21 +204,21 @@
 .manager-v2--quest .manager-v2__card { margin-top: 0; }
 .manager-v2__cover .manager-v2__title { max-width: 13ch; }
 .manager-v2__cover .manager-v2__hint { margin-top: 20px; }
-.manager-v2__outline-heading { margin: 28px 0 8px; color: var(--v2-muted); font-weight: 600; }
-.manager-v2__outline { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.manager-v2__outline-heading { margin: 22px 0 6px; color: var(--v2-muted); font-weight: 600; }
+.manager-v2__outline { display: grid; gap: 4px; margin: 0; padding: 0; list-style: none; }
 .manager-v2__outline-item {
   position: relative;
   display: flex;
   align-items: center;
   gap: 12px;
-  min-height: 56px;
+  min-height: 48px;
   overflow: hidden;
   color: #526174;
   cursor: default;
 }
 .manager-v2__outline-item.is-first, .manager-v2__outline-item.is-done { color: var(--v2-ink); }
-.manager-v2__outline-icon { display: grid; flex: none; place-items: center; width: 56px; height: 56px; }
-.manager-v2__outline-icon img { display: block; width: 52px; height: 52px; object-fit: contain; }
+.manager-v2__outline-icon { display: grid; flex: none; place-items: center; width: 48px; height: 48px; }
+.manager-v2__outline-icon img { display: block; width: 46px; height: 46px; object-fit: contain; }
 .manager-v2__outline-name { min-width: 0; font-weight: 500; word-break: keep-all; }
 .manager-v2__outline-state { flex: none; margin-inline-start: auto; color: var(--v2-muted); }
 @media (prefers-reduced-motion: no-preference) {
