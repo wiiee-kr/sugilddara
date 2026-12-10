@@ -61,6 +61,25 @@
     <circle cx="135" cy="88" r="18" fill="#79C9A4" stroke="#277A52" stroke-width="2"/>
     <path d="m126 88 6 6 11-13" fill="none" stroke="#145336" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
   </symbol>
+  <symbol id="sim" viewBox="0 0 180 130">
+    <ellipse cx="90" cy="117" rx="58" ry="7" fill="#D7E8F6"/>
+    <rect x="52" y="15" width="76" height="101" rx="12" fill="#fff" stroke="#0062C2" stroke-width="3"/>
+    <rect x="61" y="28" width="58" height="69" rx="5" fill="#CFEFFF"/>
+    <path d="M74 69c8-8 24-8 32 0M81 78c4-4 14-4 18 0" fill="none" stroke="#0062C2" stroke-width="4" stroke-linecap="round"/>
+    <circle cx="90" cy="86" r="3" fill="#0062C2"/>
+    <rect x="76" y="101" width="28" height="4" rx="2" fill="#69B5DA"/>
+    <path d="M139 40h20l9 9v29h-29Z" fill="#FFCC72" stroke="#B45E16" stroke-width="2" stroke-linejoin="round"/>
+    <path d="M145 55h17M145 64h17" stroke="#B45E16" stroke-width="2"/>
+  </symbol>
+  <symbol id="entry" viewBox="0 0 180 130">
+    <ellipse cx="90" cy="117" rx="62" ry="7" fill="#D7E8F6"/>
+    <rect x="44" y="16" width="87" height="99" rx="8" fill="#fff" stroke="#0062C2" stroke-width="3"/>
+    <path d="M61 38h52M61 52h41M61 67h33" stroke="#69B5DA" stroke-width="4" stroke-linecap="round"/>
+    <rect x="61" y="78" width="47" height="22" rx="4" fill="#CFEFFF"/>
+    <path d="M67 83v12m7-12v12m7-12v12m7-12v12m7-12v12" stroke="#0062C2" stroke-width="2"/>
+    <circle cx="131" cy="86" r="22" fill="#FFCC72" stroke="#B45E16" stroke-width="2"/>
+    <path d="m121 86 7 7 13-16" fill="none" stroke="#6B420D" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  </symbol>
   <symbol id="packing" viewBox="0 0 180 130">
     <ellipse cx="90" cy="117" rx="63" ry="7" fill="#D7E8F6"/>
     <path d="M69 35V23c0-6 5-10 11-10h20c6 0 11 4 11 10v12" fill="none" stroke="#0062C2" stroke-width="6" stroke-linecap="round"/>

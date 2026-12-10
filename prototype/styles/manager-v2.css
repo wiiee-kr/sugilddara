@@ -197,4 +197,15 @@
 .manager-v2--embedded .manager-v2__choices { gap: 8px; }
 .manager-v2--embedded .manager-v2__choice > span { min-height: 52px; padding-block: 8px; }
 .manager-v2--embedded .manager-v2__actions { padding-bottom: calc(86px + env(safe-area-inset-bottom, 0px)); }
+.manager-v2--quest { width: 100%; height: 100%; min-height: 0; background: white; }
+#bar.app-bar + #journey:has(> .manager-v2--quest) { padding: 0; overflow: hidden; }
+.manager-v2--quest .manager-v2__actions { padding-bottom: calc(18px + env(safe-area-inset-bottom, 0px)); }
+.manager-v2--quest .manager-v2__card { margin-top: 0; }
+.manager-v2__text-link {
+  display: flex; align-items: center; justify-content: center;
+  min-height: 48px; padding: 8px 12px;
+  color: var(--v2-blue); font-weight: 600; text-align: center;
+  text-decoration: underline; text-underline-offset: 4px;
+}
+.manager-v2__primary, .manager-v2__secondary { display: flex; align-items: center; justify-content: center; text-decoration: none; }
 @media (max-height: 650px) { #manager-v2-screen { padding-top: calc(var(--app-bar-bottom) + 8px); } .manager-v2__scene { height: 96px; } .manager-v2__scene svg { height: 94px; } }

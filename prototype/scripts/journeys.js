@@ -1654,6 +1654,11 @@ function tripDetail(id, subpage) {
     tripSetupPage(trip.country, tripHash(id), trip);
     return;
   }
+  if (questGuide && trip.managerVersion === 2) {
+    document.title = trip.title + ' · 출국 전 준비 · 수길따라';
+    renderManagerV2Quest(trip);
+    return;
+  }
   document.title = trip.title + ' · 수길따라';
   main.replaceChildren(document.getElementById('trip-detail-page').content.cloneNode(true));
   setupTripActions(trip);
