@@ -236,16 +236,11 @@ function tripSetupV2Page(country, step, backLink, origin) {
   const progress = document.createElement('div');
   progress.className = 'manager-v2__progress';
   progress.innerHTML = '<progress max="3" value="' + (cityStep ? 2 : 3) + '" aria-label="여행 만들기 3단계 중 ' + (cityStep ? 2 : 3) + '단계"></progress><span>' + (cityStep ? '2' : '3') + ' / 3</span>';
-  const scene = document.createElement('div');
-  scene.className = 'manager-v2__scene';
-  scene.setAttribute('aria-hidden', 'true');
-  scene.innerHTML = '<svg viewBox="0 0 180 130"><use href="assets/manager-v2-scenes.svg?guide-v2-steps#' + (cityStep ? 'city' : 'date') + '"></use></svg>';
   const eyebrow = document.createElement('p');
   eyebrow.className = 'manager-v2__eyebrow';
   eyebrow.textContent = '여행 알아보기';
   form.prepend(eyebrow);
   activeSection.insertBefore(progress, activeSection.children[1]);
-  activeSection.insertBefore(scene, progress.nextSibling);
   const submit = form.querySelector('[type="submit"]');
   submit.textContent = cityStep ? '여행 일정 정하기' : '내 여행 만들기';
 

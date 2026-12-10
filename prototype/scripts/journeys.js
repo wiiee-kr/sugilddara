@@ -1655,8 +1655,9 @@ function tripDetail(id, subpage) {
     return;
   }
   if (questGuide && trip.managerVersion === 2) {
+    if (subpage === '/passport') header('여행 준비', tripHash(id), '출국 전 준비 소개로 돌아가기');
     document.title = trip.title + ' · 출국 전 준비 · 수길따라';
-    renderManagerV2Quest(trip);
+    renderManagerV2Quest(trip, subpage);
     return;
   }
   document.title = trip.title + ' · 수길따라';
@@ -1722,7 +1723,7 @@ function render() {
   const countryRoute = /^#country\/([a-z]{2})(\/.*)?$/.exec(path);
   const setupRoute = /^#guide\/new\/([a-z]{2})(\/schedule)?$/.exec(path);
   const setupCountry = setupRoute && guideCountries.find(item => item.id === setupRoute[1]);
-  const tripRoute = /^#guide\/trip\/([a-z0-9-]+)(\/edit|\/flight-estimate|\/flight-confirmation|\/stay-estimate|\/stay-confirmation)?$/.exec(path);
+  const tripRoute = /^#guide\/trip\/([a-z0-9-]+)(\/edit|\/passport|\/flight-estimate|\/flight-confirmation|\/stay-estimate|\/stay-confirmation)?$/.exec(path);
   const country = countryRoute && travelCountries.find(item => item.id === countryRoute[1]);
   currentCountry = country;
   fromBookmarks = Boolean(country && params.get('from') === 'bookmarks');

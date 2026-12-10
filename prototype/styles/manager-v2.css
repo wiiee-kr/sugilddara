@@ -108,10 +108,11 @@
 .manager-v2 :focus-visible { outline: 3px solid #74b9ff; outline-offset: 3px; }
 .manager-v2__other { color: inherit; text-decoration: none; }
 .manager-v2__other:focus-visible > span { outline: 3px solid #74b9ff; outline-offset: 3px; }
-.trip-setup-v2 { padding-top: 18px; font-size: max(var(--type-body), 1.1875rem); }
+#bar.app-bar + #journey:has(> .trip-setup-v2) { display: flex; flex-direction: column; }
+.trip-setup-v2 { flex: 1; display: flex; flex-direction: column; padding-top: 18px; font-size: max(var(--type-body), 1.1875rem); }
+.trip-setup-v2 > button[type="submit"] { margin-top: auto; }
 .trip-setup-v2 .manager-v2__eyebrow { margin-bottom: 0; }
 .trip-setup-v2 .manager-v2__progress { margin-top: 12px; }
-.trip-setup-v2 .manager-v2__scene { margin-bottom: 24px; }
 .trip-setup-v2 .trip-chip > span,
 .trip-setup-v2 .trip-calendar,
 .trip-setup-v2 .schedule-undecided,
@@ -201,6 +202,23 @@
 #bar.app-bar + #journey:has(> .manager-v2--quest) { padding: 0; overflow: hidden; }
 .manager-v2--quest .manager-v2__actions { padding-bottom: calc(18px + env(safe-area-inset-bottom, 0px)); }
 .manager-v2--quest .manager-v2__card { margin-top: 0; }
+.manager-v2__cover .manager-v2__title { max-width: 13ch; }
+.manager-v2__cover .manager-v2__hint { margin-top: 20px; }
+.manager-v2__outline { display: grid; gap: 13px; margin: 34px 0 0; padding: 0; list-style: none; }
+.manager-v2__outline-item { display: flex; align-items: center; gap: 14px; min-height: 40px; color: #858d95; }
+.manager-v2__outline-item.is-first, .manager-v2__outline-item.is-done { color: var(--v2-ink); }
+.manager-v2__outline-dot { flex: none; width: 23px; height: 23px; border-radius: 50%; background: #cdd2d6; }
+.manager-v2__outline-item.is-first .manager-v2__outline-dot { background: #4d5358; }
+.manager-v2__outline-item.is-done .manager-v2__outline-dot { background: var(--v2-blue); }
+.manager-v2__outline-state { margin-inline-start: auto; color: var(--v2-muted); }
+.manager-v2__outline-item.is-todo .manager-v2__outline-state { display: none; }
+.manager-v2__step-line { display: flex; align-items: center; justify-content: space-between; gap: 12px; color: var(--v2-blue); font-weight: 600; }
+.manager-v2__step-line .manager-v2__eyebrow { margin: 0; }
+.manager-v2__passport .manager-v2__title { margin-top: 26px; }
+.manager-v2__passport-card { margin-top: 24px; padding: 18px; border-radius: 18px; background: #eef7fd; }
+.manager-v2__passport-card p { margin: 0; word-break: keep-all; }
+.manager-v2__passport-card svg { display: block; width: min(100%, 230px); height: 160px; margin: 12px auto 0; }
+.manager-v2__passport-note { margin-top: 18px; color: var(--v2-muted); word-break: keep-all; }
 .manager-v2__text-link {
   display: flex; align-items: center; justify-content: center;
   min-height: 48px; padding: 8px 12px;
