@@ -43,8 +43,10 @@
       const status = index === 0 || savedStatus === 'done' ? savedStatus : 'todo';
       const state = status === 'done' ? '완료' : status === 'later' ? '나중에' : '예정';
       return '<li class="manager-v2__outline-item' + (index === 0 ? ' is-first' : '') +
-        ' is-' + status + '"><span class="manager-v2__outline-dot" aria-hidden="true"></span>' +
-        '<span>' + name + '</span><span class="manager-v2__outline-state">' + state + '</span></li>';
+        ' is-' + status + '"><span class="manager-v2__outline-icon" aria-hidden="true">' +
+        '<svg viewBox="0 0 64 64" focusable="false"><use href="assets/manager-v2-task-icons.svg?task-icons-v1#' + id + '"></use></svg></span>' +
+        '<span class="manager-v2__outline-name">' + name + '</span>' +
+        (status === 'done' || status === 'later' ? '<span class="manager-v2__outline-state">' + state + '</span>' : '') + '</li>';
     }).join('');
     const note = passport === 'done' ? '여권 확인을 마쳤어요. 준비한 내용을 다시 볼 수 있어요.' :
       passport === 'later' ? '여권 확인은 나중에 할 일로 남겨뒀어요.' :
@@ -55,7 +57,8 @@
       trip.country.name + ' 여행 · 출국 전 준비</p>' +
       '<h1 class="manager-v2__title">좋아요! 이제 여행을 준비해봐요</h1>' +
       '<p class="manager-v2__hint">' + note + '</p>' +
-      '<ol class="manager-v2__outline" aria-label="출국 전 준비 항목">' + list + '</ol></div>',
+      '<p class="manager-v2__outline-heading">앞으로 할 일 미리보기</p>' +
+      '<ol class="manager-v2__outline" aria-label="출국 전 준비할 일 미리보기">' + list + '</ol></div>',
       '<a class="manager-v2__primary" href="' + tripHash(trip.id) + '/passport">' + button + '</a>',
       '출국 전 준비 소개');
   }
