@@ -218,7 +218,7 @@
 }
 .manager-v2__outline-item.is-first, .manager-v2__outline-item.is-done { color: var(--v2-ink); }
 .manager-v2__outline-icon { display: grid; flex: none; place-items: center; width: 48px; height: 48px; }
-.manager-v2__outline-icon img { display: block; width: 46px; height: 46px; object-fit: contain; }
+.manager-v2__outline-icon img { display: block; width: 46px; height: 46px; object-fit: contain; opacity: .85; }
 .manager-v2__outline-name { min-width: 0; font-weight: 500; word-break: keep-all; }
 .manager-v2__outline-state { flex: none; margin-inline-start: auto; color: var(--v2-muted); }
 @media (prefers-reduced-motion: no-preference) {
