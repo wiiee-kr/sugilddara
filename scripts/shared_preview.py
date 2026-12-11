@@ -17,6 +17,7 @@ DB = ROOT / ".preview" / "state.sqlite3"
 LIMIT = 24 * 1024 * 1024
 APP_KEYS = re.compile(
     r"(?:sugilddara\.manager\.trip\.[a-z0-9-]+|sugilddara\.bookmarks\.country\.[a-z]+"
+    r"|sugilddara\.bookmarks\.trip\.la\.[a-z-]+"
     r"|sugilddara\.notification-settings\.v1|sugilddara-packing-v1|chabak-profile-v1"
     r"|chabak-community-(?:v1|latest-v2(?:-draft)?))"
 )

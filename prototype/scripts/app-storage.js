@@ -28,7 +28,7 @@ window.appStorage = (() => {
   let connected = false;
   let polling = false;
   let notice;
-  const appKey = /^(?:sugilddara\.manager\.trip\.[a-z0-9-]+|sugilddara\.bookmarks\.country\.[a-z]+|sugilddara\.notification-settings\.v1|sugilddara-packing-v1|chabak-profile-v1|chabak-community-(?:v1|latest-v2(?:-draft)?))$/;
+  const appKey = /^(?:sugilddara\.manager\.trip\.[a-z0-9-]+|sugilddara\.bookmarks\.country\.[a-z]+|sugilddara\.bookmarks\.trip\.la\.[a-z-]+|sugilddara\.notification-settings\.v1|sugilddara-packing-v1|chabak-profile-v1|chabak-community-(?:v1|latest-v2(?:-draft)?))$/;
 
   function status(message, blocking = false) {
     if (!document.body) {

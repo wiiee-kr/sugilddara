@@ -93,6 +93,9 @@ function originSuffix(query, series, country) {
 }
 const seriesHash = (series, query = null) => '#series/' + series.id + originSuffix(query);
 const countryHash = (country, query = null) => '#country/' + country.id + originSuffix(query);
+const laosGroupHash = group => '#country/la/trip/' + group.id + originSuffix(searchOrigin);
+const laosGroupBookmarkKey = group => 'sugilddara.bookmarks.trip.la.' + group.id;
+const isLaosGroupBookmarked = group => appStorage.getItem(laosGroupBookmarkKey(group)) === '1';
 const courseHash = (item, day, query, series, country) => '#course/' + item.id + '/' + day + originSuffix(query, series, country);
 function countryItineraryHash(country, item, day, stop) {
   return '#country/' + country.id + '/' + item.id + '/' + day + (stop ? '/' + stop.id : '') + originSuffix(searchOrigin);
@@ -221,6 +224,44 @@ function countryVideos(country, films) {
   return '<section class="country-videos"><h2>이 여행이 담긴 영상</h2><ul>' + cards + '</ul></section>';
 }
 
+function laosGroupCard(group) {
+  const saved = isLaosGroupBookmarked(group);
+  const count = group.episodes.length;
+  const firstYear = group.episodes[0].published.slice(0, 4);
+  const lastYear = group.compilation.published.slice(0, 4);
+  const publishedYears = firstYear === lastYear ? firstYear : firstYear + '~' + lastYear;
+  const thumb = 'https://i.ytimg.com/vi/' + group.coverId + '/hqdefault.jpg';
+  return '<li class="laos-group-card"><div class="laos-group-card__top"><span class="laos-group-tag">' + group.label + '</span>' +
+    '<button type="button" class="laos-group-bookmark' + (saved ? ' is-saved' : '') + '" data-laos-bookmark="' + group.id + '"' +
+    ' aria-label="' + group.label + ' 북마크' + (saved ? ' 해제' : ' 저장') + '" aria-pressed="' + saved + '">' +
+    '<svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M19 21V7.8Q19 3 14.2 3H9.8Q5 3 5 7.8V21l7-4 7 4Z"/></svg></button></div>' +
+    '<p class="laos-group-meta">본편 ' + count + '편 · 몰아보기 1편 · 영상 공개 ' + publishedYears + '년</p>' +
+    '<div class="laos-group-cover"><span class="laos-group-cover__stack" aria-hidden="true"></span><img src="' + thumb +
+    '" alt="' + group.label + ' 몰아보기 영상 썸네일" loading="lazy" decoding="async"><span class="laos-group-cover__count">영상 ' + (count + 1) + '편</span></div>' +
+    '<h3>' + group.title + '</h3><p class="laos-group-route">' + group.route.join(' <span aria-hidden="true">→</span> ') + '</p>' +
+    '<a class="laos-group-action" href="' + laosGroupHash(group) + '">' + group.label + ' 코스 따라가보기</a></li>';
+}
+
+function laosCountryDetail(country) {
+  const videoCount = laosTravelGroups.reduce((sum, group) => sum + group.episodes.length + 1, 0);
+  main.innerHTML = '<article class="laos-country"><div class="laos-country-intro"><p class="country-region">아시아 · 동남아시아</p>' +
+    '<h1>' + countryFlag(country) + ' 라오스</h1><p>여행 ' + laosTravelGroups.length + '회 <span>·</span> 영상 ' + videoCount + '편</p></div>' +
+    '<section class="laos-groups"><h2>어느 여행을 따라가볼까요?</h2><ul>' + laosTravelGroups.map(laosGroupCard).join('') + '</ul></section></article>';
+}
+
+function laosGroupDetail(group) {
+  header('라오스 여행', countryHash(currentCountry, searchOrigin), '라오스 여행 목록으로 돌아가기');
+  const episodes = group.episodes.map((video, index) => '<li><div class="laos-episode-number">' + (index + 1) + '편</div>' +
+    '<div class="laos-episode-content"><p class="laos-episode-region">' + video.region + '</p><h2>' + video.title + '</h2>' +
+    '<p>영상 공개 ' + video.published.slice(0, 4) + '.' + Number(video.published.slice(5, 7)) + '.' + Number(video.published.slice(8)) + '</p>' +
+    '<a href="' + youtubeUrl(video) + '" target="_blank" rel="noopener noreferrer">유튜브에서 ' + (index + 1) + '편 보기 ' + icon('external') + '</a></div></li>').join('');
+  main.innerHTML = '<article class="laos-group-detail"><p class="laos-group-tag">' + group.label + '</p><h1>' + group.title + '</h1>' +
+    '<p class="laos-group-detail__intro">' + group.summary + '</p><p class="laos-group-route">' + group.route.join(' <span aria-hidden="true">→</span> ') + '</p>' +
+    '<section><h2>영상 순서대로 살펴보기</h2><ol class="laos-episodes">' + episodes + '</ol></section>' +
+    '<a class="laos-compilation" href="' + youtubeUrl(group.compilation) + '" target="_blank" rel="noopener noreferrer">' +
+    group.label + ' 몰아보기 영상은 유튜브에서 보기 ' + icon('external') + '</a></article>';
+}
+
 function countryDetail(country, courses, filter) {
   const isJapan = country.id === 'jp';
   const title = isJapan ? '수길코스' : '여행지';
@@ -236,6 +277,10 @@ function countryDetail(country, courses, filter) {
     document.title = '일본 수길코스 · 수길따라';
     main.innerHTML = '<article class="country-detail japan-course">' + heading +
       '<p class="trip-intro">수길따라님이 영상에 담은 ' + country.places + ' 여행 코스예요.</p></article>';
+    return;
+  }
+  if (country.id === 'la') {
+    laosCountryDetail(country);
     return;
   }
   const itineraryFilms = course?.videos || [];
@@ -456,15 +501,33 @@ function showActionMessage(message) {
 }
 
 bookmarkButton.addEventListener('click', () => {
-  const isJapan = currentCountry.id === 'jp';
+  const canRemove = currentCountry.id === 'jp' || currentCountry.id === 'la';
   try {
     const key = countryBookmarkKey(currentCountry);
-    const save = !isJapan || !isCountryBookmarked(currentCountry);
+    const save = !canRemove || !isCountryBookmarked(currentCountry);
     if (save) appStorage.setItem(key, '1');
     else appStorage.removeItem(key);
     bookmarkButton.classList.toggle('is-saved', save);
-    if (isJapan) bookmarkButton.setAttribute('aria-pressed', String(save));
+    if (canRemove) bookmarkButton.setAttribute('aria-pressed', String(save));
     showActionMessage(save ? '마이페이지에 저장했어요.' : '북마크를 해제했어요.');
+  } catch {
+    showActionMessage('북마크를 변경하지 못했어요. 다시 시도해 주세요.');
+  }
+});
+
+main.addEventListener('click', event => {
+  const button = event.target.closest('[data-laos-bookmark]');
+  if (!button) return;
+  const group = laosTravelGroups.find(item => item.id === button.dataset.laosBookmark);
+  if (!group) return;
+  try {
+    const saved = !isLaosGroupBookmarked(group);
+    if (saved) appStorage.setItem(laosGroupBookmarkKey(group), '1');
+    else appStorage.removeItem(laosGroupBookmarkKey(group));
+    button.classList.toggle('is-saved', saved);
+    button.setAttribute('aria-pressed', String(saved));
+    button.setAttribute('aria-label', group.label + ' 북마크 ' + (saved ? '해제' : '저장'));
+    showActionMessage(saved ? group.label + '을 북마크했어요.' : group.label + ' 북마크를 해제했어요.');
   } catch {
     showActionMessage('북마크를 변경하지 못했어요. 다시 시도해 주세요.');
   }
@@ -1699,6 +1762,8 @@ function render() {
   const country = countryRoute && travelCountries.find(item => item.id === countryRoute[1]);
   currentCountry = country;
   fromBookmarks = Boolean(country && params.get('from') === 'bookmarks');
+  const laosGroupMatch = country?.id === 'la' && /^\/trip\/([a-z-]+)$/.exec(countryRoute[2] || '');
+  const laosGroup = laosGroupMatch && laosTravelGroups.find(item => item.id === laosGroupMatch[1]);
   const countryCourses = country ? travelCourses.filter(item => item.countryId === country.id) : [];
   const series = travelSeries.find(item => path === '#series/' + item.id);
   const coursePath = country ? countryRoute[2] : path.startsWith('#course/') && path.slice('#course'.length);
@@ -1711,7 +1776,7 @@ function render() {
     visit[1] ? item.id === visit[1] : item.visits.some(stop => stop.id === visit[2])));
   const stopId = visit?.[2] || (matchedCourse && match[3]);
   const stop = stopId && course?.visits.find(p => p.id === stopId && (filter === 'all' || String(p.day) === filter));
-  const view = stop ? 'place' : country ? 'country' : matchedCourse ? 'course' : series ? 'series' :
+  const view = stop ? 'place' : laosGroup ? 'laos-trip' : country ? 'country' : matchedCourse ? 'course' : series ? 'series' :
     setupCountry ? 'setup' : path === '#guide/new' ? 'picker' : tripRoute ? (tripRoute[2] && tripRoute[2] !== '/edit' ? tripRoute[2].slice(1) : 'trip') : path === '#guide' ? 'guide' : path === '#search' ? 'search' : 'home';
   directPlace = Boolean(visit && stop);
   searchOrigin = country || series || course ? query : null;
@@ -1723,7 +1788,7 @@ function render() {
     appNav.querySelector('[aria-current]')?.removeAttribute('aria-current');
     appNav.querySelector('[href="#' + view + '"]').setAttribute('aria-current', 'page');
   }
-  const showStartTrip = view === 'country' && country.id === 'jp';
+  const showStartTrip = view === 'country' && (country.id === 'jp' || country.id === 'la');
   bookmarkBar.classList.toggle('start-trip-bar', showStartTrip);
   bookmarkBar.hidden = view !== 'country';
   clearTimeout(bookmarkToastTimer);
@@ -1735,8 +1800,10 @@ function render() {
       bookmarkButton.classList.remove('is-saved');
     }
     if (showStartTrip) {
-      bookmarkButton.setAttribute('aria-label', '일본 여행 북마크');
+      bookmarkButton.setAttribute('aria-label', country.name + ' 여행지 북마크');
       bookmarkButton.setAttribute('aria-pressed', String(bookmarkButton.classList.contains('is-saved')));
+      startTripButton.textContent = country.name + ' 여행 준비하기';
+      document.getElementById('start-trip-note').textContent = country.name + ' 여행 준비를 도와드릴게요.';
     } else {
       bookmarkButton.removeAttribute('aria-label');
       bookmarkButton.removeAttribute('aria-pressed');
@@ -1752,6 +1819,8 @@ function render() {
     placeDetail(stop, directPlace ? String(stop.day) : filter);
   } else if (view === 'course') {
     courseDetail(filter);
+  } else if (laosGroup) {
+    laosGroupDetail(laosGroup);
   } else if (country) {
     countryDetail(country, countryCourses, filter);
   } else if (series) {
@@ -1838,7 +1907,17 @@ window.addEventListener('storage', event => {
   if (currentCountry && event.key === countryBookmarkKey(currentCountry)) {
     const saved = isCountryBookmarked(currentCountry);
     bookmarkButton.classList.toggle('is-saved', saved);
-    if (currentCountry.id === 'jp') bookmarkButton.setAttribute('aria-pressed', String(saved));
+    if (currentCountry.id === 'jp' || currentCountry.id === 'la') bookmarkButton.setAttribute('aria-pressed', String(saved));
+  }
+  if (currentCountry?.id === 'la' && event.key?.startsWith('sugilddara.bookmarks.trip.la.')) {
+    const group = laosTravelGroups.find(item => laosGroupBookmarkKey(item) === event.key);
+    const button = group && main.querySelector('[data-laos-bookmark="' + group.id + '"]');
+    if (button) {
+      const saved = isLaosGroupBookmarked(group);
+      button.classList.toggle('is-saved', saved);
+      button.setAttribute('aria-pressed', String(saved));
+      button.setAttribute('aria-label', group.label + ' 북마크 ' + (saved ? '해제' : '저장'));
+    }
   }
   if (location.hash !== '#guide' && location.hash !== '#guide/new') return;
   if (location.hash === '#guide' && (!event.key || event.key.startsWith(tripKeyPrefix))) guidePage();

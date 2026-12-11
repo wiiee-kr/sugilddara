@@ -447,6 +447,48 @@ button { cursor: pointer; }
 .travel-notes li p { line-height: 1.6; }
 .travel-notes li a { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; color: var(--blue-text); }
 .country-detail h1 .country-flag { font-size: .85em; }
+.laos-country, .laos-group-detail { font-size: max(var(--type-body), 1.1875rem); line-height: 1.5; word-break: keep-all; }
+.laos-country-intro { padding: 4px 20px 28px; }
+.laos-country-intro .country-region { margin-bottom: 8px; font-size: inherit; color: var(--muted); }
+.laos-country-intro h1 { font-size: 2rem; line-height: 1.3; letter-spacing: -.035em; }
+.laos-country-intro .country-flag { font-size: .8em; }
+.laos-country-intro > p:last-child { display: flex; gap: 12px; margin-top: 10px; }
+.laos-groups { padding: 28px 16px 48px; background: #f3f7fb; }
+.laos-groups > h2 { margin-bottom: 28px; font-size: 1.5rem; line-height: 1.35; }
+.laos-groups > ul { display: grid; gap: 52px; padding: 0; list-style: none; }
+.laos-group-card { min-width: 0; }
+.laos-group-card__top { display: flex; justify-content: space-between; align-items: center; gap: 16px; margin-bottom: 10px; }
+.laos-group-tag { display: inline-flex; align-items: center; min-height: 44px; padding: 5px 16px; border-radius: 999px; background: #e5eaf0; font-size: inherit; font-weight: 600; }
+.laos-group-bookmark { display: grid; place-items: center; flex: none; width: 48px; height: 48px; padding: 0; border: 0; background: transparent; color: #354758; }
+.laos-group-bookmark .icon { width: 28px; height: 28px; stroke-width: 1.6; }
+.laos-group-bookmark.is-saved .icon { fill: currentColor; }
+.laos-group-meta { margin-bottom: 18px; color: #354758; line-height: 1.45; }
+.laos-group-cover { position: relative; margin: 0 2px 42px 0; isolation: isolate; }
+.laos-group-cover::before, .laos-group-cover__stack { content: ''; position: absolute; left: 3%; right: 3%; height: 100%; border-radius: 15px; background: #cfd4d9; }
+.laos-group-cover::before { top: 15px; z-index: -2; }
+.laos-group-cover__stack { top: 8px; z-index: -1; background: #dce1e5; }
+.laos-group-cover img { display: block; width: 100%; aspect-ratio: 16/9; object-fit: cover; border-radius: 15px; background: #dce1e5; }
+.laos-group-cover__count { position: absolute; right: 10px; bottom: 10px; padding: 3px 10px; border-radius: 8px; background: rgb(20 30 40 / 85%); color: white; font-weight: 600; }
+.laos-group-card h3 { margin-bottom: 8px; font-size: 1.4rem; line-height: 1.35; }
+.laos-group-route { line-height: 1.5; overflow-wrap: anywhere; }
+.laos-group-route span { margin-inline: 3px; color: #566373; }
+.laos-group-action, .laos-compilation { display: flex; align-items: center; justify-content: center; min-height: 56px; margin-top: 20px; padding: 10px 16px; border: 1px solid #354758; border-radius: var(--radius-control-m); color: #354758; font-weight: 600; text-align: center; }
+.laos-group-action:active, .laos-compilation:active { background: #e5eaf0; }
+.laos-group-detail { padding: 6px 20px 48px; }
+.laos-group-detail > h1 { margin-top: 14px; font-size: 1.65rem; line-height: 1.35; }
+.laos-group-detail__intro { margin-block: 12px; color: #354758; }
+.laos-group-detail > section { margin-top: 36px; }
+.laos-group-detail > section > h2 { margin-bottom: 16px; font-size: 1.4rem; }
+.laos-episodes { display: grid; gap: 18px; padding: 0; list-style: none; }
+.laos-episodes > li { display: flex; gap: 14px; padding: 18px 16px; border: 1px solid var(--line); border-radius: 14px; background: white; }
+.laos-episode-number { flex: none; font-weight: 600; color: var(--ds-primary-pressed); }
+.laos-episode-content { min-width: 0; }
+.laos-episode-region { color: #566373; }
+.laos-episode-content h2 { margin-block: 4px 8px; font-size: 1.1875rem; line-height: 1.4; }
+.laos-episode-content > p:nth-of-type(2) { color: #566373; }
+.laos-episode-content > a { display: inline-flex; align-items: center; gap: 6px; min-height: 48px; margin-top: 8px; color: var(--ds-primary-pressed); font-weight: 600; }
+.laos-compilation { gap: 8px; margin-top: 32px; }
+.laos-compilation .icon { width: 20px; height: 20px; }
 .country-detail .day-chips { margin-inline: -20px; padding-inline: 20px; }
 .itinerary-picker { display: flex; gap: 16px; flex-wrap: wrap; margin-block: 12px; }
 .itinerary-picker [aria-current] { color: var(--blue-text); text-decoration: underline; }

@@ -2,17 +2,27 @@
 
 function renderBookmarks() {
   const list = document.querySelector('#bookmarks .destination-list');
+  const trips = document.querySelector('#bookmarks .bookmarked-trips');
   const empty = document.querySelector('.bookmark-empty');
   let message = '아직 북마크한 여행지가 없어요';
   try {
     list.innerHTML = travelCountries.filter(isCountryBookmarked)
       .map(country => destinationRow(country, 'index.html#country/' + country.id + '?from=bookmarks')).join('');
+    trips.innerHTML = laosTravelGroups.filter(group => appStorage.getItem('sugilddara.bookmarks.trip.la.' + group.id) === '1')
+      .map(group => '<li><a href="index.html#country/la/trip/' + group.id + '?from=bookmarks">' +
+        '<img src="https://i.ytimg.com/vi/' + group.coverId + '/mqdefault.jpg" alt="" loading="lazy">' +
+        '<span><strong>라오스 · ' + group.title + '</strong><small>' + group.label + ' · 본편 ' + group.episodes.length + '편</small></span>' +
+        '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></a></li>').join('');
   } catch {
     list.replaceChildren();
+    trips.replaceChildren();
     message = '북마크한 여행지를 불러오지 못했어요.';
   }
   list.hidden = !list.childElementCount;
-  empty.hidden = !list.hidden;
+  trips.hidden = !trips.childElementCount;
+  document.querySelector('.bookmarked-countries-heading').hidden = list.hidden;
+  document.querySelector('.bookmarked-trips-heading').hidden = trips.hidden;
+  empty.hidden = !list.hidden || !trips.hidden;
   empty.querySelector('span').textContent = message;
 }
 

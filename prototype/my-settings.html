@@ -12,13 +12,14 @@
 <link rel="manifest" href="app.webmanifest">
 <title>수길따라 · 마이페이지</title>
   <link rel="stylesheet" href="styles/fonts.css">
-  <link rel="stylesheet" href="styles/mypage.css?v=destination-list">
+  <link rel="stylesheet" href="styles/mypage.css?v=laos-trip-bookmarks">
   <link rel="stylesheet" href="styles/destination-list.css?v=thumbnail-2px">
   
+  <script src="scripts/laos-trips.js?v=first-and-return" defer></script>
   <script src="scripts/travel-series.js?v=visible-countries" defer></script>
   <script src="scripts/travel-countries.js?v=shared-preview" defer></script>
   <script src="scripts/destination-row.js" defer></script>
-  <script src="scripts/my-settings.js?v=shared-preview" defer></script>
+  <script src="scripts/my-settings.js?v=laos-trip-bookmarks" defer></script>
 <link rel="stylesheet" href="styles/focus.css?v=keyboard-navigation">
 <script src="scripts/focus.js" defer></script>
 <link rel="stylesheet" href="styles/app-nav.css">
@@ -32,7 +33,10 @@
 <body class="app-viewport"><div class="my-page settings-page"><header class="page-bar"><div class="app-bar__leading"><a class="app-bar__icon" href="mypage.html" aria-label="뒤로가기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 4-8 8 8 8"/></svg></a><h1 id="title" tabindex="-1">북마크한 여행지</h1></div></header>
 <main>
   <section id="bookmarks" data-title="북마크한 여행지" hidden>
+    <h2 class="bookmarked-countries-heading" hidden>북마크한 나라</h2>
     <ul class="destination-list" aria-label="북마크한 여행지" hidden></ul>
+    <h2 class="bookmarked-trips-heading" hidden>북마크한 여행</h2>
+    <ul class="bookmarked-trips" aria-label="북마크한 여행" hidden></ul>
     <p class="bookmark-empty"><img src="assets/travel-plane.svg" alt="" width="84" height="64"><span></span></p>
   </section>
   <section id="settings" class="menu-section" data-title="설정" hidden>

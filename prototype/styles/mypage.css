@@ -73,3 +73,12 @@ body { margin: 0; color: #191919; background: white; }
 .bookmark-empty { margin: 60px 16px; text-align: center; color: #646464; font-size: var(--type-label); }
 .bookmark-empty img { display: block; margin: 0 auto 16px; }
 #bookmarks { padding-inline: 16px; }
+#bookmarks > h2:not([hidden]) { margin: 20px 0 12px; font-size: max(var(--type-body), 1.1875rem); line-height: 1.4; }
+.bookmarked-trips { margin: 0; padding: 0; list-style: none; }
+.bookmarked-trips li + li { border-top: 1px solid #e5e8eb; }
+.bookmarked-trips a { display: flex; align-items: center; gap: 12px; min-height: 100px; padding: 12px 0; }
+.bookmarked-trips img { flex: none; width: 112px; aspect-ratio: 16/9; object-fit: cover; border-radius: 10px; background: #e5e8eb; }
+.bookmarked-trips a > span { display: grid; gap: 4px; min-width: 0; flex: 1; }
+.bookmarked-trips strong, .bookmarked-trips small { font-size: max(var(--type-body), 1.1875rem); line-height: 1.35; word-break: keep-all; }
+.bookmarked-trips small { color: #566373; }
+.bookmarked-trips svg { flex: none; width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.8; }
