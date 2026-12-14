@@ -46,23 +46,36 @@ button { cursor: pointer; }
   font-size: var(--type-title); line-height: 1.35; letter-spacing: -.035em;
 }
 .continent-chips {
-  position: sticky; z-index: 3; top: var(--chips-top, var(--app-bar-bottom)); display: flex; gap: 10px;
+  position: sticky; z-index: 3; top: var(--app-bar-offset); display: flex; gap: 10px;
   overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none;
   margin: 0 -16px; padding: 16px; background: white;
 }
-@media (prefers-reduced-motion: no-preference) {
-  .continent-chips { transition: top 160ms ease-out; }
+/* Cover the scrolled title and rows across the full width, including the gap beside search. */
+.journey-app:has(#bar.home-scrolled)::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 2;
+  height: calc(var(--app-bar-offset) + var(--home-chips-height, 76px));
+  background: white;
+  pointer-events: none;
 }
-:root[data-keyboard-focus] .continent-chips:focus-within { top: var(--app-bar-bottom); }
+#bar.home-scrolled .brand { visibility: hidden; }
+#journey.home-chips-docked .continent-chips {
+  width: calc(100% + 32px - 72px);
+  padding-block: 2px;
+  padding-right: 12px;
+}
 .continent-chips::-webkit-scrollbar { display: none; }
 .continent-chips a {
   display: inline-flex; flex: none; align-items: center; gap: 5px; min-height: 44px;
   padding: 6px 15px; border: 1px solid #d9d9d9; border-radius: 999px; color: var(--ink);
-  font-size: var(--type-body); font-weight: 500; line-height: 1.25;
+  font-size: max(var(--type-body), 1.1875rem); font-weight: 500; line-height: 1.25;
 }
-.continent-chips a span { color: var(--muted); font-size: var(--type-secondary); font-variant-numeric: tabular-nums; }
+.continent-chips a span { color: var(--muted); font-size: inherit; font-variant-numeric: tabular-nums; }
 .continent-chips a[aria-current] { border-color: var(--ds-product-primary); background: var(--ds-product-primary); color: white; }
 .continent-chips a[aria-current] span { color: inherit; }
+.home-content .destination-row__places { font-size: max(var(--type-body), 1.1875rem); }
 .film-list { list-style: none; padding: 0; }
 .film-text > span, .series-cities {
   color: var(--muted); font-size: var(--type-label); line-height: 1.5;
@@ -415,11 +428,14 @@ button { cursor: pointer; }
 .travel-notes li a { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; color: var(--blue-text); }
 .country-detail h1 .country-flag { font-size: .85em; }
 .laos-country, .laos-group-detail { font-size: max(var(--type-body), 1.1875rem); line-height: 1.5; word-break: keep-all; }
+.laos-country { display: flex; flex: 1; flex-direction: column; }
+#journey:has(> .laos-country) { display: flex; flex-direction: column; padding-bottom: 0; }
+#journey:has(> .laos-country):has(+ .app-nav[hidden]) { padding-bottom: 0; }
 .laos-country-intro { padding: 4px 20px 24px; }
 .laos-country-intro h1 { font-size: 2rem; line-height: 1.3; letter-spacing: -.035em; }
 .laos-country-intro .country-flag { font-size: .8em; }
 .laos-country-intro > p:last-child { display: flex; gap: 12px; margin-top: 8px; color: #626a73; }
-.laos-groups { padding: 28px 16px 48px; background: #f3f7fb; }
+.laos-groups { flex: 1; padding: 28px 16px 48px; background: #f3f7fb; }
 .laos-groups > h2 { margin-bottom: 28px; font-size: 1.5rem; line-height: 1.35; }
 .laos-groups > ul { display: grid; gap: 52px; padding: 0; list-style: none; }
 .laos-group-card { min-width: 0; }
@@ -445,19 +461,31 @@ button { cursor: pointer; }
 .laos-group-detail__intro { margin-block: 12px; color: #354758; }
 .laos-group-detail > section { margin-top: 36px; }
 .laos-group-detail > section > h2 { margin-bottom: 16px; font-size: 1.4rem; }
-.laos-video-list-page { padding-top: 6px; }
+#journey:has(> .laos-video-list-page) { padding-top: var(--app-bar-bottom); }
+.laos-video-list-page { padding-top: 0; }
 .laos-video-list-page > .laos-group-tag { min-height: 40px; }
 .laos-video-list-summary { margin-top: 12px; color: #626a73; }
+.laos-video-list-page > .laos-video-list-summary:first-child { margin-top: 0; }
 .laos-video-list-page > h1 { margin-top: 8px; font-size: 1.5rem; }
 .laos-video-list-page > .laos-group-route { margin-top: 8px; }
-.laos-video-list-page > section { margin-top: 44px; }
+.laos-video-list-page > section { margin-top: 28px; }
 .laos-video-list { display: grid; gap: 40px; padding: 0; list-style: none; }
 .laos-video-item { min-width: 0; }
-.laos-video-cover { position: relative; overflow: hidden; border-radius: 16px; background: #dce1e5; }
-.laos-video-cover img { display: block; width: 100%; aspect-ratio: 16/9; object-fit: cover; }
+.laos-video-cover { position: relative; display: block; overflow: hidden; border-radius: 16px; background: #dce1e5; }
+.laos-video-cover img { display: block; width: 100%; aspect-ratio: 16/9; object-fit: cover; border-radius: 16px; }
 .laos-video-facts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; color: #626a73; font-size: 1.1875rem; line-height: 1.4; }
+.video-view-count { display: inline-flex; align-items: center; gap: 3px; margin-left: auto; color: #626a73; font-size: 1.1875rem; line-height: 1.4; white-space: nowrap; }
+.video-view-count .icon { width: 20px; height: 20px; }
+.inline-video-views { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+.inline-video-views .video-view-count { margin-left: 0; }
+.single-video-meta { margin-bottom: 12px; color: #626a73; font-size: 1.1875rem; line-height: 1.4; }
 .laos-video-item > h2 { margin-top: 6px; font-size: 1.1875rem; font-weight: 700; line-height: 1.4; overflow-wrap: anywhere; }
 .laos-video-external-note { margin-top: 6px; color: #626a73; font-size: 1.1875rem; }
+.notion-video-summary { margin-top: 8px; color: #354758; font-size: 1.1875rem; line-height: 1.5; }
+.notion-video-summary__text { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
+.notion-video-summary.is-expanded .notion-video-summary__text { display: block; }
+.notion-video-summary__more { display: inline-block; width: auto; min-height: 0; margin-top: 0; padding: 0; border: 0; background: none; color: var(--ds-primary-pressed); font-size: 1.1875rem; font-weight: 600; line-height: 1.5; text-decoration: none; }
+.notion-video-summary__more[hidden] { display: none; }
 .laos-video-compilation { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 76px; margin-top: 24px; padding: 12px 14px; border-radius: 14px; background: #e5eaf0; color: #191919; text-decoration: none; }
 .laos-video-compilation__copy { min-width: 0; }
 .laos-video-compilation strong, .laos-video-compilation small { display: block; font-size: 1.1875rem; line-height: 1.35; }

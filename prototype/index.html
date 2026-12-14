@@ -18,17 +18,22 @@
 <link rel="stylesheet" href="styles/activity-tabs.css">
 <link rel="stylesheet" href="styles/dialog-actions.css">
 <link rel="stylesheet" href="styles/flight-options.css?v=design-radius">
-<link rel="stylesheet" href="styles/journeys.css?v=video-list-radius-16">
+<link rel="stylesheet" href="styles/journeys.css?v=video-list-top-gap-0-2">
 <link rel="stylesheet" href="styles/episode-view.css?v=local-video-fallback">
 <link rel="stylesheet" href="styles/destination-list.css?v=thumbnail-2px">
 <script src="scripts/search-field.js" defer></script>
-<script src="scripts/laos-trips.js?v=map-place-pins" defer></script>
+<script src="scripts/laos-trips.js?v=laos-fact-tips" defer></script>
+<script src="scripts/spot-visit-info.js?v=laos-fact-tips" defer></script>
+<script src="scripts/spot-story-info.js?v=20261214-curated-2" defer></script>
 <script src="scripts/episode-view.js?v=local-video-fallback" defer></script>
-<script src="scripts/japan-trips.js?v=map-place-pins" defer></script>
-<script src="scripts/travel-series.js?v=visible-countries" defer></script>
-<script src="scripts/travel-countries.js?v=japan-trips" defer></script>
+<script src="scripts/japan-trips.js?v=hokkaido-scenes-2" defer></script>
+<script src="scripts/travel-series.js?v=20261214-scenes-2" defer></script>
+<script src="scripts/travel-countries.js?v=20261214-scenes-2" defer></script>
+<script src="scripts/notion-video-data.js?v=20261214-scenes-2" defer></script>
+<script src="scripts/notion-trips.js?v=spot-visit-20261214-spots" defer></script>
+<script src="scripts/video-view-counts.js?v=20261214" defer></script>
 <script src="scripts/destination-row.js" defer></script>
-<script src="scripts/film-itineraries.js?v=google-course-maps" defer></script>
+<script src="scripts/film-itineraries.js?v=20261214-scenes-2" defer></script>
 <script src="scripts/date-range.js?v=local-day" defer></script>
 <script src="scripts/trip-setup.js?v=flight-city-order" defer></script>
 <script src="scripts/country-basics.js?v=rate-reference-date" defer></script>
@@ -36,7 +41,7 @@
 <script src="scripts/nagoya-stays.js?v=locations" defer></script>
 <script src="scripts/regional-stay-locations.js" defer></script>
 <script src="scripts/flights.js?v=automatic-flight-direction" defer></script>
-<script src="scripts/journeys.js?v=country-bookmark-appbar" defer></script>
+<script src="scripts/journeys.js?v=summary-button-only" defer></script>
 <link rel="stylesheet" href="styles/network-error.css">
 <script src="scripts/network-error.js" defer></script>
 <link rel="stylesheet" href="styles/focus.css?v=keyboard-navigation">
@@ -547,6 +552,20 @@
       </button></form>
     </div>
     <ol class="video-list"></ol>
+  </div>
+</dialog>
+<dialog id="spot-story-sheet" class="video-sheet spot-story-sheet" aria-labelledby="spot-story-title">
+  <div class="video-sheet__panel spot-story-sheet__panel">
+    <div class="video-sheet__header spot-story-sheet__header">
+      <h2 id="spot-story-title"></h2>
+      <form method="dialog"><button class="app-bar__icon" aria-label="스팟 이야기 닫기">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>
+      </button></form>
+    </div>
+    <div class="spot-story-sheet__body">
+      <figure class="spot-story-sheet__photo"><img alt="" width="800" height="500"><figcaption><a target="_blank" rel="noopener noreferrer">사진: <span class="spot-story-sheet__credit"></span></a><span class="spot-story-sheet__license"></span></figcaption></figure>
+      <div class="spot-story-sheet__copy"><h3>어떤 곳인가요?</h3><p class="spot-story-sheet__about"></p><h3>가서 볼 점</h3><p class="spot-story-sheet__look"></p><a class="spot-story-sheet__source" target="_blank" rel="noopener noreferrer">스팟 정보 출처 보기 ↗</a></div>
+    </div>
   </div>
 </dialog>
 </div>

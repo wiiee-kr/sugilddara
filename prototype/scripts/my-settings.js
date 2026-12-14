@@ -4,21 +4,14 @@ const bookmarkChevron = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9
 const bookmarkEscape = value => String(value ?? '').replace(/[&<>"']/g, character =>
   ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[character]);
 const bookmarkTime = seconds => Math.floor(seconds / 60) + ':' + String(seconds % 60).padStart(2, '0');
-let bookmarkCountryFilter = 'all';
-
+let selectedBookmarkContinent = 'all';
 function renderBookmarks() {
-  const content = document.querySelector('#bookmarks .bookmark-content');
-  const countrySection = document.querySelector('#saved-countries');
-  const countryList = countrySection.querySelector('.bookmarked-countries');
-  const spotSection = document.querySelector('#saved-spots');
-  const spotGroups = spotSection.querySelector('.bookmarked-spot-groups');
-  const filters = spotSection.querySelector('.bookmark-country-filters');
-  const search = spotSection.querySelector('input[type="search"]');
-  const noResults = spotSection.querySelector('.bookmark-no-results');
+  const list = document.querySelector('#bookmarks .bookmarked-countries');
+  const chips = document.querySelector('#bookmarks .bookmark-continents');
   const empty = document.querySelector('.bookmark-empty');
   let message = '아직 저장한 나라나 스팟이 없어요';
   try {
-    const savedSpots = { la: [], jp: [] };
+    const savedSpots = Object.fromEntries(travelCountries.map(country => [country.id, []]));
     laosTravelGroups.forEach(group => group.episodes.forEach((video, index) =>
       (video.scenes || []).forEach(scene => {
         if (appStorage.getItem('sugilddara.bookmarks.scene.' + video.id + '.' + scene.id) === '1') {
@@ -30,82 +23,78 @@ function renderBookmarks() {
         savedSpots.jp.push({ group, video: group.video, scene });
       }
     }));
-    const countries = travelCountries.filter(isCountryBookmarked);
-    const spotCountries = travelCountries.filter(country => savedSpots[country.id]?.length);
-    const spotCount = spotCountries.reduce((count, country) => count + savedSpots[country.id].length, 0);
-    content.hidden = !countries.length && !spotCount;
-    empty.hidden = !content.hidden;
-    if (content.hidden) {
-      empty.querySelector('span').textContent = message;
-      return;
+    notionTravelGroups.forEach(group => group.videos.forEach((video, index) =>
+      video.scenes.forEach(scene => {
+        if (appStorage.getItem('sugilddara.bookmarks.scene.' + video.id + '.' + scene.id) === '1') {
+          savedSpots[group.countryId].push({ group, video, index, scene });
+        }
+      })));
+
+    const countries = travelCountries
+      .filter(country => isCountryBookmarked(country) || savedSpots[country.id]?.length)
+      .sort((left, right) => left.name.localeCompare(right.name, 'ko'));
+    const continents = Object.keys(continentNames).filter(id => countries.some(country => country.continent === id));
+    if (selectedBookmarkContinent !== 'all' && !continents.includes(selectedBookmarkContinent)) {
+      selectedBookmarkContinent = 'all';
     }
-
-    countrySection.hidden = !countries.length;
-    countrySection.querySelector('.bookmark-country-count').textContent = countries.length + '곳';
-    countryList.innerHTML = countries.map(country => '<li><a href="index.html#country/' + country.id + '?from=bookmarks">' +
-      '<span class="bookmarked-country__flag" aria-hidden="true">' + countryFlag(country) + '</span>' +
-      '<span class="bookmarked-country__name"><strong>' + bookmarkEscape(country.name) + '</strong><span>나라 여행지 보기</span></span>' +
-      bookmarkChevron + '</a></li>').join('');
-
-    spotSection.querySelector('.bookmark-spot-count').textContent = spotCount + '곳';
-    spotSection.querySelector('.bookmark-spot-controls').hidden = !spotCount;
-    if (bookmarkCountryFilter !== 'all' && !spotCountries.some(country => country.id === bookmarkCountryFilter)) {
-      bookmarkCountryFilter = 'all';
-    }
-    filters.hidden = spotCountries.length < 2;
-    filters.innerHTML = spotCountries.length < 2 ? '' :
-      [{ id: 'all', name: '전체', count: spotCount }, ...spotCountries.map(country =>
-        ({ id: country.id, name: country.name, count: savedSpots[country.id].length }))]
-        .map(item => '<button type="button" data-country="' + item.id + '" aria-pressed="' +
-          (bookmarkCountryFilter === item.id) + '">' + bookmarkEscape(item.name) + ' ' + item.count + '</button>').join('');
-
-    const query = search.value.trim().toLocaleLowerCase('ko');
-    const visibleCountries = spotCountries.filter(country => bookmarkCountryFilter === 'all' || country.id === bookmarkCountryFilter);
-    spotGroups.innerHTML = visibleCountries.map(country => {
-      const matches = savedSpots[country.id].filter(({ group, video, scene }) =>
-        !query || [country.name, group.title, video.region, scene.title, scene.kind]
-          .some(value => String(value || '').toLocaleLowerCase('ko').includes(query)));
-      if (!matches.length) return '';
-      const trips = [...new Set(matches.map(item => item.group))];
-      return '<section class="bookmarked-spot-country" aria-label="' + bookmarkEscape(country.name) + ' 저장한 스팟">' +
-        '<div class="bookmarked-spot-country__heading"><h3>' + countryFlag(country) + ' ' + bookmarkEscape(country.name) +
-        '</h3><span>' + matches.length + '곳</span><a href="index.html#country/' + country.id + '?from=bookmarks">나라 보기</a></div>' +
-        trips.map(group => '<div class="bookmarked-trip"><h4>' + bookmarkEscape(group.title) + '</h4><ul class="bookmarked-spots">' +
-          matches.filter(item => item.group === group).map(({ video, index, scene }) => {
-            const href = 'index.html#country/' + country.id + '/trip/' + group.id +
-              (country.id === 'la' ? '/video/' + (index + 1) : '') + '?from=bookmarks&scene=' + encodeURIComponent(scene.id);
-            const time = Number.isFinite(scene.seconds) ? '영상 ' + bookmarkTime(scene.seconds) + '부터 보기' : '영상에서 보기';
-            const shortTime = Number.isFinite(scene.seconds) ? '영상 ' + bookmarkTime(scene.seconds) + ' 보기' : '영상 보기';
-            return '<li><a href="' + href + '" aria-label="' + bookmarkEscape(scene.title) + ', ' +
-              bookmarkEscape(group.title) + ', ' + time + '"><span class="bookmarked-spot__number" aria-hidden="true">' +
-              bookmarkEscape(scene.number) + '</span><span class="bookmarked-spot__text"><strong>' +
-              bookmarkEscape(scene.title) + '</strong><span>' + shortTime +
-              '</span></span>' + bookmarkChevron + '</a></li>';
-          }).join('') + '</ul></div>').join('') + '</section>';
+    chips.innerHTML = ['all', ...continents].map(id => {
+      const count = id === 'all' ? countries.length : countries.filter(country => country.continent === id).length;
+      return '<button type="button" data-continent="' + id + '" aria-controls="bookmarked-country-list" aria-pressed="' +
+        (id === selectedBookmarkContinent) + '">' + bookmarkEscape(continentNames[id] || '전체') +
+        ' <span>' + count + '</span></button>';
     }).join('');
-    noResults.hidden = Boolean(spotGroups.childElementCount);
-    noResults.textContent = spotCount && query ? '찾는 스팟이 없어요. 다른 이름으로 검색해 보세요.' :
-      spotCount ? '이 나라에 저장한 스팟이 없어요.' : '저장한 스팟이 없어요. 나라 여행지에서 가고 싶은 장소를 저장해 보세요.';
+    chips.hidden = !countries.length;
+    const shownCountries = selectedBookmarkContinent === 'all' ? countries :
+      countries.filter(country => country.continent === selectedBookmarkContinent);
+    list.innerHTML = shownCountries.map(country => {
+      const spots = savedSpots[country.id] || [];
+      const groups = [...new Set(spots.map(item => item.group))];
+      const courses = groups.map(group => {
+        const courseHref = 'index.html#country/' + country.id + '/trip/' + group.id + '?from=bookmarks';
+        const rows = spots.filter(item => item.group === group).map(({ index, scene }) => {
+          const href = 'index.html#country/' + country.id + '/trip/' + group.id +
+            (country.id === 'jp' ? '' : '/video/' + (index + 1)) + '?from=bookmarks&scene=' + encodeURIComponent(scene.id);
+          const time = Number.isFinite(scene.seconds) ? '영상 ' + bookmarkTime(scene.seconds) + '부터 보기' : '영상에서 보기';
+          return '<li><a href="' + href + '" aria-label="' + bookmarkEscape(scene.title) + ', ' +
+            bookmarkEscape(group.title) + ', ' + time + '"><span class="bookmarked-spot__number" aria-hidden="true">' +
+            bookmarkEscape(scene.number) + '</span><span class="bookmarked-spot__text"><strong>' +
+            bookmarkEscape(scene.title) + '</strong></span>' + bookmarkChevron + '</a></li>';
+        }).join('');
+        return '<li class="bookmarked-course"><a class="bookmarked-course__link" href="' + courseHref +
+          '" aria-label="' + bookmarkEscape(group.title) + ' 코스 보기"><span><small>코스</small><strong>' +
+          bookmarkEscape(group.title) + '</strong></span>' + bookmarkChevron + '</a><ul class="bookmarked-spots">' +
+          rows + '</ul></li>';
+      }).join('');
+      return '<li class="bookmarked-country"><a class="bookmarked-country__link" href="index.html#country/' +
+        country.id + '?from=bookmarks" aria-label="' + bookmarkEscape(country.name) + ' 나라 여행지 보기">' +
+        '<span class="bookmarked-country__flag" aria-hidden="true">' + countryFlag(country) + '</span>' +
+        '<span class="bookmarked-country__name"><strong>' + bookmarkEscape(country.name) +
+        '</strong></span>' + bookmarkChevron + '</a>' +
+        (courses ? '<ul class="bookmarked-courses">' + courses + '</ul>' : '') + '</li>';
+    }).join('');
   } catch {
-    content.hidden = true;
+    list.replaceChildren();
+    chips.replaceChildren();
+    chips.hidden = true;
     message = '북마크한 여행지를 불러오지 못했어요.';
   }
+  list.hidden = !list.childElementCount;
+  empty.hidden = !list.hidden;
   empty.querySelector('span').textContent = message;
 }
-
-document.querySelector('.bookmark-search input').addEventListener('input', renderBookmarks);
-document.querySelector('.bookmark-country-filters').addEventListener('click', event => {
-  const button = event.target.closest('button[data-country]');
+document.querySelector('#bookmarks .bookmark-continents').addEventListener('click', event => {
+  const button = event.target.closest('button[data-continent]');
   if (!button) return;
-  bookmarkCountryFilter = button.dataset.country;
+  selectedBookmarkContinent = button.dataset.continent;
   renderBookmarks();
+  document.querySelector('#bookmarks .bookmark-continents [aria-pressed="true"]')?.focus({ preventScroll: true });
 });
 
 const notices = [
   {
     id: 'welcome', date: '2026-11-26', title: '수길따라에 오신 것을 환영해요',
     heading: '다음 여행에서 가고 싶은 곳을 찾아보세요',
-    paragraphs: ['홈에서 나라를 고르면 수길따라 영상에 나온 장소와 여행 코스를 볼 수 있어요.',
+    paragraphs: ['홈에서 나라를 고르면 수길따라 영상에 나온 스팟과 여행 코스를 볼 수 있어요.',
       '가고 싶은 나라는 북마크해 두세요. 마이페이지의 ‘북마크한 여행지’에서 다시 볼 수 있어요.']
   },
   {

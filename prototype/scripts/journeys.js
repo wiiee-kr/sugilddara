@@ -110,6 +110,23 @@ function timeLabel(seconds) {
   return (hours ? hours + ':' + String(minutes).padStart(2, '0') : minutes) + ':' + String(seconds % 60).padStart(2, '0');
 }
 const videoLabel = video => video.episode ? video.episode + '편' : '몰아보기';
+function compactViewCount(count) {
+  if (count >= 100000) return Math.floor(count / 10000) + '만';
+  if (count >= 10000) return (Math.floor(count / 1000) / 10) + '만';
+  if (count >= 1000) return (Math.floor(count / 100) / 10) + '천';
+  return count.toLocaleString('ko-KR');
+}
+function videoViewCount(id) {
+  const count = videoViewCounts[id];
+  if (!Number.isSafeInteger(count)) return '';
+  return '<span class="video-view-count" aria-label="조회수 ' + count.toLocaleString('ko-KR') +
+    '회, 2026년 12월 14일 확인" title="2026.12.14 확인 · 조회수 ' + count.toLocaleString('ko-KR') +
+    '회">' + icon('play') + '<span>' + compactViewCount(count) + '</span></span>';
+}
+function inlineVideoViewCount(id) {
+  const views = videoViewCount(id);
+  return views ? '<span class="inline-video-views"><span aria-hidden="true">·</span>' + views + '</span>' : '';
+}
 const sectionLabel = (item, number) => item.byRegion ? item.sections[number - 1].title : number + '일차';
 const external = (url, label, className, glyph) =>
   '<a class="' + className + '" target="_blank" rel="noopener noreferrer" href="' + url + '">' + icon(glyph) + label + '</a>';
@@ -119,7 +136,6 @@ let seriesOrigin;
 let countryOrigin;
 let selectedContinent = 'all';
 let lastHomeScroll = { continent: 'all', top: 0 };
-let chipScrollAnchor = 0;
 let previousCountry;
 let searchOrigin = null;
 let directPlace = false;
@@ -172,7 +188,7 @@ videoSheet.addEventListener('click', event => {
 
 function courseFacts(videoCount = course.videos.length) {
   const dayCount = course && !course.byRegion ? '<span>' + icon('days') + course.sections.length + '일 일정</span>' : '';
-  const itinerary = course ? dayCount + '<span>' + icon('pin') + (course.byRegion ? '여행 장면 ' + course.visits.length + '개' : '장소 ' + course.visits.length + '곳') + '</span>' : '';
+  const itinerary = course ? dayCount + '<span>' + icon('pin') + (course.byRegion ? '여행 장면 ' + course.visits.length + '개' : '스팟 ' + course.visits.length + '곳') + '</span>' : '';
   return '<div class="facts">' + itinerary + '<span>' + icon('video') + '영상 ' + videoCount + '편</span></div>';
 }
 
@@ -204,19 +220,21 @@ function home() {
   chips.scrollLeft = Math.max(0, selected.offsetLeft + selected.offsetWidth + 16 - chips.clientWidth);
 }
 
-main.addEventListener('scroll', () => {
-  if (previousView !== 'home') return;
-  const top = Math.max(0, Math.min(main.scrollTop, main.scrollHeight - main.clientHeight));
-  const delta = top - chipScrollAnchor;
-  if (top > 0 && Math.abs(delta) < 6) return;
-  chipScrollAnchor = top;
+function updateHomeHeader() {
+  const title = main.querySelector('.home-content > .destination-title');
   const chips = main.querySelector('.continent-chips');
-  if (top === 0 || delta < 0) {
-    chips.style.removeProperty('--chips-top');
-  } else if (!chips.style.getPropertyValue('--chips-top')) {
-    chips.style.setProperty('--chips-top', -chips.offsetHeight + 'px');
+  if (!title || !chips) {
+    bar.classList.remove('home-scrolled');
+    main.classList.remove('home-chips-docked');
+    return;
   }
-}, { passive: true });
+  const barBottom = bar.getBoundingClientRect().bottom;
+  bar.classList.toggle('home-scrolled', title.getBoundingClientRect().top < barBottom + 4);
+  main.classList.toggle('home-chips-docked', chips.getBoundingClientRect().top <= barBottom);
+  bar.parentElement.style.setProperty('--home-chips-height', chips.offsetHeight + 'px');
+}
+
+main.addEventListener('scroll', updateHomeHeader, { passive: true });
 
 function countryVideos(country, films) {
   if (!films.length) return '';
@@ -250,14 +268,16 @@ function laosCountryDetail(country) {
   const videoCount = laosTravelGroups.reduce((sum, group) => sum + group.episodes.length + 1, 0);
   main.innerHTML = '<article class="laos-country"><div class="laos-country-intro">' +
     '<h1>' + countryFlag(country) + ' 라오스</h1><p>여행 ' + laosTravelGroups.length + '회 <span>·</span> 영상 ' + videoCount + '편</p></div>' +
-    '<section class="laos-groups"><h2>✈️ 어느 여행을 따라가볼까요?</h2><ul>' + laosTravelGroups.map(laosGroupCard).join('') + '</ul></section></article>';
+    '<section class="laos-groups"><h2>✈️ 어느 여행을 따라가볼까요?</h2>' +
+    '<ul>' + laosTravelGroups.map(laosGroupCard).join('') + '</ul></section></article>';
 }
 
 function japanGroupCard(group) {
   const thumb = 'https://i.ytimg.com/vi/' + group.video.id + '/hqdefault.jpg';
   return '<li class="laos-group-card japan-group-card"><div class="laos-group-card__top"><span class="laos-group-tag">' + group.label + '</span></div>' +
     '<a class="japan-group-card__link" href="' + japanGroupHash(group) + '">' +
-    '<p class="laos-group-meta">영상 1편 · 영상 공개 ' + group.video.published.slice(0, 4) + '년</p>' +
+    '<p class="laos-group-meta">영상 1편 · 영상 공개 ' + group.video.published.slice(0, 4) + '년 ' +
+    inlineVideoViewCount(group.video.id) + '</p>' +
     '<div class="laos-group-cover"><img src="' + thumb + '" alt="' + group.label + ' 영상 썸네일" loading="lazy" decoding="async"></div>' +
     '<h3>' + group.title + '</h3><p class="laos-group-route">' + group.route.join(' <span aria-hidden="true">→</span> ') + '</p></a></li>';
 }
@@ -266,22 +286,112 @@ function japanCountryDetail(country) {
   main.innerHTML = '<article class="laos-country japan-country"><div class="laos-country-intro">' +
     '<h1>' + countryFlag(country) + ' 일본</h1><p>여행 ' + japanTravelGroups.length + '회 <span>·</span> 영상 ' +
     japanTravelGroups.length + '편</p></div>' +
-    '<section class="laos-groups japan-groups"><h2>✈️ 어느 여행을 따라가볼까요?</h2><ul>' +
+    '<section class="laos-groups japan-groups"><h2>✈️ 어느 여행을 따라가볼까요?</h2>' +
+    '<ul>' +
     japanTravelGroups.map(japanGroupCard).join('') + '</ul></section></article>';
+}
+
+const notionGroupHash = group => '#country/' + group.countryId + '/trip/' + group.id + originSuffix(searchOrigin);
+const notionVideoHash = (group, index) => '#country/' + group.countryId + '/trip/' + group.id +
+  '/video/' + (index + 1) + originSuffix(searchOrigin);
+function notionCountryDetail(country) {
+  const groups = notionTravelGroups.filter(group => group.countryId === country.id);
+  const multipleTrips = groups.length > 1;
+  const videoCount = groups.reduce((sum, group) => sum + group.videos.length, 0);
+  main.innerHTML = '<article class="laos-country"><div class="laos-country-intro"><h1>' +
+    countryFlag(country) + ' ' + country.name + '</h1><p>여행 ' + groups.length + '회 <span>·</span> 영상 ' +
+    videoCount + '편</p></div><section class="laos-groups' + (multipleTrips ? '' : ' is-single-trip') +
+    '"' + (multipleTrips ? '' : ' aria-label="' + country.name + ' 여행"') + '>' +
+    '<h2>✈️ ' + (multipleTrips ? '어느 여행을' : '이 여행을') + ' 따라가볼까요?</h2>' +
+    '<ul>' +
+    groups.map((group, index) => {
+      const thumb = 'https://i.ytimg.com/vi/' + group.videos[0].id + '/hqdefault.jpg';
+      const years = [...new Set(group.videos.map(video => video.published.slice(0, 4)))];
+      return '<li class="laos-group-card">' +
+        (multipleTrips ? '<div class="laos-group-card__top"><span class="laos-group-tag">' +
+          ['첫 번째', '두 번째', '세 번째'][index] + ' 여행</span></div>' : '') +
+        '<a class="laos-group-card__link" href="' + notionGroupHash(group) +
+        '"><p class="laos-group-meta">영상 ' + group.videos.length + '편 · 영상 공개 ' +
+        (years.length > 1 ? years[0] + '~' + years.at(-1) : years[0]) +
+        '년 ' + (group.videos.length === 1 ? inlineVideoViewCount(group.videos[0].id) : '') +
+        '</p><div class="laos-group-cover' + (group.videos.length > 1 ? ' is-multi-video' : '') +
+        '">' + (group.videos.length > 1 ? '<span class="laos-group-cover__stack" aria-hidden="true"></span>' : '') +
+        '<img src="' + thumb + '" alt="' + group.title + ' 첫 영상 썸네일" loading="lazy"></div>' +
+        '<h3>' +
+        group.title + '</h3><p class="laos-group-route">' +
+        group.route.join(' <span aria-hidden="true">→</span> ') + '</p></a></li>';
+    }).join('') + '</ul></section></article>';
+}
+function syncNotionVideoSummaries() {
+  main.querySelectorAll('.notion-video-summary').forEach(summary => {
+    const copy = summary.querySelector('.notion-video-summary__text');
+    const button = summary.querySelector('.notion-video-summary__more');
+    const wasExpanded = summary.classList.contains('is-expanded');
+    summary.classList.remove('is-expanded');
+    const isLong = copy.scrollHeight > copy.clientHeight + 1;
+    summary.classList.toggle('is-expandable', isLong);
+    summary.classList.toggle('is-expanded', isLong && wasExpanded);
+    button.hidden = !isLong;
+    button.textContent = isLong && wasExpanded ? '접기' : '더보기';
+    button.setAttribute('aria-expanded', String(isLong && wasExpanded));
+  });
+}
+function notionGroupDetail(group) {
+  header('여행 영상', fromBookmarks ? 'my-settings.html#bookmarks' : countryHash(currentCountry, searchOrigin),
+    fromBookmarks ? '북마크한 여행지로 돌아가기' : '여행 목록으로 돌아가기', { backOnly: true });
+  const countryGroups = notionTravelGroups.filter(item => item.countryId === group.countryId);
+  const tripIndex = countryGroups.findIndex(item => item.id === group.id);
+  const tripLabel = countryGroups.length > 1 ? '<p class="laos-group-tag">' +
+    ['첫 번째', '두 번째', '세 번째'][tripIndex] + ' 여행</p>' : '';
+  const videos = group.videos.map((video, index) => {
+    const href = notionVideoHash(group, index);
+    const singleVideo = group.videos.length === 1;
+    return '<li class="laos-video-item">' +
+      (singleVideo ? '<p class="single-video-meta">영상 공개 ' + video.published.slice(0, 4) + '년 ' +
+        inlineVideoViewCount(video.id) + '</p>' : '') +
+      '<a class="laos-video-cover" href="' + href +
+      '" aria-label="' + (index + 1) + '편 영상과 스팟 안내 보기"><img src="https://i.ytimg.com/vi/' +
+      video.id + '/hqdefault.jpg" alt="' + (index + 1) + '편 영상 썸네일" loading="lazy"></a>' +
+      '<p class="laos-video-facts"><span>' + videoRuntimeSpotsLabel(video.durationSeconds, video.scenes.length) +
+      '</span>' + (singleVideo ? '' : videoViewCount(video.id)) + '</p><h2><a href="' + href + '">' +
+      video.title + '</a></h2><p class="notion-video-summary"><span class="notion-video-summary__text" id="video-summary-' +
+      video.id + '">' + video.summary + '</span><button type="button" class="notion-video-summary__more" aria-controls="video-summary-' +
+      video.id + '" aria-expanded="false" hidden>더보기</button></p></li>';
+  }).join('');
+  main.innerHTML = '<article class="laos-group-detail laos-video-list-page">' + tripLabel +
+    '<p class="laos-video-list-summary">영상 ' + group.videos.length +
+    '편</p><h1>' + group.title + '</h1><p class="laos-group-route">' +
+    group.route.join(' <span aria-hidden="true">→</span> ') + '</p>' +
+    '<section aria-label="여행 영상 목록"><ol class="laos-video-list">' +
+    videos + '</ol></section></article>';
+  syncNotionVideoSummaries();
+  document.fonts.ready.then(syncNotionVideoSummaries);
+}
+function notionVideoDetail(group, index, sceneId) {
+  const video = group.videos[index];
+  const following = group.videos[index + 1];
+  const savedSpotBack = fromBookmarks && sceneId;
+  header('여행 안내', savedSpotBack ? 'my-settings.html#bookmarks' : notionGroupHash(group),
+    savedSpotBack ? '북마크한 여행지로 돌아가기' : '영상 목록으로 돌아가기', { pageHeading: true });
+  bar.classList.add('episode-app-bar');
+  renderEpisodeView({ main, video, icon, timeLabel, storage: appStorage, initialSceneId: sceneId,
+    footerNote: '영상은 촬영 당시 모습이에요. 위치가 확인된 스팟만 지도에 표시했어요. 방문 정보는 출발 전에 다시 확인해 주세요.',
+    nextVideo: following ? { href: notionVideoHash(group, index + 1), number: index + 2, title: following.title } : null });
 }
 
 function japanGroupDetail(group, params) {
   if (group.video.scenes?.length) {
-    const savedSpotBack = fromBookmarks && params.has('scene');
-    header('일본 여행 영상', savedSpotBack ? 'my-settings.html#bookmarks' : countryHash(currentCountry, searchOrigin),
-      savedSpotBack ? '북마크한 여행지로 돌아가기' : '일본 여행 목록으로 돌아가기', { backOnly: true });
+    const savedSpotBack = fromBookmarks;
+    header('여행 안내', savedSpotBack ? 'my-settings.html#bookmarks' : countryHash(currentCountry, searchOrigin),
+      savedSpotBack ? '북마크한 여행지로 돌아가기' : '일본 여행 목록으로 돌아가기', { pageHeading: true });
     bar.classList.add('episode-app-bar');
     renderEpisodeView({ main, video: group.video, icon, timeLabel, storage: appStorage,
-      initialSceneId: params.get('scene'), pageTitle: group.title, intro: group.summary, example: group.example,
+      initialSceneId: params.get('scene'), pageTitle: group.title, example: group.example,
       footerNote: '영상은 촬영 당시 모습이에요. 이동 시간과 영업 정보는 출발 전에 다시 확인해 주세요.' });
     return;
   }
-  header('일본 여행', countryHash(currentCountry, searchOrigin), '일본 여행 목록으로 돌아가기', { backOnly: true });
+  header('일본 여행', fromBookmarks ? 'my-settings.html#bookmarks' : countryHash(currentCountry, searchOrigin),
+    fromBookmarks ? '북마크한 여행지로 돌아가기' : '일본 여행 목록으로 돌아가기', { backOnly: true });
   const video = group.video;
   const videoUrl = youtubeUrl(video);
   const example = group.example;
@@ -308,7 +418,8 @@ function japanGroupDetail(group, params) {
 }
 
 function laosGroupDetail(group) {
-  header('라오스 여행', countryHash(currentCountry, searchOrigin), '라오스 여행 목록으로 돌아가기', { backOnly: true });
+  header('라오스 여행', fromBookmarks ? 'my-settings.html#bookmarks' : countryHash(currentCountry, searchOrigin),
+    fromBookmarks ? '북마크한 여행지로 돌아가기' : '라오스 여행 목록으로 돌아가기', { backOnly: true });
   const firstYear = group.episodes[0].published.slice(0, 4);
   const lastYear = (group.compilation || group.episodes.at(-1)).published.slice(0, 4);
   const years = firstYear === lastYear ? firstYear : firstYear + '~' + lastYear;
@@ -321,9 +432,10 @@ function laosGroupDetail(group) {
     const hasScenes = Boolean(video.scenes?.length);
     const href = hasScenes ? laosEpisodeHash(group, index) : youtubeUrl(video);
     const external = hasScenes ? '' : ' target="_blank" rel="noopener noreferrer"';
-    return '<li class="laos-video-item"><a class="laos-video-cover" href="' + href + '"' + external + ' aria-label="' + (index + 1) + '편 ' + (hasScenes ? '영상과 장소 안내 보기' : '유튜브에서 영상 보기') + '">' +
+    return '<li class="laos-video-item"><a class="laos-video-cover" href="' + href + '"' + external + ' aria-label="' + (index + 1) + '편 ' + (hasScenes ? '영상과 스팟 안내 보기' : '유튜브에서 영상 보기') + '">' +
     '<img src="https://i.ytimg.com/vi/' + video.id + '/hqdefault.jpg" alt="' + (index + 1) + '편 영상 썸네일" loading="lazy" decoding="async"></a>' +
-    '<p class="laos-video-facts">장소 ' + video.places.length + '곳</p>' +
+    '<p class="laos-video-facts"><span>' + videoRuntimeSpotsLabel(video.durationSeconds, video.scenes?.length || 0) +
+    '</span>' + videoViewCount(video.id) + '</p>' +
     '<h2><a href="' + href + '"' + external + '>' + video.title + '</a></h2>' +
     (hasScenes ? '' : '<p class="laos-video-external-note">유튜브에서 영상이 열려요.</p>') +
     (index === 1 ? compilation : '') + '</li>';
@@ -339,10 +451,10 @@ function countryDetail(country, courses, filter) {
   const isJapan = country.id === 'jp';
   const title = isJapan ? '수길코스' : '여행지';
   if (fromBookmarks) {
-    header(title, 'my-settings.html#bookmarks', '북마크한 여행지로 돌아가기', { bookmarkCountry: country });
+    header(title, 'my-settings.html#bookmarks', '북마크한 여행지로 돌아가기', { backOnly: true, bookmarkCountry: country });
   } else {
     const parent = searchOrigin === null ? homeHash(selectedContinent) : searchHash(searchOrigin);
-    header(title, parent, searchOrigin === null ? '여행지 목록으로 돌아가기' : '검색 결과로 돌아가기', { bookmarkCountry: country });
+    header(title, parent, searchOrigin === null ? '여행지 목록으로 돌아가기' : '검색 결과로 돌아가기', { backOnly: true, bookmarkCountry: country });
   }
   const heading = '<p class="country-region">' + continentNames[country.continent] +
     ' · ' + country.region + '</p><h1>' + countryFlag(country) + ' ' + country.name + '</h1>';
@@ -353,6 +465,10 @@ function countryDetail(country, courses, filter) {
   }
   if (country.id === 'la') {
     laosCountryDetail(country);
+    return;
+  }
+  if (notionTravelGroups.some(group => group.countryId === country.id)) {
+    notionCountryDetail(country);
     return;
   }
   const itineraryFilms = course?.videos || [];
@@ -375,7 +491,7 @@ function countryDetail(country, courses, filter) {
 function courseRow(item, href) {
   return '<li><a class="search-course" href="' + href + '"><img src="' + item.thumbnail +
     '" alt=""><span><strong>' + item.city + ' 여행</strong><small>' + item.country + ' · ' +
-    (item.byRegion ? '여행 장면 ' + item.visits.length + '개' : item.sections.length + '일 · 장소 ' + item.visits.length + '곳') +
+    (item.byRegion ? '여행 장면 ' + item.visits.length + '개' : item.sections.length + '일 · 스팟 ' + item.visits.length + '곳') +
     '</small></span>' + icon('next') + '</a></li>';
 }
 
@@ -398,7 +514,7 @@ function searchSection(title, rows) {
 
 function searchResults(value) {
   const words = value.trim().toLowerCase().split(/\s+/).filter(Boolean);
-  if (!words.length) return '<div class="search-intro"><img class="travel-empty-image" src="assets/empty-travel-plane.png" width="120" height="92" alt=""><p>찾고 싶은 여행지나 장소 이름을 입력해 보세요.</p></div>';
+  if (!words.length) return '<div class="search-intro"><img class="travel-empty-image" src="assets/empty-travel-plane.png" width="120" height="92" alt=""><p>찾고 싶은 여행지나 스팟 이름을 입력해 보세요.</p></div>';
   const matches = text => words.every(word => text.toLowerCase().replace(/\s/g, '').includes(word));
   const params = originSuffix(value);
   const regionAliases = { '코카서스': '코카서스 3국 캅카스 서아시아 Caucasus', '중앙아시아': 'Central Asia' };
@@ -419,13 +535,13 @@ function searchResults(value) {
   }
   if (!countryRows.length && !placeRows.length) return '<p class="search-missing">검색 결과가 없어요.</p>';
   const countries = countryRows.length ? '<section class="search-section"><h2>여행지</h2><ul class="destination-list">' + countryRows.join('') + '</ul></section>' : '';
-  return countries + searchSection('방문 장소', placeRows);
+  return countries + searchSection('방문 스팟', placeRows);
 }
 
 function searchPage(value) {
   header('검색', homeHash(selectedContinent), '홈으로 돌아가기', { pageHeading: true });
   main.innerHTML = '<div class="journey-search"><form role="search"><div class="ds-search-field">' +
-    '<input type="search" aria-label="여행지와 방문 장소 검색" placeholder="어떤 여행지나 장소를 찾고 있나요?" autocomplete="off" enterkeyhint="search">' +
+    '<input type="search" aria-label="여행지와 방문 스팟 검색" placeholder="어떤 여행지나 스팟을 찾고 있나요?" autocomplete="off" enterkeyhint="search">' +
     '<button class="ds-search-clear" aria-label="검색어 지우기" type="button"></button></div></form>' +
     '<div id="journey-results" aria-live="polite"></div></div>';
   const input = main.querySelector('input');
@@ -542,7 +658,7 @@ function courseDetail(filter) {
 }
 function placeDetail(s, filter) {
   const backLabel = directPlace ? '검색 결과로 돌아가기' : currentCountry ? currentCountry.name + ' 여행지로 돌아가기' : '여행 코스로 돌아가기';
-  header('장소 정보', directPlace ? searchHash(searchOrigin) : routeHash(filter), backLabel);
+  header('스팟 정보', directPlace ? searchHash(searchOrigin) : routeHash(filter), backLabel);
   const mapQuery = placeMapQuery(s);
   const mapUrl = googleSearchUrl(mapQuery || regionMapQuery(s.day, s));
   const video = s.videoId ? course.videos.find(item => item.id === s.videoId) : course.sourceVideo;
@@ -558,7 +674,7 @@ function placeDetail(s, filter) {
     '<div class="place-intro"><p class="place-meta">' + sectionLabel(course, s.day) + ' · ' + s.number + (course.byRegion ? '번째 장면' : '번째 방문지') + '</p>' +
     '<div class="place-title"><h1>' + s.name + '</h1>' + (s.kind ? '<span>' + s.kind + '</span>' : '') + '</div></div>' +
     (story ? '<section class="place-story"><h2>영상 속 수길따라님의 여행</h2><p>' + story + '</p>' + keywords + '</section>' : '') +
-    '<dl class="place-facts">' + (s.local ? '<div><dt>' + icon('pin') + '장소명</dt><dd>' + s.local + '</dd></div>' : '') +
+    '<dl class="place-facts">' + (s.local ? '<div><dt>' + icon('pin') + '스팟명</dt><dd>' + s.local + '</dd></div>' : '') +
     sceneLink + '</dl>' +
     (s.tip ? '<section class="tip-box"><h2>' + icon('tip') + '여행 팁</h2><p>' + s.tip + '</p></section>' : '') +
     (s.visitNote ? '<p class="place-note">' + s.visitNote + '</p>' : '') +
@@ -1801,6 +1917,11 @@ function render() {
   const laosEpisode = laosEpisodeGroup ? laosEpisodeGroup.episodes[Number(laosEpisodeMatch[2]) - 1] : null;
   const japanGroupMatch = country?.id === 'jp' && /^\/trip\/([a-z-]+)$/.exec(countryRoute[2] || '');
   const japanGroup = japanGroupMatch && japanTravelGroups.find(item => item.id === japanGroupMatch[1]);
+  const notionGroupMatch = country && /^\/trip\/([a-z-]+)(?:\/video\/([1-9]\d*))?$/.exec(countryRoute[2] || '');
+  const notionGroup = notionGroupMatch && notionTravelGroups.find(item =>
+    item.countryId === country.id && item.id === notionGroupMatch[1]);
+  const notionVideoIndex = notionGroupMatch?.[2] ? Number(notionGroupMatch[2]) - 1 : -1;
+  const notionVideo = notionGroup?.videos[notionVideoIndex];
   const countryCourses = country ? travelCourses.filter(item => item.countryId === country.id) : [];
   const series = travelSeries.find(item => path === '#series/' + item.id);
   const coursePath = country ? countryRoute[2] : path.startsWith('#course/') && path.slice('#course'.length);
@@ -1813,7 +1934,7 @@ function render() {
     visit[1] ? item.id === visit[1] : item.visits.some(stop => stop.id === visit[2])));
   const stopId = visit?.[2] || (matchedCourse && match[3]);
   const stop = stopId && course?.visits.find(p => p.id === stopId && (filter === 'all' || String(p.day) === filter));
-  const view = stop ? 'place' : laosEpisode ? 'laos-episode' : laosGroup ? 'laos-trip' : japanGroup ? 'japan-trip' : country ? 'country' : matchedCourse ? 'course' : series ? 'series' :
+  const view = stop ? 'place' : notionVideo ? 'notion-video' : notionGroup ? 'notion-trip' : laosEpisode ? 'laos-episode' : laosGroup ? 'laos-trip' : japanGroup ? 'japan-trip' : country ? 'country' : matchedCourse ? 'course' : series ? 'series' :
     setupCountry ? 'setup' : path === '#guide/new' ? 'picker' : tripRoute ? (tripRoute[2] && tripRoute[2] !== '/edit' ? tripRoute[2].slice(1) : 'trip') : path === '#guide' ? 'guide' : path === '#search' ? 'search' : 'home';
   directPlace = Boolean(visit && stop);
   searchOrigin = country || series || course ? query : null;
@@ -1837,16 +1958,20 @@ function render() {
     placeDetail(stop, directPlace ? String(stop.day) : filter);
   } else if (view === 'course') {
     courseDetail(filter);
+  } else if (notionVideo) {
+    notionVideoDetail(notionGroup, notionVideoIndex, params.get('scene'));
+  } else if (notionGroup) {
+    notionGroupDetail(notionGroup);
   } else if (laosEpisode) {
     const savedSpotBack = fromBookmarks && params.has('scene');
     const episodeIndex = Number(laosEpisodeMatch[2]) - 1;
     const followingEpisode = laosEpisodeGroup.episodes[episodeIndex + 1];
-    header('라오스 여행 영상', savedSpotBack ? 'my-settings.html#bookmarks' : laosGroupHash(laosEpisodeGroup),
-      savedSpotBack ? '북마크한 여행지로 돌아가기' : '영상 목록으로 돌아가기', { backOnly: true });
+    header('여행 안내', savedSpotBack ? 'my-settings.html#bookmarks' : laosGroupHash(laosEpisodeGroup),
+      savedSpotBack ? '북마크한 여행지로 돌아가기' : '영상 목록으로 돌아가기', { pageHeading: true });
     bar.classList.add('episode-app-bar');
     renderEpisodeView({ main, video: laosEpisode, index: episodeIndex,
       back: laosGroupHash(laosEpisodeGroup), icon, timeLabel, storage: appStorage, initialSceneId: params.get('scene'),
-      intro: laosEpisode.summary, example: laosEpisode.example,
+      example: laosEpisode.example,
       footerNote: '영상은 촬영 당시 모습이에요. 가격과 이동 시간은 출발 전에 다시 확인해 주세요.',
       nextVideo: followingEpisode ? { href: followingEpisode.scenes?.length
         ? laosEpisodeHash(laosEpisodeGroup, episodeIndex + 1) : youtubeUrl(followingEpisode),
@@ -1876,7 +2001,7 @@ function render() {
     home();
   }
   main.scrollTop = view === 'home' && previousView !== 'home' && lastHomeScroll.continent === selectedContinent ? lastHomeScroll.top : 0;
-  if (view === 'home') chipScrollAnchor = main.scrollTop;
+  updateHomeHeader();
   if (view === 'search' && document.documentElement.hasAttribute('data-keyboard-focus')) {
     main.querySelector('input').focus({ preventScroll: true });
   } else if (view === 'home' && previousView === 'search') {
@@ -1915,6 +2040,17 @@ function render() {
 }
 // A day switch changes the filter within the same screen. Back should skip past filter changes.
 main.addEventListener('click', e => {
+  const summaryControl = e.target.closest('.notion-video-summary__more');
+  if (summaryControl) {
+    const summary = summaryControl.closest('.notion-video-summary');
+    if (summary.classList.contains('is-expandable')) {
+      const expanded = summary.classList.toggle('is-expanded');
+      const button = summary.querySelector('.notion-video-summary__more');
+      button.textContent = expanded ? '접기' : '더보기';
+      button.setAttribute('aria-expanded', String(expanded));
+    }
+    return;
+  }
   const dayLink = e.target.closest('.day-chips a');
   if (dayLink && !e.ctrlKey && !e.metaKey && !e.shiftKey && !e.altKey) {
     e.preventDefault();
@@ -1927,6 +2063,7 @@ main.addEventListener('click', e => {
     }
   }
 });
+window.addEventListener('resize', syncNotionVideoSummaries);
 window.addEventListener('hashchange', render);
 window.addEventListener('before-preview-sync', event => {
   if (location.hash.endsWith('/edit')) event.preventDefault();

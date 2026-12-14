@@ -88,7 +88,7 @@ const places={
 function placeGuide(){
  const city=places[ui.city],sleep=ui.placeType==='sleep';
  return group('어느 도시를 보시나요?',picker('city',Object.entries(places).map(([id,c])=>[id,c.name]),ui.city))+
- group('찾고 싶은 장소',topicBar('placeType',[['sleep','숙소 지역'],['eat','맛집']],ui.placeType)+'<div class="stack">'+city[ui.placeType].map(p=>card(p[0],'<p>'+p[1]+'</p>'+mapButton(sleep?'이 지역 숙소를 지도에서 찾기':'구글지도로 보기',p[2]))).join('')+'</div>')
+ group('찾고 싶은 스팟',topicBar('placeType',[['sleep','숙소 지역'],['eat','맛집']],ui.placeType)+'<div class="stack">'+city[ui.placeType].map(p=>card(p[0],'<p>'+p[1]+'</p>'+mapButton(sleep?'이 지역 숙소를 지도에서 찾기':'구글지도로 보기',p[2]))).join('')+'</div>')
 }
 const routes={vang:{city:'방비엥',station:'Vang Vieng Railway Station Laos'},luang:{city:'루앙프라방',station:'Luang Prabang Railway Station Laos'}};
 function transport(){const r=routes[ui.route];return group('비엔티안에서 어디로 가세요?',picker('route',[['vang','방비엥'],['luang','루앙프라방']],ui.route))+

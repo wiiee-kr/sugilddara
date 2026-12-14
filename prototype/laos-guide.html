@@ -227,7 +227,7 @@ function placeGuide() {
  const cards = places[ui.city][ui.placeType].map(place =>
   detailCard(place,mapButton(mapLabel,place.query)));
  return group('어느 도시를 보시나요?',picker('city',cities,ui.city)) +
-  group('찾고 싶은 장소',tabs+'<div class="stack">'+cards.join('')+'</div>');
+  group('찾고 싶은 스팟',tabs+'<div class="stack">'+cards.join('')+'</div>');
 }
 const lcrStores = {
  ios:'https://apps.apple.com/kr/app/lcr-ticket/id6444795307',
@@ -291,7 +291,7 @@ const laosReservations = [
  }]},
  {title:'관광', items:[{
   name:'방비엥 열기구',
-  note:'원하는 날짜의 비행 시간과 픽업 장소를 확인한 뒤 예약하세요.',
+  note:'원하는 날짜의 비행 시간과 픽업 스팟을 확인한 뒤 예약하세요.',
   photos:[
    commonsPhoto('assets/laos-guide/vang-vieng-balloons.jpg','방비엥 산과 구름 위를 나는 열기구','Visions of Domino','Vang Vieng - Hot Air Balloon (23871089953).jpg','by/2.0'),
    commonsPhoto('assets/laos-guide/balloon-over-river.jpg','방비엥 강변에 떠오른 열기구','Moriac','Balloons over vang vieng.JPG','by-sa/3.0')
