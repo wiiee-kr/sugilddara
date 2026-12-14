@@ -20,10 +20,10 @@
     complete: ['4단계 · 귀국 준비', '오사카 여행 안내를 마쳤어요', '언제든 필요한 단계를 다시 열어 확인할 수 있어요.']
   };
   const groups = [
-    { stage: 'pre', title: '출국 전 준비', count: '6개 화면', summary: '여권·항공권·입국 QR, 인터넷, 교통 앱, 준비물을 순서대로 확인해요.', first: 'passport', cta: '1단계 출국 전 준비 시작하기' },
-    { stage: 'arrival', title: '공항 도착 후', count: '4개 화면', summary: '공항 환전, 유심 구입, 시내 이동, 시내 환전소를 안내해요.', first: 'airport-money', cta: '2단계 공항 도착 안내 보기' },
-    { stage: 'during', title: '오사카 맛집 · 지도 길찾기', count: '2개 화면', summary: '음식 찾기, 지도 길찾기와 식당에서 보여줄 일본어를 확인해요.', first: 'food', cta: '3단계 오사카 여행 안내 보기' },
-    { stage: 'return', title: '면세 · 귀국 짐 싸기', count: '2개 화면', summary: '수하물과 면세 물품을 확인하고 여행을 마무리해요.', first: 'return', cta: '4단계 귀국 준비 보기' }
+    { stage: 'pre', title: '출국 전 준비', summary: '여권·항공권·입국 QR, 인터넷, 교통 앱, 준비물을 순서대로 확인해요.', first: 'passport', cta: '1단계 출국 전 준비 시작하기' },
+    { stage: 'arrival', title: '공항 도착 후', summary: '공항 환전, 유심 구입, 시내 이동, 시내 환전소를 안내해요.', first: 'airport-money', cta: '2단계 공항 도착 안내 보기' },
+    { stage: 'during', title: '오사카 맛집 · 지도 길찾기', summary: '음식 찾기, 지도 길찾기와 식당에서 보여줄 일본어를 확인해요.', first: 'food', cta: '3단계 오사카 여행 안내 보기' },
+    { stage: 'return', title: '면세 · 귀국 짐 싸기', summary: '수하물과 면세 물품을 확인하고 여행을 마무리해요.', first: 'return', cta: '4단계 귀국 준비 보기' }
   ];
   const main = document.querySelector('#gv3-main');
   const back = document.querySelector('.gv3-back');
@@ -69,7 +69,7 @@
     const visible = visibleStages(shown);
     const [message, explanation] = stageMessage(shown);
     const cards = groups.map((group, i) => `<section class="gv3-card gv3-stage-card" data-stage="${group.stage}" ${!state.showAll && !visible.includes(group.stage) ? 'hidden' : ''}>
-      <span class="gv3-stage-label">${i + 1}단계 · ${group.count}</span><h2>${group.title}</h2><p>${group.summary}</p>
+      <span class="gv3-stage-label">${i + 1}단계</span><h2>${group.title}</h2><p>${group.summary}</p>
       <a class="gv3-primary" href="#v3/${group.first}">${group.cta} →</a></section>`).join('');
     main.innerHTML = `<header class="gv3-head"><p class="gv3-eyebrow">오사카 맞춤 가이드</p><h1>지금 필요한 여행준비부터 보세요</h1><p>여행 일정에 따라 필요한 단계를 먼저 보여드려요.</p></header>
       ${card('내 여행 일정 입력', `<p>일본 오사카 여행 예시예요. 실제 여행 날짜를 넣어 보세요.</p>
