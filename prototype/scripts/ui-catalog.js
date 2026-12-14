@@ -20,10 +20,38 @@ const preview = get('catalog-preview');
 const controls = get('catalog-states');
 const feedback = get('catalog-feedback');
 const manualCopy = get('catalog-copy');
+const managerOne = new URL('index.html', location.href);
+const sharedCode = new URLSearchParams(location.search).get('shared');
+if (sharedCode) managerOne.searchParams.set('shared', sharedCode);
+managerOne.hash = 'guide';
+get('catalog-manager-one').href = managerOne.href;
+const managerTwo = new URL('manager-v2.html', location.href);
+if (sharedCode) managerTwo.searchParams.set('shared', sharedCode);
+get('catalog-manager-two').href = managerTwo.href;
+if (sharedCode) {
+  for (const link of get('catalog-map').querySelectorAll('a[href$=".html"], a[href*=".html#"]')) {
+    const url = new URL(link.href);
+    url.searchParams.set('shared', sharedCode);
+    link.href = url.href;
+  }
+}
+
+function showMap() {
+  const visible = location.hash === '#map' || location.hash.startsWith('#map-');
+  document.body.classList.toggle('catalog--map', visible);
+  get('catalog-map').hidden = !visible;
+  get('catalog-detail').hidden = visible;
+  get('catalog-load').hidden = visible;
+  const link = document.querySelector('.catalog-map-link');
+  if (visible) link.setAttribute('aria-current', 'page');
+  else link.removeAttribute('aria-current');
+  return visible;
+}
 
 function showList() {
   const query = get('catalog-search').value.trim().toLowerCase();
-  const id = new URLSearchParams(location.hash.slice(1)).get('ui') || components[0].id;
+  const id = location.hash.startsWith('#map') ? null :
+    new URLSearchParams(location.hash.slice(1)).get('ui') || components[0].id;
   const links = components.filter(component =>
     [component.name, component.context, component.id, ...component.pages.flatMap(page => [page.name, page.route])]
       .some(value => value.toLowerCase().includes(query))
@@ -38,6 +66,7 @@ function showList() {
 }
 
 function mountPreview(source) {
+  if (showMap()) { showList(); return; }
   showList();
   const params = new URLSearchParams(location.hash.slice(1));
   const component = components.find(entry => entry.id === params.get('ui')) ?? components[0];
@@ -143,6 +172,7 @@ async function copyText(value) {
 }
 
 function showError(error) {
+  if (showMap()) return;
   get('catalog-detail').hidden = true;
   get('catalog-load').hidden = false;
   get('catalog-load').textContent = '미리보기를 열 수 없어요. ' + error.message;
@@ -170,5 +200,6 @@ async function startCatalog() {
 }
 
 get('catalog-search').addEventListener('input', showList);
+showMap();
 showList();
 startCatalog().catch(showError);

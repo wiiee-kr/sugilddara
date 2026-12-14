@@ -1,17 +1,19 @@
-/* 여행 매니저 2안: 여행 생성 후 소개 화면과 첫 번째 준비를 보여준다. */
+/* 여행 매니저 2안: 여권·항공권·숙소 확인 단계를 보여준다. */
 (() => {
   const steps = [
     ['passport', '여권 유효기간'],
-    ['entry', '온라인 입국신고'],
     ['flight', '항공권'],
     ['stay', '숙소'],
+    ['entry', '온라인 입국신고'],
     ['sim', '휴대폰 인터넷'],
     ['packing', '필수 준비물']
   ];
 
   function stepStatus(trip, id) {
+    if (id === 'stay' && trip.bookings?.stay === 'pending') return 'later';
     if (id === 'flight' && trip.flightConfirmation?.flightNumber) return 'done';
     if (id === 'stay' && trip.stayConfirmation?.name) return 'done';
+    if (id === 'flight' && trip.bookings?.flight === 'pending') return 'later';
     return trip.v2Preparation?.[id] || 'todo';
   }
 
@@ -30,7 +32,7 @@
         ...stored,
         v2Preparation: { ...stored.v2Preparation, passport: status }
       }));
-      location.replace(tripHash(trip.id));
+      location.replace(tripHash(trip.id) + '/flight-booking');
     } catch {
       main.querySelector('.manager-v2__status').textContent = '변경 내용을 저장하지 못했어요. 다시 눌러 주세요.';
     }
@@ -40,7 +42,7 @@
     const passport = stepStatus(trip, 'passport');
     const list = steps.map(([id, name], index) => {
       const savedStatus = stepStatus(trip, id);
-      const status = index === 0 || savedStatus === 'done' ? savedStatus : 'todo';
+      const status = savedStatus;
       const state = status === 'done' ? '완료' : status === 'later' ? '나중에' : '예정';
       return '<li class="manager-v2__outline-item' + (index === 0 ? ' is-first' : '') +
         ' is-' + status + '"><span class="manager-v2__outline-icon" aria-hidden="true">' +
@@ -66,9 +68,9 @@
     mount('<div class="manager-v2__content manager-v2__passport">' +
       '<div class="manager-v2__step-line"><p class="manager-v2__eyebrow">출국 전 준비</p><span>1 / 6</span></div>' +
       '<h1 class="manager-v2__title">여권 유효기간을 확인해요</h1>' +
-      '<div class="manager-v2__passport-card"><p>여권 만료일과 여행할 나라의 여권 조건을 확인해 주세요.</p>' +
-      '<svg viewBox="0 0 180 130" role="img" aria-label="여권 그림"><use href="assets/manager-v2-scenes.svg?wireframe-cover#passport"></use></svg></div>' +
-      '<p class="manager-v2__passport-note">여권이 훼손되지 않았는지도 살펴보세요.</p></div>',
+      '<div class="manager-v2__passport-card"><p class="manager-v2__passport-instruction">만료일로부터 <strong>6개월 이상</strong> 남았는지 확인해주세요</p>' +
+      '<img class="manager-v2__passport-image" src="assets/passport-expiry-example.png" width="385" height="257" alt="대한민국 여권의 기간 만료일 위치를 파란색으로 표시한 예시">' +
+      '<p class="manager-v2__passport-note">내 여권이 훼손되지 않고 깨끗한지도 확인해주세요. 일부라도 훼손된 경우 입국이 거부될 수 있어요.</p></div></div>',
       '<button class="manager-v2__primary" type="button" data-passport="done">여권 유효기간 확인했어요</button>' +
       '<button class="manager-v2__secondary" type="button" data-passport="later">나중에 확인할게요</button>',
       '여권 유효기간 확인');
@@ -77,8 +79,18 @@
     }));
   }
 
+  function renderEntry(trip) {
+    mount('<div class="manager-v2__content manager-v2__entry">' +
+      '<div class="manager-v2__step-line"><p class="manager-v2__eyebrow">출국 전 준비</p><span>4 / 6</span></div>' +
+      '<h1 class="manager-v2__title">다음은 온라인 입국신고예요</h1>' +
+      '<p class="manager-v2__hint">준비할 내용을 목록에서 이어서 볼 수 있어요.</p></div>',
+      '<a class="manager-v2__primary" href="' + tripHash(trip.id) + '">준비 목록으로 돌아가기</a>',
+      '온라인 입국신고');
+  }
+
   window.renderManagerV2Quest = function renderManagerV2Quest(trip, subpage) {
     if (subpage === '/passport') renderPassport(trip);
+    else if (subpage === '/entry') renderEntry(trip);
     else renderCover(trip);
   };
 })();

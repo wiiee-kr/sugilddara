@@ -4,18 +4,134 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>UI 카탈로그 · 수길따라</title>
-<link rel="stylesheet" href="styles/ui-catalog.css">
-<script src="scripts/ui-catalog.js" defer></script>
+<link rel="stylesheet" href="styles/ui-catalog.css?v=screen-flow">
+<script src="scripts/ui-catalog.js?v=screen-flow" defer></script>
 </head>
 <body class="catalog">
 <div class="catalog-layout">
   <aside class="catalog-sidebar">
     <header class="catalog-brand"><h1><strong>수길따라</strong> UI 카탈로그</h1></header>
+    <section class="catalog-screen-menu" aria-labelledby="catalog-screen-title">
+      <h2 id="catalog-screen-title">화면 보기</h2>
+      <a class="catalog-map-link" href="#map">사이트맵 · IA 보기</a>
+      <a id="catalog-manager-one" href="index.html#guide" target="_blank" rel="noopener noreferrer">여행 준비 1안 보기 (새 탭)</a>
+      <a id="catalog-manager-two" href="manager-v2.html" target="_blank" rel="noopener noreferrer">여행 준비 2안 보기 (새 탭)</a>
+    </section>
     <label for="catalog-search">컴포넌트 검색</label>
     <input id="catalog-search" type="search" placeholder="이름 또는 사용 페이지">
     <nav id="catalog-list" aria-label="컴포넌트"></nav>
   </aside>
   <main class="catalog-main">
+    <section id="catalog-map" class="catalog-map" hidden aria-labelledby="catalog-map-title">
+      <header class="catalog-map-header">
+        <p class="catalog-kicker">현재 프로토타입 기준</p>
+        <h2 id="catalog-map-title">수길따라 사이트맵 · IA</h2>
+        <p>하단 메뉴를 시작으로 화면이 어디에 속하고, 다음에 어디로 이어지는지 정리했어요. 링크가 있는 화면 이름을 누르면 해당 미리보기가 새 탭으로 열립니다.</p>
+      </header>
+      <nav class="catalog-map-jump" aria-label="사이트맵 구역">
+        <a href="#map-flow">스크린플로우</a><a href="#map-home">홈 · 여행지</a><a href="#map-guide">가이드 · 여행 준비</a><a href="#map-community">커뮤니티</a><a href="#map-my">마이</a><a href="#map-tools">별도 화면</a>
+      </nav>
+      <section id="map-flow" class="catalog-flow" aria-labelledby="map-flow-title">
+        <header class="catalog-flow-heading"><div><p class="catalog-kicker">한눈에 보는 이동 흐름</p><h3 id="map-flow-title">수길따라 스크린플로우</h3></div><p>위에서 아래로 이동합니다. 색이 있는 화면 이름을 누르면 미리보기가 열립니다.</p></header>
+        <div class="catalog-flow-root"><span>수길따라 웹</span><small>하단 메뉴</small></div>
+        <div class="catalog-flow-branches" aria-label="하단 메뉴 네 갈래">
+          <article class="catalog-flow-branch">
+            <h4><a href="index.html#home" target="_blank" rel="noopener noreferrer">홈</a></h4>
+            <ol><li><span>여행지 목록</span></li><li><span>국가 상세</span></li><li><span>일자별 코스</span></li><li><span>장소 상세</span></li></ol>
+            <p>검색·여행 시리즈에서도 국가나 장소로 이동</p>
+          </article>
+          <article class="catalog-flow-branch catalog-flow-branch--guide">
+            <h4><a href="index.html#guide" target="_blank" rel="noopener noreferrer">가이드</a></h4>
+            <ol><li><span>내 여행 목록</span></li><li><span>여행 준비 만들기</span></li><li><span>저장한 여행</span></li><li><span>출국 전 준비</span></li></ol>
+            <p>만들기는 1안·2안으로 나뉨</p>
+          </article>
+          <article class="catalog-flow-branch">
+            <h4><a href="community.html#/" target="_blank" rel="noopener noreferrer">커뮤니티</a></h4>
+            <ol><li><span>게시글 목록</span></li><li><span>게시글 상세</span></li><li><span>댓글·투표</span></li></ol>
+            <p>목록에서 검색·글쓰기 가능</p>
+          </article>
+          <article class="catalog-flow-branch">
+            <h4><a href="mypage.html" target="_blank" rel="noopener noreferrer">마이</a></h4>
+            <ol><li><span>마이페이지</span></li><li><span>북마크·내 활동</span></li><li><span>설정</span></li></ol>
+            <p>내 활동은 커뮤니티 화면으로 연결</p>
+          </article>
+        </div>
+        <div class="catalog-flow-variants">
+          <h4>여행 준비 만들기에서 나뉘는 흐름</h4>
+          <div class="catalog-flow-variant-grid">
+            <article><h5><a href="index.html#guide/new" target="_blank" rel="noopener noreferrer">1안 열기</a></h5><ol class="catalog-flow-steps"><li>나라 선택</li><li>도시·기간 선택</li><li>여행 저장</li><li>기본 준비</li></ol><p>항공권·숙소를 각각 시세 확인 또는 등록으로 이어갑니다.</p></article>
+            <article><h5><a href="manager-v2.html" target="_blank" rel="noopener noreferrer">2안 열기</a></h5><ol class="catalog-flow-steps"><li>나라 선택</li><li>도시 선택</li><li>날짜 선택</li><li>여행 저장</li><li>여권 확인</li><li>항공권</li><li>숙소</li><li>입국신고</li></ol><p>휴대폰 인터넷·필수 준비물은 준비 목록에 표시됩니다.</p></article>
+          </div>
+        </div>
+      </section>
+      <div class="catalog-map-note"><strong>읽는 방법</strong><span><b>바로 열기</b>는 현재 주소로 열 수 있는 화면입니다. <b>저장 후</b>는 여행을 만든 뒤에 생기는 화면입니다. <b>별도 시연</b>은 하단 메뉴 밖에 있는 페이지입니다.</span></div>
+
+      <section id="map-home" class="catalog-map-group" aria-labelledby="map-home-title">
+        <div class="catalog-map-group-head"><span class="catalog-map-number">01</span><div><h3 id="map-home-title">홈 · 여행지 탐색</h3><p>여행지를 찾고 영상 속 코스와 장소를 살펴보는 흐름</p></div></div>
+        <ol class="catalog-map-tree">
+          <li><div class="catalog-map-node"><a href="index.html#home" target="_blank" rel="noopener noreferrer">홈 · 여행지 목록</a><code>index.html#home</code><span class="catalog-map-badge">바로 열기</span></div><p>대륙별 국가 목록에서 여행지를 고릅니다.</p>
+            <ol>
+              <li><div class="catalog-map-node"><a href="index.html#search" target="_blank" rel="noopener noreferrer">여행지·방문 장소 검색</a><code>#search</code></div><p>검색 결과에서 국가 또는 방문 장소로 이동합니다.</p></li>
+              <li><div class="catalog-map-node"><a href="index.html#country/la" target="_blank" rel="noopener noreferrer">국가 상세 · 여행 코스</a><code>#country/{국가 코드}</code></div><p>방문 지역, 여행 영상, 일자별 코스를 봅니다. 일본은 수길코스 소개 화면을 사용합니다.</p>
+                <ol>
+                  <li><div class="catalog-map-node"><span>일자·코스 상세</span><code>#country/{국가}/{코스}/{일자}</code></div><p>방문 순서와 각 장소를 확인합니다.</p></li>
+                  <li><div class="catalog-map-node"><span>장소 상세</span><code>#country/{국가}/{코스}/{일자}/{장소}</code></div><p>장소 설명, 지도, 영상 위치를 확인합니다.</p></li>
+                </ol>
+              </li>
+              <li><div class="catalog-map-node"><span>여행 시리즈 → 코스 → 장소</span><code>#series/{시리즈} → #course/{코스}/{일자} → #visit/{코스}/{장소}</code></div><p>시리즈나 검색 결과에서 코스·장소에 바로 들어가는 경로입니다.</p></li>
+            </ol>
+          </li>
+        </ol>
+      </section>
+
+      <section id="map-guide" class="catalog-map-group" aria-labelledby="map-guide-title">
+        <div class="catalog-map-group-head"><span class="catalog-map-number">02</span><div><h3 id="map-guide-title">가이드 · 내 여행 준비</h3><p>여행을 만들고 출국 전 준비를 이어가는 흐름</p></div></div>
+        <ol class="catalog-map-tree">
+          <li><div class="catalog-map-node"><a href="index.html#guide" target="_blank" rel="noopener noreferrer">가이드 · 내 여행 목록</a><code>index.html#guide</code><span class="catalog-map-badge">바로 열기</span></div><p>저장된 여행을 고르거나 새 여행을 만듭니다. 저장된 여행이 없으면 나라 선택을 보여줍니다.</p>
+            <ol>
+              <li><div class="catalog-map-node"><a href="index.html#guide/new" target="_blank" rel="noopener noreferrer">여행 준비 1안 · 나라 선택</a><code>#guide/new</code></div><p>나라 선택 → 도시·기간 선택 → 여행 저장</p></li>
+              <li><div class="catalog-map-node"><a href="manager-v2.html" target="_blank" rel="noopener noreferrer">여행 준비 2안 · 나라 선택</a><code>index.html?manager=2#guide</code></div><p>나라 → 도시 → 날짜를 한 질문씩 선택한 뒤 여행을 저장합니다. 2안 목록은 1안과 분리해 보여줍니다.</p></li>
+              <li><div class="catalog-map-node"><span>여행 상세 · 준비 목록</span><code>#guide/trip/{여행 ID}</code><span class="catalog-map-badge catalog-map-badge--saved">저장 후</span></div><p>저장한 여행의 일정과 준비 상태를 확인합니다. 1안은 기본 준비·도착 후 안내를, 2안은 순서대로 할 일을 보여줍니다.</p>
+                <ol>
+                  <li><div class="catalog-map-node"><span>일정 수정</span><code>…/edit</code></div></li>
+                  <li><div class="catalog-map-node"><span>1안 · 항공권 시세 / 등록</span><code>…/flight-estimate · …/flight-confirmation</code></div></li>
+                  <li><div class="catalog-map-node"><span>1안 · 숙소 시세 / 등록</span><code>…/stay-estimate · …/stay-confirmation</code></div></li>
+                  <li><div class="catalog-map-node"><span>2안 · 여권 → 항공권 → 숙소 → 입국신고</span><code>…/passport → …/flight-booking → …/stay-booking → …/entry</code></div><p>항공권·숙소 단계에서 시세 화면으로도 갈 수 있습니다. 휴대폰 인터넷·필수 준비물은 현재 준비 목록에 표시됩니다.</p></li>
+                </ol>
+              </li>
+            </ol>
+          </li>
+        </ol>
+      </section>
+
+      <section id="map-community" class="catalog-map-group" aria-labelledby="map-community-title">
+        <div class="catalog-map-group-head"><span class="catalog-map-number">03</span><div><h3 id="map-community-title">커뮤니티</h3><p>여행 이야기와 내 활동</p></div></div>
+        <ol class="catalog-map-tree"><li><div class="catalog-map-node"><a href="community.html#/" target="_blank" rel="noopener noreferrer">게시글 목록</a><code>community.html#/</code><span class="catalog-map-badge">바로 열기</span></div><p>이야기 목록에서 검색·글쓰기로 들어갑니다.</p><ol>
+          <li><div class="catalog-map-node"><a href="community.html#/search" target="_blank" rel="noopener noreferrer">게시글 검색</a><code>#/search</code></div></li>
+          <li><div class="catalog-map-node"><a href="community.html#/write" target="_blank" rel="noopener noreferrer">글쓰기</a><code>#/write</code></div></li>
+          <li><div class="catalog-map-node"><span>게시글 상세 · 댓글 · 투표 · 수정</span><code>#/post/{글 ID} · #/edit/{글 ID}</code></div></li>
+          <li><div class="catalog-map-node"><a href="community.html#/activity/posts" target="_blank" rel="noopener noreferrer">내 활동</a><code>#/activity/posts · comments · likes</code></div><p>마이에서도 작성한 글·댓글·좋아요한 글로 바로 들어갑니다.</p></li>
+          <li><div class="catalog-map-node"><a href="community.html#/blocked" target="_blank" rel="noopener noreferrer">차단한 사용자</a><code>#/blocked</code></div><p>마이의 설정에서 들어갑니다.</p></li>
+        </ol></li></ol>
+      </section>
+
+      <section id="map-my" class="catalog-map-group" aria-labelledby="map-my-title">
+        <div class="catalog-map-group-head"><span class="catalog-map-number">04</span><div><h3 id="map-my-title">마이 · 설정</h3><p>저장한 여행지와 내 계정·활동 확인</p></div></div>
+        <ol class="catalog-map-tree"><li><div class="catalog-map-node"><a href="mypage.html" target="_blank" rel="noopener noreferrer">마이페이지</a><code>mypage.html</code><span class="catalog-map-badge">바로 열기</span></div><p>북마크, 내 활동, 설정으로 이동합니다.</p><ol>
+          <li><div class="catalog-map-node"><a href="my-settings.html#bookmarks" target="_blank" rel="noopener noreferrer">북마크한 여행지</a><code>my-settings.html#bookmarks</code></div><p>저장한 국가 상세로 돌아갑니다.</p></li>
+          <li><div class="catalog-map-node"><a href="my-settings.html#settings" target="_blank" rel="noopener noreferrer">설정</a><code>#settings</code></div><p>알림, 내 계정, 공지사항, 이용 문의, 약관·개인정보 처리방침으로 이어집니다.</p></li>
+          <li><div class="catalog-map-node"><span>내 활동</span><code>community.html#/activity/{posts|comments|likes}</code></div></li>
+        </ol></li></ol>
+      </section>
+
+      <section id="map-tools" class="catalog-map-group" aria-labelledby="map-tools-title">
+        <div class="catalog-map-group-head"><span class="catalog-map-number">+</span><div><h3 id="map-tools-title">별도 화면 · 시연 자료</h3><p>현재 하단 메뉴의 독립 항목은 아니지만 파일이 있는 화면</p></div></div>
+        <div class="catalog-map-extras">
+          <article><h4>여행 도구</h4><ul><li><a href="flights.html" target="_blank" rel="noopener noreferrer">항공편</a> → <a href="flight-guide.html" target="_blank" rel="noopener noreferrer">공항 이용 안내</a></li><li><a href="departure-preview.html" target="_blank" rel="noopener noreferrer">인천공항 출국 안내</a></li><li><a href="packing.html" target="_blank" rel="noopener noreferrer">준비물 체크리스트</a></li></ul></article>
+          <article><h4>가이드·디자인 시연</h4><ul><li><a href="laos-guide-v2.html" target="_blank" rel="noopener noreferrer">라오스 기본 가이드 2안</a> · <a href="laos-guide.html" target="_blank" rel="noopener noreferrer">기존 화면</a></li><li><a href="guide-wireframe.html" target="_blank" rel="noopener noreferrer">라오스 여행 준비 와이어프레임</a></li><li><a href="ui-catalog.html" target="_blank" rel="noopener noreferrer">UI 컴포넌트 카탈로그</a></li></ul></article>
+        </div>
+      </section>
+    </section>
     <p id="catalog-load" role="status">미리보기 준비 중…</p>
     <section id="catalog-detail" hidden aria-labelledby="catalog-title">
       <header class="catalog-detail-header">

@@ -1044,14 +1044,24 @@ function setupStayEstimate(panel, trip) {
   render();
 }
 
-function setupFlightConfirmation(page, trip) {
+function setupFlightConfirmation(page, trip, { allowVoucher = true, nextRoute = '' } = {}) {
   const estimate = page.querySelector('.flight-confirmation-estimate-link');
   estimate.href = tripHash(trip.id) + '/flight-estimate';
+  estimate.hidden = Boolean(nextRoute);
+  const skip = page.querySelector('.flight-confirmation-skip');
+  const next = page.querySelector('.flight-confirmation-next');
+  skip.hidden = !nextRoute || Boolean(trip.flightConfirmation?.flightNumber);
+  next.closest('.saved-flight-next-cta').hidden = !nextRoute;
+  page.querySelector('.flight-guide-options .saved-flight-cta').hidden = Boolean(nextRoute);
+  if (nextRoute) {
+    next.href = nextRoute;
+  }
   const heading = page.querySelector('.flight-confirmation-heading');
   const intro = page.querySelector('.flight-confirmation-intro');
   const missingMessage = page.querySelector('.flight-lookup-message');
   const voucher = page.querySelector('#flight-confirmation-voucher');
   const alternative = voucher.closest('details');
+  alternative.hidden = !allowVoucher;
   const manual = page.querySelector('#flight-confirmation-manual');
   const flightNumber = manual.elements.flightNumber;
   const submit = manual.querySelector('[type="submit"]');
@@ -1066,6 +1076,19 @@ function setupFlightConfirmation(page, trip) {
   let checking = false;
   let manualRevision = 0;
 
+  skip.addEventListener('click', () => {
+    try {
+      const stored = JSON.parse(appStorage.getItem(tripStorageKey));
+      if (stored?.countryId !== trip.country.id || stored.managerVersion !== 2) throw new Error('Trip unavailable');
+      appStorage.setItem(tripStorageKey, JSON.stringify({
+        ...stored, bookings: { ...stored.bookings, flight: 'pending' }
+      }));
+      location.hash = nextRoute;
+    } catch {
+      status.textContent = '선택을 저장하지 못했어요. 다시 눌러 주세요.';
+    }
+  });
+
   function updateSubmit() {
     submit.disabled = checking || !flightNumber.value.trim();
   }
@@ -1078,9 +1101,10 @@ function setupFlightConfirmation(page, trip) {
     missingMessage.hidden = !missing;
     summary.hidden = true;
     manual.hidden = false;
-    alternative.hidden = false;
+    alternative.hidden = !allowVoucher;
     alternative.open = missing;
-    estimate.hidden = false;
+    estimate.hidden = Boolean(nextRoute);
+    skip.hidden = !nextRoute || Boolean(savedNumber);
     flightNumber.value = value;
     status.textContent = feedback;
     updateSubmit();
@@ -1133,12 +1157,22 @@ function setupFlightConfirmation(page, trip) {
     page.classList.add('flight-confirmation--saved');
   }
 
+  function showFlightWithoutRoute(number) {
+    summary.querySelector('.saved-flight-number').textContent = number;
+    routeText.textContent = '출발·도착 공항 정보는 아직 확인되지 않았어요.';
+    const unavailable = summary.querySelector('.flight-guide-unavailable');
+    unavailable.textContent = '편명은 저장됐어요. 공항 정보가 확인되면 공항 이용 안내를 볼 수 있어요.';
+    unavailable.hidden = false;
+    edit.hidden = false;
+  }
+
   async function checkSavedFlight() {
     heading.hidden = true;
     intro.hidden = true;
     manual.hidden = true;
     alternative.hidden = true;
     estimate.hidden = true;
+    skip.hidden = true;
     edit.hidden = true;
     guideOptions.hidden = true;
     summary.hidden = false;
@@ -1146,8 +1180,13 @@ function setupFlightConfirmation(page, trip) {
       showEntry({ missing: true });
       return;
     }
+    if (nextRoute) page.classList.add('flight-confirmation--saved');
     if (typeof savedRoute === 'string' && savedRoute.trim()) {
       showVerifiedFlight(savedNumber, savedRoute);
+      return;
+    }
+    if (nextRoute) {
+      showFlightWithoutRoute(savedNumber);
       return;
     }
     routeText.textContent = '출발·도착 공항을 조회하고 있어요.';
@@ -1155,12 +1194,14 @@ function setupFlightConfirmation(page, trip) {
     try {
       route = await lookupRoute(savedNumber);
     } catch {
-      showEntry({ value: savedNumber, feedback: '공항 정보를 불러오지 못했어요. 잠시 후 다시 확인해 주세요.' });
+      if (nextRoute) showFlightWithoutRoute(savedNumber);
+      else showEntry({ value: savedNumber, feedback: '공항 정보를 불러오지 못했어요. 잠시 후 다시 확인해 주세요.' });
       return;
     }
     if (!page.isConnected) return;
     if (!route) {
-      showEntry({ missing: true });
+      if (nextRoute) showFlightWithoutRoute(savedNumber);
+      else showEntry({ missing: true });
       return;
     }
     showVerifiedFlight(savedNumber, route);
@@ -1203,9 +1244,9 @@ function setupFlightConfirmation(page, trip) {
     submit.textContent = '편명 확인 중이에요';
     status.textContent = '';
     updateSubmit();
-    let route;
+    let route = number === savedNumber && typeof savedRoute === 'string' ? savedRoute : '';
     try {
-      route = await lookupRoute(number);
+      if (!route && !nextRoute) route = await lookupRoute(number);
     } catch {
       status.textContent = '공항 정보를 불러오지 못했어요. 잠시 후 다시 확인해 주세요.';
       return;
@@ -1216,7 +1257,7 @@ function setupFlightConfirmation(page, trip) {
       updateSubmit();
     }
     if (!page.isConnected) return;
-    if (!route) {
+    if (!route && !nextRoute) {
       showEntry({ missing: true });
       return;
     }
@@ -1226,13 +1267,13 @@ function setupFlightConfirmation(page, trip) {
       appStorage.setItem(tripStorageKey, JSON.stringify({
         ...stored,
         bookings: { ...stored.bookings, flight: 'booked' },
-        flightConfirmation: { flightNumber: number, route }
+        flightConfirmation: { flightNumber: number, ...(route ? { route } : {}) }
       }));
     } catch {
       status.textContent = '저장하지 못했어요. 다시 눌러 주세요.';
       return;
     }
-    location.replace(tripHash(trip.id));
+    location.replace(nextRoute || tripHash(trip.id));
   });
 
   const voucherStatus = voucher.querySelector('[data-voucher-ocr-status]');
@@ -1329,7 +1370,7 @@ function stayNameRank(displayName, query) {
   return Infinity;
 }
 
-function setupStayConfirmation(page, trip) {
+function setupStayConfirmation(page, trip, { nextRoute = '' } = {}) {
   const form = page.querySelector('form');
   const name = form.elements.stayName;
   const status = form.querySelector('.flight-confirmation-save-status');
@@ -1357,7 +1398,11 @@ function setupStayConfirmation(page, trip) {
   const searchArea = [trip.country.name, trip.cities[0]].filter(Boolean).join(' ');
   fallback.href = trip.country.id === 'kr' ? 'https://hotels.naver.com/' : naverStayUrl(searchArea);
   const voucher = page.querySelector('#stay-confirmation-voucher');
-  page.querySelector('[data-stay-estimate]').href = tripHash(trip.id) + '/stay-estimate';
+  const estimate = page.querySelector('[data-stay-estimate]');
+  const skip = page.querySelector('.stay-confirmation-skip');
+  estimate.href = tripHash(trip.id) + '/stay-estimate';
+  estimate.hidden = Boolean(nextRoute);
+  skip.hidden = !nextRoute;
   name.value = selected?.name || trip.stayConfirmation?.name || '';
 
   function showSelectedAddress() {
@@ -1410,6 +1455,21 @@ function setupStayConfirmation(page, trip) {
   voucher.querySelector('[data-focus-stay-name]').addEventListener('click', () => name.focus());
   setupConfirmationFilePicker(voucher);
 
+  if (nextRoute) skip.addEventListener('click', () => {
+    try {
+      const key = tripKeyPrefix + trip.id;
+      const stored = JSON.parse(appStorage.getItem(key));
+      if (stored?.countryId !== trip.country.id || stored.managerVersion !== 2) throw new Error('Trip unavailable');
+      appStorage.setItem(key, JSON.stringify({
+        ...stored,
+        bookings: { ...stored.bookings, stay: 'pending' }
+      }));
+      location.replace(nextRoute);
+    } catch {
+      status.textContent = '저장하지 못했어요. 다시 눌러 주세요.';
+    }
+  });
+
   name.addEventListener('input', () => {
     selected = undefined;
     showSelectedAddress();
@@ -1438,7 +1498,7 @@ function setupStayConfirmation(page, trip) {
       status.textContent = '저장하지 못했어요. 다시 눌러 주세요.';
       return;
     }
-    location.replace(tripHash(trip.id));
+    location.replace(nextRoute || tripHash(trip.id));
   });
 }
 
@@ -1608,24 +1668,38 @@ function setupTripActions(trip) {
 
 function tripDetail(id, subpage) {
   const showEstimate = subpage === '/flight-estimate';
-  const showConfirmation = subpage === '/flight-confirmation';
+  const showConfirmation = subpage === '/flight-confirmation' || subpage === '/flight-booking';
   const showStayEstimate = subpage === '/stay-estimate';
   const showStayConfirmation = subpage === '/stay-confirmation';
   const subpageTitles = {
     '/flight-estimate': '항공권 시세',
+    '/flight-booking': '항공권',
     '/flight-confirmation': '항공권',
     '/stay-estimate': '숙소 시세',
     '/stay-confirmation': '숙소 등록'
   };
-  if (subpageTitles[subpage]) {
-    header(subpageTitles[subpage], tripHash(id), '기본준비로 돌아가기', { pageHeading: true });
-  } else header('여행 준비', '#guide', '내 여행 목록으로 돌아가기');
   let trip;
   try {
     trip = savedTrips().find(item => item.id === id);
   } catch {
     // Keep the route back to the collection available if storage is blocked.
   }
+  const v2Quest = trip?.managerVersion === 2;
+  if (subpageTitles[subpage]) {
+    const v2Return = v2Quest && (showEstimate ? '/flight-booking' : showConfirmation ? '/passport'
+      : showStayEstimate ? '/stay-booking' : showStayConfirmation ? '/flight-booking' : '');
+    const v2BackLabel = showEstimate ? '항공권 정보 등록으로 돌아가기' : showConfirmation ? '여권 확인으로 돌아가기'
+      : showStayEstimate ? '숙소 등록으로 돌아가기' : '항공권으로 돌아가기';
+    header(subpageTitles[subpage], tripHash(id) + (v2Return || ''),
+    v2Return ? v2BackLabel : '기본준비로 돌아가기',
+    { pageHeading: true });
+  } else if (v2Quest && subpage === '/passport') {
+    header('여행 준비', tripHash(id), '출국 전 준비 소개로 돌아가기');
+  } else if (v2Quest && subpage === '/stay-booking') {
+    header('여행 준비', tripHash(id) + '/flight-booking', '항공권으로 돌아가기');
+  } else if (v2Quest && subpage === '/entry') {
+    header('여행 준비', tripHash(id) + '/stay-booking', '숙소 등록으로 돌아가기');
+  } else header('여행 준비', '#guide', '내 여행 목록으로 돌아가기');
   if (!trip) {
     main.innerHTML = '<article class="guide-home"><p>저장된 여행을 찾을 수 없어요.</p><a class="trip-ready-primary" href="#guide">내 여행 목록 보기</a></article>';
     return;
@@ -1640,22 +1714,25 @@ function tripDetail(id, subpage) {
     setupStayEstimate(main.querySelector('.stay-estimate'), trip);
     return;
   }
-  if (showStayConfirmation) {
+  if (showStayConfirmation || (v2Quest && subpage === '/stay-booking')) {
     main.replaceChildren(document.getElementById('stay-confirmation-page').content.cloneNode(true));
-    setupStayConfirmation(main.querySelector('.flight-confirmation'), trip);
+    setupStayConfirmation(main.querySelector('.flight-confirmation'), trip,
+      { nextRoute: v2Quest ? tripHash(id) + '/entry' : '' });
     return;
   }
   if (showConfirmation) {
     main.replaceChildren(document.getElementById('flight-confirmation-page').content.cloneNode(true));
-    setupFlightConfirmation(main.querySelector('.flight-confirmation'), trip);
+    const confirmation = main.querySelector('.flight-confirmation');
+    confirmation.classList.toggle('flight-confirmation--v2', v2Quest);
+    setupFlightConfirmation(confirmation, trip, { allowVoucher: !v2Quest,
+      nextRoute: v2Quest ? tripHash(id) + '/stay-booking' : '' });
     return;
   }
   if (subpage === '/edit') {
     tripSetupPage(trip.country, tripHash(id), trip);
     return;
   }
-  if (questGuide && trip.managerVersion === 2) {
-    if (subpage === '/passport') header('여행 준비', tripHash(id), '출국 전 준비 소개로 돌아가기');
+  if (v2Quest) {
     document.title = trip.title + ' · 출국 전 준비 · 수길따라';
     renderManagerV2Quest(trip, subpage);
     return;
@@ -1723,7 +1800,7 @@ function render() {
   const countryRoute = /^#country\/([a-z]{2})(\/.*)?$/.exec(path);
   const setupRoute = /^#guide\/new\/([a-z]{2})(\/schedule)?$/.exec(path);
   const setupCountry = setupRoute && guideCountries.find(item => item.id === setupRoute[1]);
-  const tripRoute = /^#guide\/trip\/([a-z0-9-]+)(\/edit|\/passport|\/flight-estimate|\/flight-confirmation|\/stay-estimate|\/stay-confirmation)?$/.exec(path);
+  const tripRoute = /^#guide\/trip\/([a-z0-9-]+)(\/edit|\/passport|\/flight-booking|\/flight-estimate|\/flight-confirmation|\/stay-booking|\/stay-estimate|\/stay-confirmation|\/entry)?$/.exec(path);
   const country = countryRoute && travelCountries.find(item => item.id === countryRoute[1]);
   currentCountry = country;
   fromBookmarks = Boolean(country && params.get('from') === 'bookmarks');

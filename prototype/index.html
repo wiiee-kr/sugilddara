@@ -17,7 +17,7 @@
 <link rel="stylesheet" href="styles/activity-tabs.css">
 <link rel="stylesheet" href="styles/dialog-actions.css">
 <link rel="stylesheet" href="styles/flight-options.css?v=design-radius">
-<link rel="stylesheet" href="styles/journeys.css?v=stay-registration-spacing">
+<link rel="stylesheet" href="styles/journeys.css?v=stay-booking-step">
 <link rel="stylesheet" href="styles/destination-list.css?v=thumbnail-2px">
 <script src="scripts/search-field.js" defer></script>
 <script src="scripts/travel-series.js?v=visible-countries" defer></script>
@@ -32,14 +32,14 @@
 <script src="scripts/regional-stay-locations.js" defer></script>
 <script src="scripts/flights.js?v=automatic-flight-direction" defer></script>
 <script src="scripts/manager-v2.js?v=guide-v2-steps" defer></script>
-<script src="scripts/manager-v2-quests.js?v=task-preview-3d" defer></script>
-<script src="scripts/journeys.js?v=wireframe-cover" defer></script>
+<script src="scripts/manager-v2-quests.js?v=stay-booking-direct-2" defer></script>
+<script src="scripts/journeys.js?v=flight-next-cta" defer></script>
 <link rel="stylesheet" href="styles/network-error.css">
 <script src="scripts/network-error.js" defer></script>
 <link rel="stylesheet" href="styles/focus.css?v=keyboard-navigation">
 <script src="scripts/focus.js" defer></script>
 <link rel="stylesheet" href="styles/viewport.css?v=floating-row">
-<link rel="stylesheet" href="styles/manager-v2.css?v=task-preview-3d">
+<link rel="stylesheet" href="styles/manager-v2.css?v=stay-booking-step">
 </head>
 <body>
 <div class="journey-app app-viewport">
@@ -192,6 +192,9 @@
       </div>
       <button class="flight-confirmation-text-button saved-flight-edit" type="button" hidden>항공편 정보 수정하기</button>
       <p class="flight-guide-unavailable" hidden>공항 이용 안내는 인천공항에서 출발하거나 인천공항에 도착하는 항공편에 제공돼요.</p>
+      <footer class="saved-flight-cta saved-flight-next-cta" hidden>
+        <a class="trip-ready-primary flight-confirmation-next" href="#guide">다음 - 숙소 등록으로 넘어가기</a>
+      </footer>
       <dialog id="calendar" aria-labelledby="calendar-title">
         <h2 id="calendar-title" tabindex="-1" autofocus>날짜 선택</h2>
         <div class="month-nav"><button type="button" id="prev-month" aria-label="이전 달">‹</button><strong id="month" aria-live="polite"></strong><button type="button" id="next-month" aria-label="다음 달">›</button></div>
@@ -218,6 +221,7 @@
       </div>
     </details>
     <a class="flight-confirmation-estimate-link" href="#guide">아직 예매 전이라면 항공권 시세 보기</a>
+    <button class="flight-confirmation-skip" type="button" hidden>아직이요, 숙소 예약 확인하기</button>
   </article>
 </template>
 <template id="stay-confirmation-page">
@@ -254,6 +258,7 @@
       <p class="stay-selected-address" hidden></p>
       <button type="submit" class="trip-ready-primary">숙소 등록하기</button>
       <a class="trip-ready-secondary stay-estimate-button" href="#guide" data-stay-estimate>아직 예약 전이라면 숙소 찾아보기</a>
+      <button type="button" class="trip-ready-secondary stay-estimate-button stay-confirmation-skip" hidden>아직 예약 전이에요, 다음 준비로 넘어가기</button>
       <p class="flight-confirmation-save-status" role="status"></p>
     </form>
   </article>

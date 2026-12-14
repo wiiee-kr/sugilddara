@@ -241,10 +241,23 @@
 .manager-v2__step-line { display: flex; align-items: center; justify-content: space-between; gap: 12px; color: var(--v2-blue); font-weight: 600; }
 .manager-v2__step-line .manager-v2__eyebrow { margin: 0; }
 .manager-v2__passport .manager-v2__title { margin-top: 26px; }
-.manager-v2__passport-card { margin-top: 24px; padding: 18px; border-radius: 18px; background: #eef7fd; }
-.manager-v2__passport-card p { margin: 0; word-break: keep-all; }
-.manager-v2__passport-card svg { display: block; width: min(100%, 230px); height: 160px; margin: 12px auto 0; }
-.manager-v2__passport-note { margin-top: 18px; color: var(--v2-muted); word-break: keep-all; }
+.manager-v2__passport-card { margin-top: 24px; padding: 18px 14px 22px; border-radius: 18px; background: #eef7fd; }
+.manager-v2__passport-instruction { margin: 0; font-size: 1.375rem; line-height: 1.45; word-break: keep-all; }
+.manager-v2__passport-instruction strong { color: var(--ds-primary-pressed); font-weight: 600; }
+.manager-v2__passport-image { display: block; width: min(100%, 385px); height: auto; margin: 20px auto 0; }
+.manager-v2__passport-note { margin: 22px 0 0; color: var(--v2-muted); word-break: keep-all; }
+.manager-v2--quest:has(.manager-v2__passport) .manager-v2__primary { border-color: var(--ds-product-primary); background: var(--ds-product-primary); }
+.manager-v2--quest:has(.manager-v2__passport) .manager-v2__secondary { border-color: var(--button-outlined-tertiary-border-default); color: var(--button-outlined-tertiary-label-default); }
+.manager-v2__stay-booking .manager-v2__title, .manager-v2__entry .manager-v2__title { margin-top: 26px; }
+.manager-v2__stay-booking .manager-v2__hint, .manager-v2__entry .manager-v2__hint { margin-top: 16px; }
+.manager-v2__branch-options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.manager-v2__branch-options button {
+  display: grid; align-content: center; gap: 4px; min-height: 82px; padding: 10px 8px;
+  border: 1px solid var(--button-outlined-tertiary-border-default); border-radius: 12px;
+  background: white; color: var(--v2-ink); text-align: center; word-break: keep-all;
+}
+.manager-v2__branch-options button strong, .manager-v2__branch-options button span { font-size: 1.1875rem; line-height: 1.3; }
+.manager-v2__branch-options button span { color: var(--v2-muted); }
 .manager-v2__text-link {
   display: flex; align-items: center; justify-content: center;
   min-height: 48px; padding: 8px 12px;

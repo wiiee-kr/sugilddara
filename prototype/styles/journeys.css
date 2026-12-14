@@ -791,6 +791,10 @@ button { cursor: pointer; }
   border-radius: 16px;
   background: var(--ds-grayscale-50, #f5f5f5);
 }
+.flight-confirmation--v2 #flight-confirmation-manual {
+  border: 0;
+  background: var(--blue-wash);
+}
 .flight-confirmation-upload > p { color: var(--muted); }
 .flight-confirmation-picker { position: relative; display: block; }
 .flight-confirmation-picker input { position: absolute; width: 1px; height: 1px; opacity: 0; }
@@ -899,6 +903,13 @@ button { cursor: pointer; }
   text-align: center;
   text-decoration: underline;
   text-underline-offset: 3px;
+}
+.flight-confirmation--v2 > .flight-confirmation-estimate-link { color: var(--muted); }
+.flight-confirmation-skip {
+  width: 100%; min-height: 56px; padding: 12px 16px;
+  border: 1px solid var(--button-outlined-tertiary-border-default); border-radius: 12px;
+  background: white; color: var(--ink); font: inherit; font-weight: 600;
+  line-height: 1.35; text-align: center; word-break: keep-all;
 }
 
 #journey:has(> .stay-estimate):has(+ .app-nav[hidden]) { padding-bottom: 0; }
