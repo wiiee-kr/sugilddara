@@ -71,7 +71,7 @@
     const cards = groups.map((group, i) => `<section class="gv3-card gv3-stage-card" data-stage="${group.stage}" ${!state.showAll && !visible.includes(group.stage) ? 'hidden' : ''}>
       <span class="gv3-stage-label">${i + 1}단계 · ${group.count}</span><h2>${group.title}</h2><p>${group.summary}</p>
       <a class="gv3-primary" href="#v3/${group.first}">${group.cta} →</a></section>`).join('');
-    main.innerHTML = `<header class="gv3-head"><p class="gv3-eyebrow">오사카 맞춤 가이드 · 3안</p><h1>지금 필요한 여행준비부터 보세요</h1><p>여행 일정에 따라 필요한 단계를 먼저 보여드려요.</p></header>
+    main.innerHTML = `<header class="gv3-head"><p class="gv3-eyebrow">오사카 맞춤 가이드</p><h1>지금 필요한 여행준비부터 보세요</h1><p>여행 일정에 따라 필요한 단계를 먼저 보여드려요.</p></header>
       ${card('내 여행 일정 입력', `<p>일본 오사카 여행 예시예요. 실제 여행 날짜를 넣어 보세요.</p>
         <label class="gv3-field">출발 일시<input id="gv3-depart" type="datetime-local" value="${esc(state.depart)}"></label>
         <label class="gv3-field">귀국 일시<input id="gv3-arrival" type="datetime-local" value="${esc(state.arrival)}"></label>
@@ -195,7 +195,7 @@
     const id = location.hash.replace(/^#v3\//, '') || 'home';
     const valid = id === 'home' || Object.hasOwn(pages, id) ? id : 'home';
     back.hidden = valid === 'home';
-    document.title = (valid === 'home' ? '여행준비 3안' : pages[valid][1]) + ' · 수길따라';
+    document.title = (valid === 'home' ? '여행준비' : pages[valid][1]) + ' · 수길따라';
     if (valid === 'home') renderHome(); else renderPage(valid);
     main.scrollTop = 0;
   }
