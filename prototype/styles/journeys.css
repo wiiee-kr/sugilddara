@@ -464,9 +464,9 @@ button { cursor: pointer; }
 .laos-group-meta { margin-bottom: 18px; color: #354758; line-height: 1.45; }
 .laos-group-cover { position: relative; margin: 0 2px 12px 0; isolation: isolate; }
 .laos-group-cover.is-multi-video { --stack-back-offset: 15px; margin-bottom: calc(12px + var(--stack-back-offset)); }
-.laos-group-cover.is-multi-video::before, .laos-group-cover__stack { content: ''; position: absolute; left: 3%; right: 3%; height: 100%; border-radius: 15px; background: #cfd4d9; }
-.laos-group-cover.is-multi-video::before { top: var(--stack-back-offset); z-index: -2; }
-.laos-group-cover__stack { top: 8px; z-index: -1; background: #dce1e5; }
+.laos-group-cover.is-multi-video::before, .laos-group-cover__stack { content: ''; position: absolute; left: 0; height: 100%; border-radius: 15px; }
+.laos-group-cover.is-multi-video::before { top: var(--stack-back-offset); width: 42%; z-index: -2; background: #dce1e5; }
+.laos-group-cover__stack { top: 8px; width: 70%; z-index: -1; background: #cfd4d9; }
 .laos-group-cover img { display: block; width: 100%; aspect-ratio: 16/9; object-fit: cover; border-radius: 15px; background: #dce1e5; }
 .laos-group-cover__count { position: absolute; right: 10px; bottom: 10px; padding: 3px 10px; border-radius: 8px; background: rgb(20 30 40 / 85%); color: white; font-weight: 600; }
 .laos-group-card h3 { margin-bottom: 8px; font-size: 1.4rem; line-height: 1.35; }
