@@ -75,10 +75,11 @@ function renderBookmarks() {
             const href = 'index.html#country/' + country.id + '/trip/' + group.id +
               (country.id === 'la' ? '/video/' + (index + 1) : '') + '?from=bookmarks&scene=' + encodeURIComponent(scene.id);
             const time = Number.isFinite(scene.seconds) ? '영상 ' + bookmarkTime(scene.seconds) + '부터 보기' : '영상에서 보기';
+            const shortTime = Number.isFinite(scene.seconds) ? '영상 ' + bookmarkTime(scene.seconds) + ' 보기' : '영상 보기';
             return '<li><a href="' + href + '" aria-label="' + bookmarkEscape(scene.title) + ', ' +
               bookmarkEscape(group.title) + ', ' + time + '"><span class="bookmarked-spot__number" aria-hidden="true">' +
               bookmarkEscape(scene.number) + '</span><span class="bookmarked-spot__text"><strong>' +
-              bookmarkEscape(scene.title) + '</strong><span>' + bookmarkEscape(scene.kind || '스팟') + ' · ' + time +
+              bookmarkEscape(scene.title) + '</strong><span>' + shortTime +
               '</span></span>' + bookmarkChevron + '</a></li>';
           }).join('') + '</ul></div>').join('') + '</section>';
     }).join('');
