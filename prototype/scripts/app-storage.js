@@ -17,7 +17,7 @@ window.appStorage = (() => {
   if (!token) {
     try { token = browser.getItem(pairingKey); } catch { /* Opening a share link needs no browser storage. */ }
   }
-  const localPreview = location.port === '5504' &&
+  const localPreview =
     /^(localhost|127(?:\.\d+){3}|10(?:\.\d+){3}|192\.168(?:\.\d+){2}|172\.(?:1[6-9]|2\d|3[01])(?:\.\d+){2}|\[::1\]|[\w.-]+\.local)$/.test(address.hostname);
   if (!localPreview && !token) return browser;
 
@@ -28,7 +28,7 @@ window.appStorage = (() => {
   let connected = false;
   let polling = false;
   let notice;
-  const appKey = /^(?:sugilddara\.manager\.trip\.[a-z0-9-]+|sugilddara\.bookmarks\.country\.[a-z]+|sugilddara\.bookmarks\.trip\.la\.[a-z-]+|sugilddara\.notification-settings\.v1|sugilddara-packing-v1|chabak-profile-v1|chabak-community-(?:v1|latest-v2(?:-draft)?))$/;
+  const appKey = /^(?:sugilddara\.manager\.trip\.[a-z0-9-]+|sugilddara\.bookmarks\.country\.[a-z]+|sugilddara\.bookmarks\.trip\.(?:la|jp)\.[a-z-]+|sugilddara\.bookmarks\.scene\.[A-Za-z0-9_-]+\.[a-z0-9-]+|sugilddara\.notification-settings\.v1|sugilddara-packing-v1|chabak-profile-v1|chabak-community-(?:v1|latest-v2(?:-draft)?))$/;
 
   function status(message, blocking = false) {
     if (!document.body) {
@@ -80,17 +80,7 @@ window.appStorage = (() => {
   }
 
   function connect() {
-    let rows;
-    try {
-      rows = post('connect', {});
-    } catch (error) {
-      // The already-running preview serves static HTML on 5504 and the same
-      // SQLite database on 5505. Keep it usable until its next normal launch.
-      if (!localPreview || ![404, 501].includes(error.status)) throw error;
-      api = new URL(location.origin);
-      api.port = String(Number(address.port) + 1);
-      rows = post('connect', {});
-    }
+    let rows = post('connect', {});
     const missing = Object.create(null);
     try {
       for (const key of browser.keys()) {
@@ -132,7 +122,7 @@ window.appStorage = (() => {
       status('공유 데이터를 열지 못했어요. 맥의 서버와 Wi-Fi 연결을 확인한 뒤 다시 불러와 주세요.', true);
     }
   } else {
-    status('이 기기에서 처음 열 때는 맥의 주소창에 표시된 공유 링크를 열어 주세요.', true);
+    status('북마크를 함께 보려면 8767번 포트의 공유 링크를 열어 주세요.', true);
   }
 
   function write(key, value) {

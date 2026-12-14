@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta name="referrer" content="no-referrer">
-<script src="scripts/app-storage.js?v=shared-workspace"></script>
+<script src="scripts/app-storage.js?v=one-shared-preview"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="icon" type="image/png" href="assets/icons/app-192.png">
@@ -17,12 +17,15 @@
 <link rel="stylesheet" href="styles/activity-tabs.css">
 <link rel="stylesheet" href="styles/dialog-actions.css">
 <link rel="stylesheet" href="styles/flight-options.css?v=design-radius">
-<link rel="stylesheet" href="styles/journeys.css?v=video-stack-widths">
+<link rel="stylesheet" href="styles/journeys.css?v=country-bookmark-appbar">
+<link rel="stylesheet" href="styles/episode-view.css?v=map-pin-layer-mobile">
 <link rel="stylesheet" href="styles/destination-list.css?v=thumbnail-2px">
 <script src="scripts/search-field.js" defer></script>
-<script src="scripts/laos-trips.js?v=first-and-return" defer></script>
+<script src="scripts/laos-trips.js?v=course-map-points-2" defer></script>
+<script src="scripts/episode-view.js?v=map-without-status-row" defer></script>
+<script src="scripts/japan-trips.js?v=tokyo-third-trip-scenes" defer></script>
 <script src="scripts/travel-series.js?v=visible-countries" defer></script>
-<script src="scripts/travel-countries.js?v=shared-preview" defer></script>
+<script src="scripts/travel-countries.js?v=japan-trips" defer></script>
 <script src="scripts/destination-row.js" defer></script>
 <script src="scripts/film-itineraries.js?v=google-course-maps" defer></script>
 <script src="scripts/date-range.js?v=local-day" defer></script>
@@ -32,7 +35,7 @@
 <script src="scripts/nagoya-stays.js?v=locations" defer></script>
 <script src="scripts/regional-stay-locations.js" defer></script>
 <script src="scripts/flights.js?v=automatic-flight-direction" defer></script>
-<script src="scripts/journeys.js?v=laos-course-stack" defer></script>
+<script src="scripts/journeys.js?v=country-bookmark-appbar" defer></script>
 <link rel="stylesheet" href="styles/network-error.css">
 <script src="scripts/network-error.js" defer></script>
 <link rel="stylesheet" href="styles/focus.css?v=keyboard-navigation">
@@ -49,17 +52,7 @@
 <a href="community.html#/"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="M5 3a3 3 0 0 0-3 3v12a3 3 0 0 0 3 3h14a3 3 0 0 0 3-3V6a3 3 0 0 0-3-3H5Zm1 4a1 1 0 0 0 0 2h12a1 1 0 0 0 0-2H6Zm0 4a1 1 0 0 0 0 2h12a1 1 0 0 0 0-2H6Zm0 4a1 1 0 0 0 0 2h7a1 1 0 0 0 0-2H6Z"/></svg>커뮤니티</a>
 <a href="mypage.html"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="7" r="4.5"/><path d="M3 21a9 9 0 0 1 18 0z"/></svg>마이</a>
 </nav>
-<footer class="country-bookmark-bar" hidden>
-  <p class="bookmark-toast" role="status" aria-atomic="true"></p>
-  <p id="start-trip-note">일본 여행 준비를 도와드릴게요.</p>
-  <div class="country-actions">
-    <button type="button" class="country-bookmark">
-      <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M19 21V7.8Q19 3 14.2 3H9.8Q5 3 5 7.8V21l7-4 7 4Z"/></svg>
-      <span>이 여행지 북마크해두기</span>
-    </button>
-    <button type="button" class="start-trip-button" aria-describedby="start-trip-note" aria-haspopup="dialog" aria-controls="trip-ready">내 여행 준비하기</button>
-  </div>
-</footer>
+<p class="bookmark-toast" role="status" aria-atomic="true"></p>
 <template id="guide-intro">
   <header class="guide-intro">
     <h1>어느 나라를 가시나요?</h1>
@@ -69,6 +62,7 @@
 <template id="laos-video-card-preview">
   <article class="laos-group-card">
     <div class="laos-group-card__top"><span class="laos-group-tag">첫 번째 여행</span></div>
+    <a class="laos-group-card__link" href="index.html#country/la/trip/first">
     <p class="laos-group-meta">본편 7편 · 몰아보기 1편 · 영상 공개 2024년</p>
     <div class="laos-group-cover is-multi-video">
       <span class="laos-group-cover__stack" aria-hidden="true"></span>
@@ -77,7 +71,7 @@
     </div>
     <h3>비엔티안에서 방비엥까지</h3>
     <p class="laos-group-route">비엔티안 <span aria-hidden="true">→</span> 팍세 <span aria-hidden="true">→</span> 방비엥</p>
-    <a class="laos-group-action" href="index.html#country/la/trip/first">첫 번째 여행 코스 자세히 보기</a>
+    </a>
   </article>
 </template>
 <template id="guide-country-picker">
@@ -101,13 +95,6 @@
     </section>
   </div>
 </template>
-<dialog id="trip-ready" class="trip-ready" aria-labelledby="trip-ready-title" aria-describedby="trip-ready-help">
-  <h2 id="trip-ready-title" tabindex="-1" autofocus>일본 여행을 준비할까요?</h2>
-  <p id="trip-ready-help">나중에도 화면 아래 두 번째 <strong>‘가이드’</strong>에서 여행을 준비할 수 있어요.</p>
-  <div class="guide-nav-preview" aria-hidden="true"></div>
-  <a class="trip-ready-primary" href="#guide">내 여행 준비 페이지로 가기</a>
-  <form method="dialog"><button type="submit" class="trip-ready-secondary">머무르기</button></form>
-</dialog>
 <template id="trip-price-estimate-page">
   <article class="flight-estimate">
     <div class="country-basics-chips flight-airport-chips" role="group" aria-label="공항 선택"></div>

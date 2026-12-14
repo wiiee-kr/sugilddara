@@ -68,32 +68,11 @@ button { cursor: pointer; }
   color: var(--muted); font-size: var(--type-label); line-height: 1.5;
 }
 .country-detail { padding-inline: 20px; }
-.country-bookmark-bar {
-  position: relative; flex: none; padding: 8px 16px calc(12px + env(safe-area-inset-bottom, 0px)); background: white;
-}
-.country-bookmark, .start-trip-button {
-  display: flex; align-items: center; justify-content: center; gap: 8px;
-  width: 100%; min-height: 48px; padding: 10px 16px;
-  border: var(--button-border-width-default) solid var(--ds-product-primary); border-radius: var(--radius-control-m);
-  background: white; color: var(--ds-product-primary); font-size: var(--type-body); font-weight: 600; line-height: 1.4;
-}
 .country-bookmark:active { color: var(--ds-primary-pressed); background: var(--blue-wash); }
 .country-bookmark.is-saved .icon { fill: currentColor; }
-.japan-course .country-region, .japan-course .trip-intro, .start-trip-bar {
+.country-bookmark.is-saved { color: var(--ds-primary-pressed); }
+.japan-course .country-region, .japan-course .trip-intro {
   font-size: max(var(--type-body), 1.1875rem);
-}
-.start-trip-bar { text-align: center; }
-.country-bookmark-bar:not(.start-trip-bar) :is(#start-trip-note, .start-trip-button),
-.start-trip-bar .country-bookmark span { display: none; }
-.start-trip-bar .country-actions { display: grid; grid-template-columns: 48px minmax(0, 1fr); gap: 8px; }
-.start-trip-bar .country-bookmark { padding: 0; color: var(--ds-primary-pressed); }
-.start-trip-bar .country-bookmark .icon { width: 24px; height: 24px; }
-#start-trip-note {
-  margin-bottom: 12px; color: var(--muted); line-height: 1.5; word-break: keep-all;
-  text-wrap: balance; overflow-wrap: anywhere;
-}
-.start-trip-button {
-  border: 0; background: var(--ds-primary-pressed); color: white; font-size: inherit;
 }
 .trip-ready {
   width: min(calc(100% - 32px), 378px);
@@ -106,18 +85,6 @@ button { cursor: pointer; }
 .trip-ready h2, .guide-trip-detail h1 { font-size: var(--type-title); line-height: 1.4; }
 .trip-ready p { margin-top: 8px; color: var(--muted); }
 .trip-ready strong { color: var(--ink); }
-.guide-nav-preview {
-  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); align-items: center;
-  margin: 20px 0 24px; padding: 6px;
-  border-radius: 32px; background: white; box-shadow: 0 1px 8px rgb(0 0 0 / 12%);
-}
-.guide-nav-preview > span { display: grid; place-items: center; }
-.guide-nav-preview svg { width: 24px; height: 24px; fill: #b5bbc1; }
-.guide-nav-preview .guide-nav-selected {
-  padding: 4px; border-radius: 18px; color: var(--blue-text); background: var(--blue-wash);
-  font-weight: 600; line-height: 1.3;
-}
-.guide-nav-selected svg { fill: currentColor; }
 .trip-ready-primary, .trip-ready-secondary, .guide-create {
   display: flex; align-items: center; justify-content: center;
   width: 100%; min-height: 48px; padding: 10px 12px;
@@ -433,7 +400,7 @@ button { cursor: pointer; }
 }
 .visit-japan-manual { width: 100%; margin-top: 8px; font: inherit; }
 .bookmark-toast {
-  position: absolute; z-index: 4; bottom: 100%; left: 50%; transform: translateX(-50%);
+  position: absolute; z-index: 5; bottom: calc(24px + env(safe-area-inset-bottom, 0px)); left: 50%; transform: translateX(-50%);
   width: max-content; max-width: calc(100% - 32px); border-radius: 10px;
   background: #222; color: white; font-size: var(--type-body); text-align: center; pointer-events: none;
 }
@@ -448,37 +415,56 @@ button { cursor: pointer; }
 .travel-notes li a { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; color: var(--blue-text); }
 .country-detail h1 .country-flag { font-size: .85em; }
 .laos-country, .laos-group-detail { font-size: max(var(--type-body), 1.1875rem); line-height: 1.5; word-break: keep-all; }
-.laos-country-intro { padding: 4px 20px 28px; }
+.laos-country-intro { padding: 4px 20px 24px; }
 .laos-country-intro h1 { font-size: 2rem; line-height: 1.3; letter-spacing: -.035em; }
 .laos-country-intro .country-flag { font-size: .8em; }
-.laos-country-intro > p:last-child { display: flex; gap: 12px; margin-top: 10px; }
+.laos-country-intro > p:last-child { display: flex; gap: 12px; margin-top: 8px; color: #626a73; }
 .laos-groups { padding: 28px 16px 48px; background: #f3f7fb; }
 .laos-groups > h2 { margin-bottom: 28px; font-size: 1.5rem; line-height: 1.35; }
 .laos-groups > ul { display: grid; gap: 52px; padding: 0; list-style: none; }
 .laos-group-card { min-width: 0; }
+.laos-group-card__link, .japan-group-card__link { display: block; color: inherit; text-decoration: none; }
+.laos-group-card__link:focus-visible, .japan-group-card__link:focus-visible { outline: 3px solid var(--ds-product-primary); outline-offset: 6px; border-radius: 10px; }
 .laos-group-card__top { display: flex; justify-content: space-between; align-items: center; gap: 16px; margin-bottom: 10px; }
 .laos-group-tag { display: inline-flex; align-items: center; min-height: 40px; padding: 3px 16px; border-radius: 999px; background: #e5eaf0; font-size: inherit; font-weight: 600; }
-.laos-group-bookmark { display: grid; place-items: center; flex: none; width: 48px; height: 48px; padding: 0; border: 0; background: transparent; color: #354758; }
-.laos-group-bookmark .icon { width: 28px; height: 28px; stroke-width: 1.6; }
-.laos-group-bookmark.is-saved .icon { fill: currentColor; }
 .laos-group-meta { margin-bottom: 18px; color: #354758; line-height: 1.45; }
 .laos-group-cover { position: relative; margin: 0 2px 12px 0; isolation: isolate; }
 .laos-group-cover.is-multi-video { --stack-back-offset: 15px; margin-bottom: calc(12px + var(--stack-back-offset)); }
-.laos-group-cover.is-multi-video::before, .laos-group-cover__stack { content: ''; position: absolute; left: 0; height: 100%; border-radius: 15px; }
-.laos-group-cover.is-multi-video::before { top: var(--stack-back-offset); width: 42%; z-index: -2; background: #dce1e5; }
-.laos-group-cover__stack { top: 8px; width: 70%; z-index: -1; background: #cfd4d9; }
+.laos-group-cover.is-multi-video::before, .laos-group-cover__stack { content: ''; position: absolute; height: 100%; border-radius: 15px; }
+.laos-group-cover.is-multi-video::before { top: var(--stack-back-offset); left: 10%; right: 10%; z-index: -2; background: #dce1e5; }
+.laos-group-cover__stack { top: 8px; left: 5%; right: 5%; z-index: -1; background: #c6cbd0; }
 .laos-group-cover img { display: block; width: 100%; aspect-ratio: 16/9; object-fit: cover; border-radius: 15px; background: #dce1e5; }
 .laos-group-cover__count { position: absolute; right: 10px; bottom: 10px; padding: 3px 10px; border-radius: 8px; background: rgb(20 30 40 / 85%); color: white; font-weight: 600; }
 .laos-group-card h3 { margin-bottom: 8px; font-size: 1.4rem; line-height: 1.35; }
 .laos-group-route { line-height: 1.5; overflow-wrap: anywhere; }
 .laos-group-route span { margin-inline: 3px; color: #566373; }
-.laos-group-action, .laos-compilation { display: flex; align-items: center; justify-content: center; min-height: 56px; margin-top: 20px; padding: 10px 16px; border: 1px solid #354758; border-radius: var(--radius-control-m); color: #354758; font-weight: 600; text-align: center; }
-.laos-group-action:active, .laos-compilation:active { background: #e5eaf0; }
+.laos-compilation { display: flex; align-items: center; justify-content: center; min-height: 56px; margin-top: 20px; padding: 10px 16px; border: 1px solid #354758; border-radius: var(--radius-control-m); color: #354758; font-weight: 600; text-align: center; }
+.laos-compilation:active { background: #e5eaf0; }
 .laos-group-detail { padding: 6px 20px 48px; }
 .laos-group-detail > h1 { margin-top: 14px; font-size: 1.65rem; line-height: 1.35; }
 .laos-group-detail__intro { margin-block: 12px; color: #354758; }
 .laos-group-detail > section { margin-top: 36px; }
 .laos-group-detail > section > h2 { margin-bottom: 16px; font-size: 1.4rem; }
+.laos-video-list-page { padding-top: 6px; }
+.laos-video-list-page > .laos-group-tag { min-height: 40px; }
+.laos-video-list-summary { margin-top: 12px; color: #626a73; }
+.laos-video-list-page > h1 { margin-top: 8px; font-size: 1.5rem; }
+.laos-video-list-page > .laos-group-route { margin-top: 8px; }
+.laos-video-list-page > section { margin-top: 44px; }
+.laos-video-list { display: grid; gap: 40px; padding: 0; list-style: none; }
+.laos-video-item { min-width: 0; }
+.laos-video-cover { position: relative; overflow: hidden; border-radius: 14px; background: #dce1e5; }
+.laos-video-cover img { display: block; width: 100%; aspect-ratio: 16/9; object-fit: cover; }
+.laos-video-facts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; color: #626a73; font-size: 1.1875rem; line-height: 1.4; }
+.laos-video-item > h2 { margin-top: 6px; font-size: 1.1875rem; font-weight: 700; line-height: 1.4; overflow-wrap: anywhere; }
+.laos-video-external-note { margin-top: 6px; color: #626a73; font-size: 1.1875rem; }
+.laos-video-compilation { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 76px; margin-top: 24px; padding: 12px 14px; border-radius: 14px; background: #e5eaf0; color: #191919; text-decoration: none; }
+.laos-video-compilation__copy { min-width: 0; }
+.laos-video-compilation strong, .laos-video-compilation small { display: block; font-size: 1.1875rem; line-height: 1.35; }
+.laos-video-compilation small { margin-top: 2px; color: #626a73; }
+.laos-video-compilation__action { flex: none; white-space: nowrap; font-size: 1.1875rem; font-weight: 600; }
+.laos-video-compilation__action span { margin-left: 2px; }
+.laos-video-compilation:active { background: #dce1e5; }
 .laos-episodes { display: grid; gap: 18px; padding: 0; list-style: none; }
 .laos-episodes > li { display: flex; gap: 14px; padding: 18px 16px; border: 1px solid var(--line); border-radius: 14px; background: white; }
 .laos-episode-number { flex: none; font-weight: 600; color: var(--ds-primary-pressed); }
@@ -489,6 +475,32 @@ button { cursor: pointer; }
 .laos-episode-content > a { display: inline-flex; align-items: center; gap: 6px; min-height: 48px; margin-top: 8px; color: var(--ds-primary-pressed); font-weight: 600; }
 .laos-compilation { gap: 8px; margin-top: 32px; }
 .laos-compilation .icon { width: 20px; height: 20px; }
+.japan-groups { padding-bottom: 48px; }
+.japan-trip-cover { margin-top: 24px; }
+.japan-trip-detail > .laos-compilation { margin-top: 20px; }
+.japan-group-card .laos-group-cover__count { top: 10px; left: 10px; right: auto; bottom: auto; }
+.japan-example, .japan-days { margin-top: 48px; }
+.japan-example { padding: 24px 20px; border-radius: 16px; background: white; }
+.japan-trip-detail .japan-example, .japan-trip-detail .japan-day li { background: #f3f7fb; }
+.japan-section-kicker { margin-bottom: 6px; color: #354758; font-weight: 600; }
+.japan-example h2, .japan-days > h2 { font-size: 1.5rem; line-height: 1.35; }
+.japan-example ol { display: grid; gap: 8px; margin: 20px 0; padding: 0; list-style: none; counter-reset: japan-example; }
+.japan-example li { display: flex; align-items: center; gap: 12px; counter-increment: japan-example; font-weight: 600; }
+.japan-example li::before { content: counter(japan-example); display: grid; flex: none; place-items: center; width: 36px; height: 36px; border-radius: 50%; background: #e5eaf0; color: #354758; }
+.japan-example li small { display: block; margin-top: 2px; color: #354758; font-size: 1.1875rem; font-weight: 400; line-height: 1.4; }
+.japan-example > p:nth-of-type(2), .japan-days > p { color: #354758; }
+.japan-walk-source { margin-top: 12px; color: #354758; }
+.japan-walk-source a { display: inline-flex; align-items: center; min-height: 44px; color: var(--ds-primary-pressed); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+.japan-days > p { margin-top: 8px; }
+.japan-day { margin-top: 28px; }
+.japan-day h3 { margin-bottom: 14px; font-size: 1.35rem; line-height: 1.4; }
+.japan-day ol { display: grid; gap: 12px; padding: 0; list-style: none; }
+.japan-day li { display: flex; gap: 14px; padding: 16px; border-radius: 14px; background: white; }
+.japan-stop-number { display: grid; flex: none; place-items: center; align-self: start; width: 32px; height: 32px; border-radius: 50%; background: #e5eaf0; color: #354758; font-weight: 600; }
+.japan-day li > div { min-width: 0; }
+.japan-day li strong { display: block; font-size: 1.1875rem; }
+.japan-day li p { margin-top: 4px; color: #354758; }
+.japan-day li a { display: inline-flex; align-items: center; gap: 6px; min-height: 48px; margin-top: 8px; color: var(--ds-primary-pressed); font-weight: 600; }
 .country-detail .day-chips { margin-inline: -20px; padding-inline: 20px; }
 .itinerary-picker { display: flex; gap: 16px; flex-wrap: wrap; margin-block: 12px; }
 .itinerary-picker [aria-current] { color: var(--blue-text); text-decoration: underline; }

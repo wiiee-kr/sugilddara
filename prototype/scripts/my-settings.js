@@ -1,28 +1,47 @@
 'use strict';
 
 function renderBookmarks() {
-  const list = document.querySelector('#bookmarks .destination-list');
-  const trips = document.querySelector('#bookmarks .bookmarked-trips');
+  const list = document.querySelector('#bookmarks .bookmarked-countries');
   const empty = document.querySelector('.bookmark-empty');
-  let message = '아직 북마크한 여행지가 없어요';
+  let message = '아직 저장한 나라나 스팟이 없어요';
   try {
-    list.innerHTML = travelCountries.filter(isCountryBookmarked)
-      .map(country => destinationRow(country, 'index.html#country/' + country.id + '?from=bookmarks')).join('');
-    trips.innerHTML = laosTravelGroups.filter(group => appStorage.getItem('sugilddara.bookmarks.trip.la.' + group.id) === '1')
-      .map(group => '<li><a href="index.html#country/la/trip/' + group.id + '?from=bookmarks">' +
-        '<img src="https://i.ytimg.com/vi/' + group.coverId + '/mqdefault.jpg" alt="" loading="lazy">' +
-        '<span><strong>라오스 · ' + group.title + '</strong><small>' + group.label + ' · 본편 ' + group.episodes.length + '편</small></span>' +
-        '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></a></li>').join('');
+    const chevron = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>';
+    const savedSpots = { la: [], jp: [] };
+    laosTravelGroups.forEach(group => group.episodes.forEach((video, index) =>
+      (video.scenes || []).forEach(scene => {
+        if (appStorage.getItem('sugilddara.bookmarks.scene.' + video.id + '.' + scene.id) === '1') {
+          savedSpots.la.push({ group, video, index, scene });
+        }
+      })));
+    japanTravelGroups.forEach(group => (group.video.scenes || []).forEach(scene => {
+      if (appStorage.getItem('sugilddara.bookmarks.scene.' + group.video.id + '.' + scene.id) === '1') {
+        savedSpots.jp.push({ group, video: group.video, scene });
+      }
+    }));
+    list.innerHTML = travelCountries.filter(country => isCountryBookmarked(country) ||
+      savedSpots[country.id]?.length).map(country => {
+      const spots = savedSpots[country.id] || [];
+      const film = country.films[0];
+      const image = film ? '<img src="https://i.ytimg.com/vi/' + film.id + '/mqdefault.jpg" alt="" loading="lazy" decoding="async">' : '';
+      const countryLink = 'index.html#country/' + country.id + '?from=bookmarks';
+      const spotRows = spots.map(({ group, video, index, scene }) => '<li><a href="index.html#country/' + country.id + '/trip/' + group.id +
+        (country.id === 'la' ? '/video/' + (index + 1) : '') + '?from=bookmarks&scene=' + encodeURIComponent(scene.id) + '">' +
+        '<span class="bookmarked-spot__name">' + scene.title + '</span><span class="bookmarked-spot__detail">' +
+        (country.id === 'la' ? video.region + ' · ' + group.label + ' · ' + (index + 1) + '편' : group.title) +
+        '</span>' + chevron + '</a></li>').join('');
+      return '<li class="bookmarked-country"><a class="bookmarked-country__link" href="' + countryLink + '">' +
+        '<span class="bookmarked-country__thumb">' + image + '</span><span class="bookmarked-country__name"><strong>' + countryFlag(country) +
+        ' ' + country.name + '</strong><span>나라 여행지 보기</span></span>' + chevron + '</a>' +
+        (spots.length ? '<div class="bookmarked-country__children"><h2>저장한 스팟 ' + spots.length + '곳</h2><ul class="bookmarked-spots">' + spotRows + '</ul></div>' : '') +
+        '</li>';
+    }).join('');
   } catch {
     list.replaceChildren();
-    trips.replaceChildren();
     message = '북마크한 여행지를 불러오지 못했어요.';
   }
   list.hidden = !list.childElementCount;
-  trips.hidden = !trips.childElementCount;
-  document.querySelector('.bookmarked-countries-heading').hidden = list.hidden;
-  document.querySelector('.bookmarked-trips-heading').hidden = trips.hidden;
-  empty.hidden = !list.hidden || !trips.hidden;
+  document.querySelector('.bookmark-intro').hidden = list.hidden;
+  empty.hidden = !list.hidden;
   empty.querySelector('span').textContent = message;
 }
 

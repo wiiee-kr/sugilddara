@@ -17,7 +17,8 @@ DB = ROOT / ".preview" / "state.sqlite3"
 LIMIT = 24 * 1024 * 1024
 APP_KEYS = re.compile(
     r"(?:sugilddara\.manager\.trip\.[a-z0-9-]+|sugilddara\.bookmarks\.country\.[a-z]+"
-    r"|sugilddara\.bookmarks\.trip\.la\.[a-z-]+"
+    r"|sugilddara\.bookmarks\.trip\.(?:la|jp)\.[a-z-]+"
+    r"|sugilddara\.bookmarks\.scene\.[A-Za-z0-9_-]+\.[a-z0-9-]+"
     r"|sugilddara\.notification-settings\.v1|sugilddara-packing-v1|chabak-profile-v1"
     r"|chabak-community-(?:v1|latest-v2(?:-draft)?))"
 )
@@ -155,7 +156,7 @@ def run(port):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--port", type=int, default=5504)
+    parser.add_argument("--port", type=int, default=8767)
     args = parser.parse_args()
     try:
         run(args.port)

@@ -70,7 +70,7 @@ def preview_url(fragment):
 
 access_code = None
 database = Path(__file__).resolve().parents[1] / ".preview/state.sqlite3"
-if args.shared or (port == 5504 and database.exists()):
+if args.shared or (port == 8767 and database.exists()):
     from shared_preview import initialize
     access_code = initialize(database)
 

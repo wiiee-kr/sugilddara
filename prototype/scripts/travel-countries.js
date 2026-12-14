@@ -44,7 +44,11 @@ const countryCatalog = {
       countryFilm('77fz-0OuZWk', '다시 머물고 싶은 도시, 말랑'),
       countryFilm('ESl-XQXSikk', '한국어 대회 우승자와 둘러본 자카르타')
     ]),
-    destination('jp', '일본', '동아시아', '홋카이도', [countryFilm('e82DAH_57jA', '올여름 가족여행은 시원한 홋카이도에서')]),
+    destination('jp', '일본', '동아시아', '도쿄 · 홋카이도', [
+      countryFilm('YehVeHa93EU', '패키지 여행은 그만! 무작정 떠난 60대 부부의 도쿄 자유여행'),
+      countryFilm('e82DAH_57jA', '올여름 가족여행은 시원한 홋카이도에서'),
+      countryFilm('sBvACCw2diI', '해외 가족 여행지 추천 1순위 홋카이도!')
+    ]),
     destination('ge', '조지아', '코카서스', '트빌리시 · 카즈베기 · 쿠타이시 · 바투미', officialSeries.caucasus.films.filter(film => film.countryId === 'ge'), ['그루지야']),
     destination('cn', '중국', '동아시아', '칭다오 · 웨이하이 · 옌타이 · 단둥', [countryFilm('XW-AeazkGlY', '중국 산둥성 세 도시 몰아보기'), countryFilm('Co4_1yRxahA', '단둥에서 마주한 압록강 너머의 풍경')]),
     destination('kz', '카자흐스탄', '중앙아시아', '알마티', officialSeries['central-asia'].films, ['Almaty']),
