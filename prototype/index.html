@@ -17,7 +17,7 @@
 <link rel="stylesheet" href="styles/activity-tabs.css">
 <link rel="stylesheet" href="styles/dialog-actions.css">
 <link rel="stylesheet" href="styles/flight-options.css?v=design-radius">
-<link rel="stylesheet" href="styles/journeys.css?v=laos-travel-groups">
+<link rel="stylesheet" href="styles/journeys.css?v=laos-course-stack">
 <link rel="stylesheet" href="styles/destination-list.css?v=thumbnail-2px">
 <script src="scripts/search-field.js" defer></script>
 <script src="scripts/laos-trips.js?v=first-and-return" defer></script>
@@ -32,7 +32,7 @@
 <script src="scripts/nagoya-stays.js?v=locations" defer></script>
 <script src="scripts/regional-stay-locations.js" defer></script>
 <script src="scripts/flights.js?v=automatic-flight-direction" defer></script>
-<script src="scripts/journeys.js?v=laos-travel-groups" defer></script>
+<script src="scripts/journeys.js?v=laos-course-stack" defer></script>
 <link rel="stylesheet" href="styles/network-error.css">
 <script src="scripts/network-error.js" defer></script>
 <link rel="stylesheet" href="styles/focus.css?v=keyboard-navigation">
@@ -65,6 +65,20 @@
     <h1>어느 나라를 가시나요?</h1>
     <p>여행 준비를 도와드릴게요</p>
   </header>
+</template>
+<template id="laos-video-card-preview">
+  <article class="laos-group-card">
+    <div class="laos-group-card__top"><span class="laos-group-tag">첫 번째 여행</span></div>
+    <p class="laos-group-meta">본편 7편 · 몰아보기 1편 · 영상 공개 2024년</p>
+    <div class="laos-group-cover is-multi-video">
+      <span class="laos-group-cover__stack" aria-hidden="true"></span>
+      <img src="https://i.ytimg.com/vi/B5R5y_Y-XY0/hqdefault.jpg" alt="첫 번째 여행 영상 썸네일">
+      <span class="laos-group-cover__count">영상 8편</span>
+    </div>
+    <h3>비엔티안에서 방비엥까지</h3>
+    <p class="laos-group-route">비엔티안 <span aria-hidden="true">→</span> 팍세 <span aria-hidden="true">→</span> 방비엥</p>
+    <a class="laos-group-action" href="index.html#country/la/trip/first">첫 번째 여행 코스 자세히 보기</a>
+  </article>
 </template>
 <template id="guide-country-picker">
   <div class="guide-home guide-picker">

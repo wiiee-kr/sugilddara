@@ -123,8 +123,11 @@ body.catalog {
 }
 .catalog #catalog-preview .trip-preparation { padding: 12px; }
 .catalog #catalog-preview .trip-basics { margin-top: 0; }
+.catalog #catalog-preview .laos-groups { width: 100%; }
 .catalog-inspector > section { padding: 16px; }
 .catalog-inspector > section + section { border-top: 1px solid var(--catalog-line); }
+.catalog-inspector #catalog-rules { margin: 10px 0 0; padding-left: 1.3em; }
+.catalog-inspector #catalog-rules li + li { margin-top: 10px; }
 .catalog-controls { display: grid; gap: 14px; margin-top: 12px; }
 .catalog-controls label { display: grid; gap: 5px; min-width: 0; }
 .catalog-controls select { width: 100%; }

@@ -231,20 +231,22 @@ function laosGroupCard(group) {
   const lastYear = group.compilation.published.slice(0, 4);
   const publishedYears = firstYear === lastYear ? firstYear : firstYear + '~' + lastYear;
   const thumb = 'https://i.ytimg.com/vi/' + group.coverId + '/hqdefault.jpg';
+  const hasMultipleVideos = count > 1;
   return '<li class="laos-group-card"><div class="laos-group-card__top"><span class="laos-group-tag">' + group.label + '</span>' +
     '<button type="button" class="laos-group-bookmark' + (saved ? ' is-saved' : '') + '" data-laos-bookmark="' + group.id + '"' +
     ' aria-label="' + group.label + ' 북마크' + (saved ? ' 해제' : ' 저장') + '" aria-pressed="' + saved + '">' +
     '<svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M19 21V7.8Q19 3 14.2 3H9.8Q5 3 5 7.8V21l7-4 7 4Z"/></svg></button></div>' +
     '<p class="laos-group-meta">본편 ' + count + '편 · 몰아보기 1편 · 영상 공개 ' + publishedYears + '년</p>' +
-    '<div class="laos-group-cover"><span class="laos-group-cover__stack" aria-hidden="true"></span><img src="' + thumb +
+    '<div class="laos-group-cover' + (hasMultipleVideos ? ' is-multi-video' : '') + '">' +
+    (hasMultipleVideos ? '<span class="laos-group-cover__stack" aria-hidden="true"></span>' : '') + '<img src="' + thumb +
     '" alt="' + group.label + ' 몰아보기 영상 썸네일" loading="lazy" decoding="async"><span class="laos-group-cover__count">영상 ' + (count + 1) + '편</span></div>' +
     '<h3>' + group.title + '</h3><p class="laos-group-route">' + group.route.join(' <span aria-hidden="true">→</span> ') + '</p>' +
-    '<a class="laos-group-action" href="' + laosGroupHash(group) + '">' + group.label + ' 코스 따라가보기</a></li>';
+    '<a class="laos-group-action" href="' + laosGroupHash(group) + '">' + group.label + ' 코스 자세히 보기</a></li>';
 }
 
 function laosCountryDetail(country) {
   const videoCount = laosTravelGroups.reduce((sum, group) => sum + group.episodes.length + 1, 0);
-  main.innerHTML = '<article class="laos-country"><div class="laos-country-intro"><p class="country-region">아시아 · 동남아시아</p>' +
+  main.innerHTML = '<article class="laos-country"><div class="laos-country-intro">' +
     '<h1>' + countryFlag(country) + ' 라오스</h1><p>여행 ' + laosTravelGroups.length + '회 <span>·</span> 영상 ' + videoCount + '편</p></div>' +
     '<section class="laos-groups"><h2>어느 여행을 따라가볼까요?</h2><ul>' + laosTravelGroups.map(laosGroupCard).join('') + '</ul></section></article>';
 }

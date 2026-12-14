@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>UI 카탈로그 · 수길따라</title>
-<link rel="stylesheet" href="styles/ui-catalog.css">
-<script src="scripts/ui-catalog.js" defer></script>
+<link rel="stylesheet" href="styles/ui-catalog.css?v=video-card-component">
+<script src="scripts/ui-catalog.js?v=video-card-component" defer></script>
 </head>
 <body class="catalog">
 <div class="catalog-layout">
@@ -39,6 +39,10 @@
           <div id="catalog-preview"></div>
         </section>
         <div class="catalog-inspector">
+          <section id="catalog-rules-section" aria-labelledby="catalog-rules-title" hidden>
+            <h3 id="catalog-rules-title">사용 규칙</h3>
+            <ul id="catalog-rules"></ul>
+          </section>
           <section aria-labelledby="catalog-states-title">
             <h3 id="catalog-states-title">상태</h3>
             <div id="catalog-states" class="catalog-controls"></div>

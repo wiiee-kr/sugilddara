@@ -12,6 +12,37 @@ const components = [
       { key: 'stay', label: '숙소', initial: '' },
     ],
   },
+  {
+    id: 'travel-video-card',
+    name: '수길코스 여행 영상 카드',
+    context: '수길코스 · 여행지 탐색',
+    pages: [{ name: '라오스 › 여행 선택', route: 'index.html#country/la' }],
+    template: 'laos-video-card-preview',
+    selector: '.laos-group-card',
+    frameClass: 'journey-app laos-country',
+    wrapperClass: 'laos-groups',
+    rules: [
+      '한 여행의 본편 영상이 여러 편이면 썸네일 아래에 겹친 카드 2장을 표시합니다.',
+      '영상이 한 편이면 겹친 카드를 표시하지 않습니다.',
+      '썸네일과 여행 제목 사이는 12px입니다.',
+      '‘자세히 보기’를 누르면 그 여행의 영상과 방문 지역을 볼 수 있습니다.',
+    ],
+    states: [{
+      key: 'videos', label: '영상 구성', initial: 'multiple',
+      options: [
+        { value: 'multiple', label: '본편 여러 편' },
+        { value: 'single', label: '영상 한 편' },
+      ],
+      apply(card, value) {
+        const multiple = value === 'multiple';
+        card.querySelector('.laos-group-cover').classList.toggle('is-multi-video', multiple);
+        card.querySelector('.laos-group-cover__stack').hidden = !multiple;
+        card.querySelector('.laos-group-meta').textContent = multiple
+          ? '본편 7편 · 몰아보기 1편 · 영상 공개 2024년' : '영상 1편 · 영상 공개 2024년';
+        card.querySelector('.laos-group-cover__count').textContent = multiple ? '영상 8편' : '영상 1편';
+      },
+    }],
+  },
 ];
 
 const get = id => document.getElementById(id);
@@ -25,7 +56,8 @@ function showList() {
   const query = get('catalog-search').value.trim().toLowerCase();
   const id = new URLSearchParams(location.hash.slice(1)).get('ui') || components[0].id;
   const links = components.filter(component =>
-    [component.name, component.context, component.id, ...component.pages.flatMap(page => [page.name, page.route])]
+    [component.name, component.context, component.id, ...(component.rules || []),
+      ...component.pages.flatMap(page => [page.name, page.route])]
       .some(value => value.toLowerCase().includes(query))
   ).map(component => {
     const link = document.createElement('a');
@@ -46,11 +78,11 @@ function mountPreview(source) {
 
   const clone = document.importNode(section, true);
   const frame = document.createElement('div');
-  frame.className = 'journey-app guide-trip-detail';
-  const preparation = document.createElement('div');
-  preparation.className = 'trip-preparation';
-  preparation.append(clone);
-  frame.append(preparation);
+  frame.className = component.frameClass || 'journey-app guide-trip-detail';
+  const wrapper = document.createElement('div');
+  wrapper.className = component.wrapperClass || 'trip-preparation';
+  wrapper.append(clone);
+  frame.append(wrapper);
 
   function updateLink() {
     const current = new URLSearchParams({ ui: component.id });
@@ -60,7 +92,22 @@ function mountPreview(source) {
     showList();
   }
 
-  controls.replaceChildren(...component.states.map(({ key, label, initial }) => {
+  controls.replaceChildren(...component.states.map(({ key, label, initial, options, apply }) => {
+    if (options) {
+      const select = document.createElement('select');
+      select.name = key;
+      for (const option of options) select.add(new Option(option.label, option.value));
+      const requested = params.get(key);
+      select.value = options.some(option => option.value === requested) ? requested : initial;
+      apply(clone, select.value);
+      select.addEventListener('change', () => {
+        apply(clone, select.value);
+        updateLink();
+      });
+      const field = document.createElement('label');
+      field.append(label, select);
+      return field;
+    }
     const radios = Array.from(clone.querySelectorAll('input[type="radio"]')).filter(radio => radio.name === key);
     if (!radios.length) throw new Error(label + ' 상태를 제품 템플릿에서 찾을 수 없어요.');
     const select = document.createElement('select');
@@ -99,6 +146,13 @@ function mountPreview(source) {
   preview.replaceChildren(frame);
   get('catalog-title').textContent = component.name;
   get('catalog-context').textContent = component.context;
+  const rules = (component.rules || []).map(rule => {
+    const item = document.createElement('li');
+    item.textContent = rule;
+    return item;
+  });
+  get('catalog-rules').replaceChildren(...rules);
+  get('catalog-rules-section').hidden = !rules.length;
   get('catalog-pages').replaceChildren(...component.pages.map(({ name, route }) => {
     const item = document.createElement('li');
     const path = document.createElement('code');
