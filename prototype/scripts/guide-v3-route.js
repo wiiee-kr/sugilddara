@@ -2,7 +2,7 @@
 (() => {
   const shared = new URLSearchParams(location.search).get('shared');
   if (shared) document.addEventListener('DOMContentLoaded', () => {
-    for (const anchor of document.querySelectorAll('.gv3-nav a[href]')) {
+    for (const anchor of document.querySelectorAll('.guide-v3 .app-nav a[href]')) {
       const destination = new URL(anchor.href);
       if (destination.origin !== location.origin) continue;
       destination.searchParams.set('shared', shared);
