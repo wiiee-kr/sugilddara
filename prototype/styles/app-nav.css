@@ -24,9 +24,22 @@
   color: #757575;
   text-decoration: none;
 }
-.app-nav svg { width: 24px; height: 24px; fill: #c3c3c3; stroke: none; }
+.app-nav a > svg { display: none; }
+.app-nav a::before {
+  content: '';
+  display: block;
+  width: 24px;
+  height: 24px;
+  background: #c3c3c3;
+  -webkit-mask: var(--app-nav-icon) center / contain no-repeat;
+  mask: var(--app-nav-icon) center / contain no-repeat;
+}
+.app-nav a:nth-child(1) { --app-nav-icon: url('../assets/icons/nav-home-solid.svg'); }
+.app-nav a:nth-child(2) { --app-nav-icon: url('../assets/icons/nav-guide-solid.svg'); }
+.app-nav a:nth-child(3) { --app-nav-icon: url('../assets/icons/nav-community-solid.svg'); }
+.app-nav a:nth-child(4) { --app-nav-icon: url('../assets/icons/nav-my-solid.svg'); }
 .app-nav a[aria-current] { color: var(--ds-product-primary); font-weight: 600; }
-.app-nav a[aria-current] svg { fill: currentColor; }
+.app-nav a[aria-current]::before { background: currentColor; }
 .app-nav[hidden], body:has(dialog[open]) .app-nav { display: none; }
 .phone > .app-nav { position: absolute; }
 .phone:has(.app-nav) .fab { bottom: calc(84px + env(safe-area-inset-bottom)); }
