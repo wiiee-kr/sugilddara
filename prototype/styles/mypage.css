@@ -70,28 +70,44 @@ body { margin: 0; color: #191919; background: white; }
 .profile-name { font-size: var(--type-heading); }
 .menu-item { font-size: var(--type-body); }
 .page-footer, .page-footer p:first-child { font-size: var(--type-caption); }
-.bookmark-empty { margin: 60px 16px; text-align: center; color: #646464; font-size: var(--type-label); }
+.bookmark-empty { margin: 60px 16px; text-align: center; color: #566373; font-size: 1.1875rem; line-height: 1.45; }
 .bookmark-empty img { display: block; margin: 0 auto 16px; }
-#bookmarks { padding-inline: 16px; }
-#bookmarks > h2:not([hidden]) { margin: 20px 0 12px; font-size: max(var(--type-body), 1.1875rem); line-height: 1.4; }
-.bookmark-intro { margin: 18px 0 20px; color: #566373; font-size: 1.1875rem; line-height: 1.45; word-break: keep-all; }
+#bookmarks { padding: 20px 16px 40px; }
+#bookmarks [hidden] { display: none !important; }
+.bookmark-content { display: grid; gap: 28px; }
+.bookmark-section__heading { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
+#bookmarks .bookmark-section__heading h2 { margin: 0; font-size: 1.375rem; line-height: 1.35; font-weight: 700; }
+.bookmark-section__heading > span { flex: none; color: #566373; font-size: 1.1875rem; line-height: 1.35; }
 .bookmarked-countries, .bookmarked-spots { margin: 0; padding: 0; list-style: none; }
-.bookmarked-countries:not([hidden]) { display: grid; gap: 22px; }
-.bookmarked-country { overflow: hidden; border: 1px solid #dce4ed; border-radius: 16px; background: #fff; }
-.bookmarked-country__link { display: flex; align-items: center; gap: 12px; min-height: 100px; padding: 14px; color: #191919; text-decoration: none; }
-.bookmarked-country__thumb { flex: 0 0 112px; aspect-ratio: 16 / 9; overflow: hidden; border-radius: 10px; background: #eef2f6; }
-.bookmarked-country__thumb img { display: block; width: 100%; height: 100%; object-fit: cover; }
-.bookmarked-country__name { display: grid; gap: 4px; min-width: 0; flex: 1; font-size: 1.1875rem; line-height: 1.35; word-break: keep-all; }
+.bookmarked-countries { display: grid; gap: 10px; }
+.bookmarked-countries a { display: flex; align-items: center; gap: 12px; min-height: 78px; padding: 12px 14px; border: 1px solid #dce4ed; border-radius: 14px; background: white; color: #191919; text-decoration: none; }
+.bookmarked-country__flag { flex: none; display: grid; place-items: center; width: 42px; height: 42px; border-radius: 12px; background: #f0f6ff; font-size: 1.5rem; }
+.bookmarked-country__name { display: grid; gap: 2px; min-width: 0; flex: 1; line-height: 1.35; word-break: keep-all; }
 .bookmarked-country__name strong { font-size: 1.25rem; }
-.bookmarked-country__name > span { color: #566373; }
-.bookmarked-country__link > svg, .bookmarked-spots svg { flex: none; width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.8; }
-.bookmarked-country__children { margin: 0 14px 14px; padding: 16px 14px 4px; border-radius: 12px; background: #f5f8fc; }
-#bookmarks .bookmarked-country__children h2 { margin: 0 0 8px; color: #244c83; font-size: 1.1875rem; line-height: 1.4; }
-.bookmarked-spots li + li { border-top: 1px solid #dce4ed; }
-.bookmarked-spots a { display: grid; grid-template-columns: minmax(0, 1fr) 24px; gap: 2px 12px; min-height: 80px; padding: 12px 0; align-content: center; color: #191919; text-decoration: none; }
-.bookmarked-spot__name { grid-column: 1; font-size: 1.1875rem; font-weight: 600; line-height: 1.35; word-break: keep-all; }
-.bookmarked-spot__detail { grid-column: 1; color: #566373; font-size: 1.1875rem; line-height: 1.35; word-break: keep-all; }
-.bookmarked-spots svg { grid-column: 2; grid-row: 1 / 3; align-self: center; }
-@media (max-width: 360px) {
-  .bookmarked-country__thumb { flex-basis: 88px; }
-}
+.bookmarked-country__name > span { color: #566373; font-size: 1.1875rem; }
+.bookmarked-countries svg, .bookmarked-spots svg { flex: none; width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.8; }
+.bookmark-spot-controls { display: grid; gap: 12px; margin-bottom: 18px; }
+.bookmark-search { display: flex; align-items: center; gap: 10px; min-height: 54px; padding: 0 14px; border: var(--input-field-border-width, 1px) solid #b9c7d7; border-radius: var(--input-field-container-radius, 12px); background: white; }
+.bookmark-search:focus-within { outline: 2px solid var(--ds-product-primary); outline-offset: 2px; }
+.bookmark-search svg { flex: none; width: 24px; height: 24px; fill: none; stroke: #566373; stroke-width: 2; stroke-linecap: round; }
+.bookmark-search input { min-width: 0; width: 100%; padding: 10px 0; border: 0; outline: 0; background: transparent; color: #191919; font: inherit; font-size: 1.1875rem; }
+.bookmark-search input::placeholder { color: #566373; opacity: 1; }
+.bookmark-country-filters { display: flex; flex-wrap: wrap; gap: 8px; }
+.bookmark-country-filters button { min-height: 46px; padding: 8px 14px; border: 1px solid #c7d5e5; border-radius: 999px; background: white; color: #244c83; font: inherit; font-size: 1.1875rem; line-height: 1.3; cursor: pointer; }
+.bookmark-country-filters button[aria-pressed="true"] { border-color: var(--ds-product-primary); background: #e8f3ff; color: #005fc1; font-weight: 700; }
+.bookmarked-spot-groups { display: grid; gap: 24px; }
+.bookmarked-spot-country__heading { display: flex; align-items: baseline; gap: 8px; margin-bottom: 10px; }
+#bookmarks .bookmarked-spot-country__heading h3 { margin: 0; font-size: 1.25rem; line-height: 1.35; font-weight: 700; }
+.bookmarked-spot-country__heading > span { color: #566373; font-size: 1.1875rem; }
+.bookmarked-spot-country__heading a { margin-left: auto; color: #0062c2; font-size: 1.1875rem; font-weight: 600; text-underline-offset: 3px; }
+.bookmarked-trip { overflow: hidden; border: 1px solid #dce4ed; border-radius: 14px; background: white; }
+.bookmarked-trip + .bookmarked-trip { margin-top: 12px; }
+#bookmarks .bookmarked-trip h4 { margin: 0; padding: 12px 14px; border-bottom: 1px solid #e4eaf1; background: #f5f8fc; color: #34465a; font-size: 1.1875rem; line-height: 1.4; font-weight: 600; word-break: keep-all; }
+.bookmarked-spots li + li { border-top: 1px solid #e4eaf1; }
+.bookmarked-spots a { display: flex; align-items: center; gap: 12px; min-height: 82px; padding: 12px 14px; color: #191919; text-decoration: none; }
+.bookmarked-spot__number { flex: none; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: #e8f3ff; color: #0062c2; font-size: 1.1875rem; font-weight: 700; }
+.bookmarked-spot__text { display: grid; gap: 3px; min-width: 0; flex: 1; line-height: 1.35; word-break: keep-all; }
+.bookmarked-spot__text strong { font-size: 1.1875rem; font-weight: 700; }
+.bookmarked-spot__text > span { color: #566373; font-size: 1.1875rem; }
+.bookmark-no-results { margin: 20px 0 0; padding: 20px 16px; border-radius: 12px; background: #f5f8fc; color: #566373; font-size: 1.1875rem; line-height: 1.45; word-break: keep-all; }
+.bookmarked-countries a:active, .bookmarked-spots a:active { background: #f0f6ff; }

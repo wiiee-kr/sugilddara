@@ -36,6 +36,8 @@
 .episode-map__marker span { position: absolute; top: 0; right: 0; left: 0; display: flex; height: 42px; align-items: center; justify-content: center; line-height: 1; }
 .episode-map__marker.is-active { z-index: 2; background-image: url('../assets/icons/scene-marker-on.svg'); }
 .episode-map__marker:focus-visible { outline: 3px solid #111; outline-offset: 3px; }
+.episode-map__notice { position: absolute; top: 10px; right: 10px; left: 10px; z-index: 3; margin: 0; padding: 8px 12px; border-radius: 10px; background: #fff; box-shadow: 0 2px 6px #0004; color: #253c5c; font-size: 1.1875rem; font-weight: 600; line-height: 1.35; pointer-events: none; }
+.episode-map__notice[hidden] { display: none; }
 .episode-map__external { position: absolute; right: 10px; bottom: 10px; z-index: 3; display: inline-flex; min-height: 48px; align-items: center; padding: 5px 12px; border-radius: 12px; background: #354452; box-shadow: 0 2px 5px #0005; color: #fff; font-size: 1.1875rem; font-weight: 700; text-decoration: none; }
 .episode-map__external[hidden] { display: none; }
 .episode-scenes { display: grid; }

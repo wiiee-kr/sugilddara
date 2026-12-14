@@ -29,6 +29,16 @@ function episodeMapCenter(points) {
     (Math.min(...longitudes) + Math.max(...longitudes)) / 2];
 }
 
+function episodeMapZoom(points, width, height) {
+  if (points.length < 2) return 15;
+  const projected = points.map(point => episodeMapProjection(point, 0));
+  const spanX = Math.max(...projected.map(point => point[0])) - Math.min(...projected.map(point => point[0]));
+  const spanY = Math.max(...projected.map(point => point[1])) - Math.min(...projected.map(point => point[1]));
+  if (!spanX && !spanY) return 15;
+  const fit = Math.min((width - 120) / (spanX || 1 / 2 ** 15), (height - 140) / (spanY || 1 / 2 ** 15));
+  return Math.max(3, Math.min(15, Math.floor(Math.log2(Math.max(1, fit)))));
+}
+
 function renderEpisodeView({ main, video, index, back, icon, timeLabel, storage, initialSceneId, pageTitle, intro, example, footerNote, nextVideo }) {
   leaveEpisodeView();
   const generation = episodeGeneration;
@@ -59,7 +69,7 @@ function renderEpisodeView({ main, video, index, back, icon, timeLabel, storage,
     '<div class="episode-sticky"><div class="episode-player"><iframe id="episode-frame" title="' + video.title + ' 영상" src="https://www.youtube-nocookie.com/embed/' + video.id + '?start=' + scenes[active].seconds + '&enablejsapi=1&playsinline=1" referrerpolicy="strict-origin-when-cross-origin" allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe></div>' +
     '<div class="episode-controls"><button type="button" class="episode-map-button" aria-expanded="false">지도 펼치기</button><button type="button" class="episode-nav-button" data-step="-1"' + (active === 0 ? ' disabled' : '') + '>◁ 이전 장소</button><span class="episode-controls__divider" aria-hidden="true"></span><button type="button" class="episode-nav-button" data-step="1">다음 장소 ▷</button></div></div>' +
     '<div class="episode-map" hidden><div class="episode-map__canvas"><iframe title="코스 위치를 보여주는 구글 지도" loading="lazy" referrerpolicy="strict-origin-when-cross-origin"></iframe>' +
-    '<svg class="episode-map__leaders" aria-hidden="true"></svg><div class="episode-map__markers"></div>' +
+    '<svg class="episode-map__leaders" aria-hidden="true"></svg><div class="episode-map__markers"></div><p class="episode-map__notice" role="status" hidden></p>' +
     '<a class="episode-map__external" target="_blank" rel="noopener noreferrer">구글지도 보기 ↗</a></div></div>' +
     '<div class="episode-scenes">' + cards + '</div>' + exampleSection + '<p class="episode-fact-note">' +
     (footerNote || '방문 시간과 입장료는 변경될 수 있으니 방문 전에 다시 확인해 주세요.') + '</p></article>';
@@ -80,6 +90,7 @@ function renderEpisodeView({ main, video, index, back, icon, timeLabel, storage,
   const mapFrame = map.querySelector('iframe');
   const mapMarkers = map.querySelector('.episode-map__markers');
   const mapLeaders = map.querySelector('.episode-map__leaders');
+  const mapNotice = map.querySelector('.episode-map__notice');
   const mapExternal = map.querySelector('.episode-map__external');
   let visibleMapRegion = null;
   let visibleMapPoints = [];
@@ -94,26 +105,41 @@ function renderEpisodeView({ main, video, index, back, icon, timeLabel, storage,
       const [x, y] = episodeMapProjection(scene.mapPoint, visibleMapZoom);
       return { scene, position, x: width / 2 + x - centerX, y: height / 2 + y - centerY };
     });
-    const groups = [];
-    projected.forEach(point => {
-      const group = groups.find(group => group.some(other => Math.hypot(point.x - other.x, point.y - other.y) < 42));
-      if (group) group.push(point);
-      else groups.push([point]);
-    });
+    const minY = mapNotice.hidden ? 56 : mapNotice.offsetHeight + 64;
+    const maxY = height - 70;
+    const offsets = [[0, 0]];
+    for (let radius = 1; radius <= 5; radius++) {
+      for (let dx = -radius; dx <= radius; dx++) {
+        for (let dy = -radius; dy <= radius; dy++) {
+          if (Math.max(Math.abs(dx), Math.abs(dy)) === radius) offsets.push([dx * 50, dy * 56]);
+        }
+      }
+    }
+    offsets.sort((a, b) => Math.hypot(...a) - Math.hypot(...b));
+    const placed = [];
+    [...projected].sort((a, b) => (b.position === active) - (a.position === active) || a.position - b.position)
+      .forEach(point => {
+        const candidates = offsets.map(([dx, dy]) => ({
+          x: Math.max(24, Math.min(width - 24, point.x + dx)),
+          y: Math.max(minY, Math.min(maxY, point.y + dy))
+        }));
+        const free = candidates.find(candidate => placed.every(other => Math.hypot(candidate.x - other.x, candidate.y - other.y) >= 48));
+        const target = free || candidates.reduce((best, candidate) => {
+          const spacing = Math.min(...placed.map(other => Math.hypot(candidate.x - other.x, candidate.y - other.y)));
+          return spacing > best.spacing ? { candidate, spacing } : best;
+        }, { candidate: candidates[0], spacing: -1 }).candidate;
+        placed.push({ ...point, anchorX: point.x, anchorY: point.y, ...target });
+      });
     const lines = [];
-    mapMarkers.innerHTML = groups.flatMap(group => group.map((point, offset) => {
-      const shiftX = group.length > 1 ? (offset - (group.length - 1) / 2) * 42 : 0;
-      const shiftY = group.length > 1 ? (offset % 2 ? -17 : 0) : 0;
-      const x = Math.max(24, Math.min(width - 24, point.x + shiftX));
-      const y = Math.max(48, Math.min(height - 54, point.y + shiftY));
-      if (Math.abs(x - point.x) > 4 || Math.abs(y - point.y) > 4) {
-        lines.push('<line x1="' + point.x + '" y1="' + point.y + '" x2="' + x + '" y2="' + y + '"></line>');
+    mapMarkers.innerHTML = placed.sort((a, b) => a.position - b.position).map(point => {
+      if (Math.abs(point.x - point.anchorX) > 4 || Math.abs(point.y - point.anchorY) > 4) {
+        lines.push('<line x1="' + point.anchorX + '" y1="' + point.anchorY + '" x2="' + point.x + '" y2="' + point.y + '"></line>');
       }
       return '<button type="button" class="episode-map__marker' + (point.position === active ? ' is-active' : '') +
-        '" data-map-seek="' + point.position + '" style="left:' + x + 'px;top:' + y + 'px" aria-label="' +
-        point.scene.number + '번 ' + point.scene.title + ' 영상 ' + timeLabel(point.scene.seconds) + '부터 재생" aria-pressed="' +
+        '" data-map-seek="' + point.position + '" style="left:' + point.x + 'px;top:' + point.y + 'px" aria-label="' +
+        point.scene.number + '번 ' + point.scene.title + (point.scene.mapReference ? ' · 장소 기준 위치' : '') + ' · 누르면 영상 ' + timeLabel(point.scene.seconds) + '부터 재생" aria-pressed="' +
         (point.position === active) + '"><span>' + point.scene.number + '</span></button>';
-    })).join('');
+    }).join('');
     mapLeaders.setAttribute('viewBox', '0 0 ' + width + ' ' + height);
     mapLeaders.innerHTML = lines.join('');
   }
@@ -121,13 +147,15 @@ function renderEpisodeView({ main, video, index, back, icon, timeLabel, storage,
     if (!mapOpen) return;
     const scene = scenes[active];
     const region = scene.mapRegion || 'default';
+    mapNotice.hidden = Boolean(scene.mapPoint && !scene.mapReference);
+    mapNotice.textContent = scene.mapReference || (scene.mapPoint ? '' : '이 장면의 정확한 위치는 확인되지 않았어요.');
     if (region !== visibleMapRegion) {
       visibleMapRegion = region;
       visibleMapPoints = scenes.map((item, position) => ({ scene: item, position }))
         .filter(({ scene: item }) => item.mapRegion === region && Array.isArray(item.mapPoint));
       if (visibleMapPoints.length) {
         visibleMapCenter = episodeMapCenter(visibleMapPoints.map(({ scene: item }) => item.mapPoint));
-        visibleMapZoom = visibleMapPoints.length === 1 ? 15 : 14;
+        visibleMapZoom = episodeMapZoom(visibleMapPoints.map(({ scene: item }) => item.mapPoint), mapCanvas.clientWidth, mapCanvas.clientHeight);
         const [latitude, longitude] = visibleMapCenter;
         mapFrame.src = 'https://maps.google.com/maps?ll=' + latitude + ',' + longitude + '&z=' + visibleMapZoom + '&output=embed';
       } else {
@@ -141,7 +169,7 @@ function renderEpisodeView({ main, video, index, back, icon, timeLabel, storage,
     if (Array.isArray(scene.mapPoint)) {
       mapExternal.hidden = false;
       mapExternal.href = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(scene.mapPoint.join(','));
-      mapExternal.setAttribute('aria-label', scene.title + ' 위치를 구글지도에서 보기');
+      mapExternal.setAttribute('aria-label', (scene.mapReference ? '표시한 장소 기준 위치' : scene.title + ' 위치') + '를 구글지도에서 보기');
     } else {
       mapExternal.hidden = true;
       mapExternal.removeAttribute('href');
@@ -149,6 +177,14 @@ function renderEpisodeView({ main, video, index, back, icon, timeLabel, storage,
   }
   episodeMapResizeObserver = new ResizeObserver(() => {
     page.style.setProperty('--episode-sticky-height', sticky.offsetHeight + 'px');
+    if (mapOpen && visibleMapPoints.length) {
+      const zoom = episodeMapZoom(visibleMapPoints.map(({ scene }) => scene.mapPoint), mapCanvas.clientWidth, mapCanvas.clientHeight);
+      if (zoom !== visibleMapZoom) {
+        visibleMapZoom = zoom;
+        const [latitude, longitude] = visibleMapCenter;
+        mapFrame.src = 'https://maps.google.com/maps?ll=' + latitude + ',' + longitude + '&z=' + zoom + '&output=embed';
+      }
+    }
     placeMapMarkers();
   });
   episodeMapResizeObserver.observe(mapCanvas);
@@ -164,11 +200,13 @@ function renderEpisodeView({ main, video, index, back, icon, timeLabel, storage,
   updateNextButton();
   function select(position, scroll = true) {
     if (position < 0 || position >= scenes.length || (position === active && !scroll)) return;
+    const markerHadFocus = document.activeElement?.matches('[data-map-seek]');
     active = position;
     currentCards.forEach((card, i) => card.classList.toggle('is-active', i === active));
     controls[0].disabled = active === 0;
     updateNextButton();
     updateMap();
+    if (markerHadFocus) mapMarkers.querySelector('[data-map-seek="' + position + '"]')?.focus({ preventScroll: true });
     if (scroll) scrollToScene(active);
   }
   function seek(position) {

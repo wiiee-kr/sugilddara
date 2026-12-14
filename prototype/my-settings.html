@@ -12,7 +12,7 @@
 <link rel="manifest" href="app.webmanifest">
 <title>수길따라 · 마이페이지</title>
   <link rel="stylesheet" href="styles/fonts.css">
-  <link rel="stylesheet" href="styles/mypage.css?v=country-and-spot-only">
+  <link rel="stylesheet" href="styles/mypage.css?v=bookmark-explore">
   <link rel="stylesheet" href="styles/destination-list.css?v=thumbnail-2px">
   
   <script src="scripts/laos-trips.js?v=country-spot-bookmarks" defer></script>
@@ -20,7 +20,7 @@
   <script src="scripts/travel-series.js?v=visible-countries" defer></script>
   <script src="scripts/travel-countries.js?v=shared-preview" defer></script>
   <script src="scripts/destination-row.js" defer></script>
-  <script src="scripts/my-settings.js?v=country-and-spot-only" defer></script>
+  <script src="scripts/my-settings.js?v=bookmark-explore" defer></script>
 <link rel="stylesheet" href="styles/focus.css?v=keyboard-navigation">
 <script src="scripts/focus.js" defer></script>
 <link rel="stylesheet" href="styles/app-nav.css">
@@ -34,8 +34,21 @@
 <body class="app-viewport"><div class="my-page settings-page"><header class="page-bar"><div class="app-bar__leading"><a class="app-bar__icon" href="mypage.html" aria-label="뒤로가기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 4-8 8 8 8"/></svg></a><h1 id="title" tabindex="-1">북마크한 여행지</h1></div></header>
 <main>
   <section id="bookmarks" data-title="북마크한 여행지" hidden>
-    <p class="bookmark-intro">저장한 나라와 스팟을 나라별로 모았어요.</p>
-    <ul class="bookmarked-countries" aria-label="나라별 북마크" hidden></ul>
+    <div class="bookmark-content" hidden>
+      <section class="bookmark-section" id="saved-countries" aria-labelledby="saved-countries-title">
+        <div class="bookmark-section__heading"><h2 id="saved-countries-title">저장한 나라</h2><span class="bookmark-country-count"></span></div>
+        <ul class="bookmarked-countries" aria-label="저장한 나라"></ul>
+      </section>
+      <section class="bookmark-section" id="saved-spots" aria-labelledby="saved-spots-title">
+        <div class="bookmark-section__heading"><h2 id="saved-spots-title">저장한 스팟</h2><span class="bookmark-spot-count"></span></div>
+        <div class="bookmark-spot-controls">
+          <label class="bookmark-search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5"/></svg><input type="search" placeholder="스팟 이름 검색" aria-label="저장한 스팟 검색" autocomplete="off"></label>
+          <div class="bookmark-country-filters" role="group" aria-label="나라별 스팟 보기" hidden></div>
+        </div>
+        <div class="bookmarked-spot-groups"></div>
+        <p class="bookmark-no-results" role="status" hidden></p>
+      </section>
+    </div>
     <p class="bookmark-empty"><img src="assets/travel-plane.svg" alt="" width="84" height="64"><span></span></p>
   </section>
   <section id="settings" class="menu-section" data-title="설정" hidden>

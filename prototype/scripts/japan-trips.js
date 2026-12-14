@@ -1,6 +1,9 @@
 // 수길따라 채널의 일본 여행 일반 영상. 공개 순서대로 별도 여행으로 구분한다.
 // 영상 속 순서와 시점은 자동 생성 자막을 대조했다. 이동 시간은 확인된 구간에만 적는다.
 // 지도 좌표: OpenStreetMap 기반 Mapcarta의 역·명소와 Wikimedia Commons의 옛 테미야선 사진 위치를 대조했다.
+// 추가 확인: mapcarta.com/Incheon_International_Airport (인천공항),
+// mapcarta.com/24946322 (신치토세공항), mapcarta.com/29491330 (이노카시라 공원),
+// mapcarta.com/ja/N9420298655 (옛 오타루 창고).
 const japanTravelGroups = [
   {
     id: 'sapporo-otaru', label: '첫 번째 여행', title: '삿포로와 오타루 가족여행',
@@ -9,7 +12,7 @@ const japanTravelGroups = [
     video: { id: 'sBvACCw2diI', title: '해외 가족 여행지 추천 1순위 홋카이도!', published: '2023-08-22', duration: '21분 45초', durationSeconds: 1305,
       scenes: [
         { id: 'hokkaido-departure', number: 1, title: '가족과 홋카이도로 출발', kind: '출발', seconds: 0,
-          description: '가족이 공항에서 출발을 기다리고 비행기에 올라 홋카이도로 향해요. 도착한 뒤에는 삿포로로 갈 방법을 알아봅니다.', mapRegion: 'chitose', mapQuery: 'New Chitose Airport Hokkaido' },
+          description: '가족이 공항에서 출발을 기다리고 비행기에 올라 홋카이도로 향해요. 도착한 뒤에는 삿포로로 갈 방법을 알아봅니다.', mapRegion: 'chitose', mapPoint: [42.784, 141.68329], mapQuery: 'New Chitose Airport Hokkaido', mapReference: '도착 공항인 신치토세공항 위치를 표시했어요. 출발 공항은 영상에서 확인되지 않았어요.' },
         { id: 'jr-pass', number: 2, title: '삿포로행 열차표 준비', kind: '교통', seconds: 143,
           description: '삿포로로 이동하기 전 JR 패스를 알아보고 표를 준비해요. 영상에서 수길님은 철도 요금을 비교하며 가족이 함께 이동할 방법을 이야기합니다.', mapRegion: 'chitose', mapPoint: [42.7878, 141.68077], mapQuery: 'New Chitose Airport Station Hokkaido' },
         { id: 'sapporo-arrival', number: 3, title: '삿포로역 근처 도착', kind: '동네', seconds: 215,
@@ -23,7 +26,7 @@ const japanTravelGroups = [
         { id: 'steam-clock', number: 7, title: '오타루 증기시계', kind: '명소', seconds: 662,
           description: '상점가를 따라 걷다가 증기를 내뿜는 시계를 만나요. 영상에서는 시계가 소리를 내는 모습도 보여줍니다.', mapRegion: 'otaru', mapPoint: [43.19069, 141.00751], mapQuery: 'Otaru Steam Clock Japan' },
         { id: 'otaru-warehouses', number: 8, title: '오타루 옛 창고 거리', kind: '산책', seconds: 677,
-          description: '오타루가 항구 도시로 번성하던 때의 창고 이야기를 들으며 거리를 걸어요. 옛 창고를 고쳐 만든 상점과 음식점을 소개합니다.', mapRegion: 'otaru', mapQuery: 'Otaru Canal Warehouses Japan' },
+          description: '오타루가 항구 도시로 번성하던 때의 창고 이야기를 들으며 거리를 걸어요. 옛 창고를 고쳐 만든 상점과 음식점을 소개합니다.', mapRegion: 'otaru', mapPoint: [43.20046, 141.00074], mapQuery: 'Former Otaru Warehouse Japan', mapReference: '옛 오타루 창고를 기준으로 표시했어요. 영상 속 걸은 지점은 확인되지 않았어요.' },
         { id: 'otaru-meal', number: 9, title: '오타루에서 저녁 식사', kind: '음식', seconds: 734,
           description: '가족이 오타루의 작은 음식점에 들어가 해산물과 구운 음식을 주문해요. 가게 이름과 정확한 위치는 영상에서 확인되지 않습니다.', mapRegion: 'otaru', mapQuery: 'Otaru Japan' },
         { id: 'otaru-canal', number: 10, title: '오타루 운하', kind: '명소', seconds: 963,
@@ -96,7 +99,7 @@ const japanTravelGroups = [
         { id: 'harmonica-yokocho', number: 5, title: '하모니카 요코초', kind: '시장', seconds: 807,
           description: '작은 가게들이 모인 골목을 돌아보고 타코야키와 밤 붕어빵을 맛봐요.', mapRegion: 'kichijoji', mapPoint: [35.7037459, 139.5791738], mapQuery: 'Harmonica Yokocho Musashino' },
         { id: 'inokashira-park', number: 6, title: '이노카시라 공원', kind: '공원', seconds: 943,
-          description: '연못과 나무를 보며 쉬어 가요.', mapRegion: 'kichijoji', mapQuery: 'Inokashira Park Tokyo' },
+          description: '연못과 나무를 보며 쉬어 가요.', mapRegion: 'kichijoji', mapPoint: [35.70018, 139.57413], mapQuery: 'Inokashira Park Tokyo', mapReference: '이노카시라 공원 위치를 표시했어요. 쉰 지점은 확인되지 않았어요.' },
         { id: 'shibuya-crossing', number: 7, title: '시부야 스크램블 교차로', kind: '거리', seconds: 1184,
           description: '많은 사람이 한꺼번에 건너는 교차로의 풍경을 살펴봐요.', mapRegion: 'shibuya', mapPoint: [35.659482, 139.7005596], mapQuery: 'Shibuya Scramble Crossing' },
         { id: 'hachiko', number: 8, title: '하치코 동상', kind: '명소', seconds: 1246,

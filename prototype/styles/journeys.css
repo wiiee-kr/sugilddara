@@ -453,7 +453,7 @@ button { cursor: pointer; }
 .laos-video-list-page > section { margin-top: 44px; }
 .laos-video-list { display: grid; gap: 40px; padding: 0; list-style: none; }
 .laos-video-item { min-width: 0; }
-.laos-video-cover { position: relative; overflow: hidden; border-radius: 14px; background: #dce1e5; }
+.laos-video-cover { position: relative; overflow: hidden; border-radius: 16px; background: #dce1e5; }
 .laos-video-cover img { display: block; width: 100%; aspect-ratio: 16/9; object-fit: cover; }
 .laos-video-facts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; color: #626a73; font-size: 1.1875rem; line-height: 1.4; }
 .laos-video-item > h2 { margin-top: 6px; font-size: 1.1875rem; font-weight: 700; line-height: 1.4; overflow-wrap: anywhere; }

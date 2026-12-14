@@ -24,6 +24,8 @@ try:
     port = url.port or 80
 except ValueError:
     parser.error("서버 포트를 확인하세요.")
+if port != 8767:
+    parser.error("통합 미리보기는 8767번 포트만 사용해요. 공유 서버 주소를 입력하세요.")
 
 interface = args.interface
 if not interface:
@@ -38,7 +40,10 @@ for block in re.split(r"\n(?=\S)", command("ifconfig", "-a")):
     if not re.fullmatch(r"en\d+", name) or (interface and name != interface):
         continue
     if "status: active" in block:
-        addresses.extend(re.findall(r"^\s+inet ([\d.]+) ", block, re.MULTILINE))
+        addresses.extend(
+            candidate for candidate in re.findall(r"^\s+inet ([\d.]+) ", block, re.MULTILINE)
+            if not ipaddress.ip_address(candidate).is_link_local
+        )
 if len(addresses) != 1:
     parser.error("활성 LAN 주소를 하나로 확인할 수 없어요. Wi-Fi를 확인하거나 --interface를 지정하세요.")
 address = addresses[0]
