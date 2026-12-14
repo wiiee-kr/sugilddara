@@ -18,6 +18,11 @@
 .episode-sticky { position: sticky; top: 0; z-index: 3; background: #fff; box-shadow: 0 1px 0 #e4e8ef; }
 .episode-player { position: relative; width: 100%; aspect-ratio: 16 / 9; background: #101010; }
 .episode-player iframe { display: block; width: 100%; height: 100%; border: 0; }
+.episode-player--file { display: grid; place-items: center; min-height: 260px; aspect-ratio: auto; }
+.episode-player__local-notice { display: grid; justify-items: start; gap: 10px; padding: 20px; color: #fff; font-size: 1.1875rem; line-height: 1.4; }
+.episode-player__local-notice p { margin: 0; }
+.episode-player__local-link { display: inline-block; margin-top: 4px; padding: 10px 14px; border-radius: 12px; background: #fff; color: #172435; font-weight: 700; text-decoration: none; }
+.episode-player__local-link:focus-visible { outline: 3px solid #73a8ff; outline-offset: 3px; }
 .episode-controls { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 1px minmax(0, 1fr); align-items: center; gap: 4px; min-height: 68px; padding: 8px 10px; }
 .episode-controls button { min-height: 48px; padding: 6px; border: 0; border-radius: 10px; background: transparent; font-size: 1.1875rem; font-weight: 600; line-height: 1.25; }
 .episode-map-button { background: #e9edf2 !important; color: #354758; }

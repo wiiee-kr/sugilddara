@@ -41,6 +41,8 @@ function episodeMapZoom(points, width, height) {
 
 function renderEpisodeView({ main, video, index, back, icon, timeLabel, storage, initialSceneId, pageTitle, intro, example, footerNote, nextVideo }) {
   leaveEpisodeView();
+  const filePreview = location.protocol === 'file:';
+  const youtubeAt = seconds => 'https://www.youtube.com/watch?v=' + encodeURIComponent(video.id) + '&t=' + seconds + 's';
   const generation = episodeGeneration;
   const scenes = video.scenes?.length ? video.scenes : [{
     id: 'start', number: 1, title: video.region + ' 영상 시작', kind: '영상', seconds: 0,
@@ -66,7 +68,9 @@ function renderEpisodeView({ main, video, index, back, icon, timeLabel, storage,
     example.stops.map((stop, position) => '<li>' + stop + (example.transit?.[position] ? '<span class="episode-example__transit">다음 장소까지 ' + example.transit[position] + '</span>' : '') + '</li>').join('') + '</ol><p>' + example.note + '</p></section>' : '';
   main.innerHTML = '<article class="episode-page"><div class="episode-header"><p>' + Math.floor(video.durationSeconds / 60) + '분 ' + video.durationSeconds % 60 + '초 <span>·</span> ' + (video.sceneCountLabel || '안내 장소') + ' ' + scenes.length + (video.sceneCountLabel ? '개' : '곳') + '</p><h1>' + (pageTitle || video.title) + '</h1>' +
     (intro ? '<p class="episode-header__intro">' + intro + '</p>' : '') + '</div>' +
-    '<div class="episode-sticky"><div class="episode-player"><iframe id="episode-frame" title="' + video.title + ' 영상" src="https://www.youtube-nocookie.com/embed/' + video.id + '?start=' + scenes[active].seconds + '&enablejsapi=1&playsinline=1" referrerpolicy="strict-origin-when-cross-origin" allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe></div>' +
+    '<div class="episode-sticky"><div class="episode-player' + (filePreview ? ' episode-player--file' : '') + '">' + (filePreview
+      ? '<div class="episode-player__local-notice"><p>파일로 직접 열면 YouTube 영상을 이 화면에서 재생할 수 없어요.</p><p>영상과 안내를 함께 보려면 공유 미리보기 링크로 열어주세요.</p><a class="episode-player__local-link" href="' + youtubeAt(scenes[active].seconds) + '" target="_blank" rel="noopener noreferrer">선택한 스팟을 YouTube에서 보기 (새 탭) ↗</a></div>'
+      : '<iframe id="episode-frame" title="' + video.title + ' 영상" src="https://www.youtube-nocookie.com/embed/' + video.id + '?start=' + scenes[active].seconds + '&enablejsapi=1&playsinline=1" referrerpolicy="strict-origin-when-cross-origin" allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>') + '</div>' +
     '<div class="episode-controls"><button type="button" class="episode-map-button" aria-expanded="false">지도 펼치기</button><button type="button" class="episode-nav-button" data-step="-1"' + (active === 0 ? ' disabled' : '') + '>◁ 이전 장소</button><span class="episode-controls__divider" aria-hidden="true"></span><button type="button" class="episode-nav-button" data-step="1">다음 장소 ▷</button></div></div>' +
     '<div class="episode-map" hidden><div class="episode-map__canvas"><iframe title="코스 위치를 보여주는 구글 지도" loading="lazy" referrerpolicy="strict-origin-when-cross-origin"></iframe>' +
     '<svg class="episode-map__leaders" aria-hidden="true"></svg><div class="episode-map__markers"></div><p class="episode-map__notice" role="status" hidden></p>' +
@@ -75,6 +79,7 @@ function renderEpisodeView({ main, video, index, back, icon, timeLabel, storage,
     (footerNote || '방문 시간과 입장료는 변경될 수 있으니 방문 전에 다시 확인해 주세요.') + '</p></article>';
 
   const page = main.querySelector('.episode-page');
+  const filePlayerLink = page.querySelector('.episode-player__local-link');
   const sticky = page.querySelector('.episode-sticky');
   const currentCards = [...page.querySelectorAll('.episode-scene')];
   function scrollToScene(position, behavior = 'smooth') {
@@ -204,6 +209,7 @@ function renderEpisodeView({ main, video, index, back, icon, timeLabel, storage,
     active = position;
     currentCards.forEach((card, i) => card.classList.toggle('is-active', i === active));
     controls[0].disabled = active === 0;
+    if (filePlayerLink) filePlayerLink.href = youtubeAt(scenes[active].seconds);
     updateNextButton();
     updateMap();
     if (markerHadFocus) mapMarkers.querySelector('[data-map-seek="' + position + '"]')?.focus({ preventScroll: true });
@@ -211,6 +217,7 @@ function renderEpisodeView({ main, video, index, back, icon, timeLabel, storage,
   }
   function seek(position) {
     select(position);
+    if (filePreview) return;
     pendingSeek = { seconds: scenes[position].seconds, until: Date.now() + 6000 };
     if (episodePlayer?.seekTo) {
       if (playerReady) {
@@ -286,6 +293,7 @@ function renderEpisodeView({ main, video, index, back, icon, timeLabel, storage,
       } }
     });
   }
+  if (filePreview) return;
   if (window.YT?.Player) createPlayer();
   else {
     const previousReady = window.onYouTubeIframeAPIReady;
