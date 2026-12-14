@@ -457,7 +457,7 @@ button { cursor: pointer; }
 .laos-groups > ul { display: grid; gap: 52px; padding: 0; list-style: none; }
 .laos-group-card { min-width: 0; }
 .laos-group-card__top { display: flex; justify-content: space-between; align-items: center; gap: 16px; margin-bottom: 10px; }
-.laos-group-tag { display: inline-flex; align-items: center; min-height: 44px; padding: 5px 16px; border-radius: 999px; background: #e5eaf0; font-size: inherit; font-weight: 600; }
+.laos-group-tag { display: inline-flex; align-items: center; min-height: 40px; padding: 3px 16px; border-radius: 999px; background: #e5eaf0; font-size: inherit; font-weight: 600; }
 .laos-group-bookmark { display: grid; place-items: center; flex: none; width: 48px; height: 48px; padding: 0; border: 0; background: transparent; color: #354758; }
 .laos-group-bookmark .icon { width: 28px; height: 28px; stroke-width: 1.6; }
 .laos-group-bookmark.is-saved .icon { fill: currentColor; }
