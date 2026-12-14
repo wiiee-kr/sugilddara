@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>보관된 이전 여행준비 · 수길따라</title>
+  <script>
+    const destination = new URL('index.html', location.href);
+    destination.searchParams.set('guide', 'legacy');
+    const shared = new URLSearchParams(location.search).get('shared');
+    if (shared) destination.searchParams.set('shared', shared);
+    destination.hash = '#guide';
+    location.replace(destination.href);
+  </script>
+</head>
+<body><p><a href="index.html?guide=legacy#guide">보관된 이전 여행준비 화면 열기</a></p></body>
+</html>
