@@ -1890,6 +1890,7 @@ document.addEventListener('keydown', event => {
 });
 
 function render() {
+  if (new URLSearchParams(location.search).get('guide') !== 'legacy' && /^#guide(?:\/|\?|$)/.test(location.hash)) return;
   leaveEpisodeView();
   if (tripInfoSheet.open) tripInfoSheet.close();
   if (videoSheet.open) videoSheet.close();
@@ -1944,7 +1945,7 @@ function render() {
   appNav.hidden = view !== 'home' && view !== 'guide';
   if (!appNav.hidden) {
     appNav.querySelector('[aria-current]')?.removeAttribute('aria-current');
-    appNav.querySelector('[href="#' + view + '"]').setAttribute('aria-current', 'page');
+    appNav.querySelector(view === 'guide' ? 'a:nth-child(2)' : 'a[href="#home"]').setAttribute('aria-current', 'page');
   }
   clearTimeout(bookmarkToastTimer);
   bookmarkToast.textContent = '';
@@ -2084,6 +2085,7 @@ window.addEventListener('storage', event => {
       button.setAttribute('aria-label', currentCountry.name + ' 나라 북마크 ' + (saved ? '해제' : '저장'));
     }
   }
+  if (new URLSearchParams(location.search).get('guide') !== 'legacy') return;
   if (location.hash !== '#guide' && location.hash !== '#guide/new') return;
   if (location.hash === '#guide' && (!event.key || event.key.startsWith(tripKeyPrefix))) guidePage();
   else if (!event.key || event.key.startsWith('sugilddara.bookmarks.country.')) updateGuideBookmarks();

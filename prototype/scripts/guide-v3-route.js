@@ -14,7 +14,7 @@
   if (legacy) return;
 
   function openNewGuide() {
-    if (!/^#guide(?:\/|$)/.test(location.hash)) return;
+    if (!/^#guide(?:\/|\?|$)/.test(location.hash)) return;
     const destination = new URL('guide-v3.html', location.href);
     if (shared) destination.searchParams.set('shared', shared);
     destination.hash = '#v3/home';
